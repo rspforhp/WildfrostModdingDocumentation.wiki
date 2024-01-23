@@ -1,1 +1,0 @@
-cardshttps://github.com/rspforhp/WildfrostModdingDocumentation/wiki/_new
