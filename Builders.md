@@ -1,1 +1,13 @@
 Builders allow u to easily create and manipulate game data files, like cards and effects. The main API provides you a handful of those.
+
+***
+
+First i suggest making something like this in your mod file, to simplify the process of extending your code later.
+
+***
+
+![image](https://github.com/rspforhp/WildfrostModdingDocumentation/assets/39800618/0b6b8f1f-41be-40aa-bb9f-a221169d113d)
+
+***
+
+Then later just extend them with other data types.
