@@ -15,4 +15,13 @@ Then later just extend them with other data types.
 ***
 
 # CardDataBuilder
-Adding cards
+Now if u followed the previous tutorial declare this.
+
+***
+
+![image](https://github.com/rspforhp/WildfrostModdingDocumentation/assets/39800618/7784f73b-a737-4e43-bb17-18fc26349898)
+
+Thats basically all u need to be ready to create cards.
+
+***
+
