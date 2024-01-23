@@ -30,6 +30,6 @@ Thats basically all u need to be ready to create cards.
 
 ***
 
-This makes a simple card that does nothing much yet, but we can modify it using everything from [Structure](##Structure)
+This makes a simple card that does nothing much yet, but we can modify it using everything from [Structure](#structure)
 
 ## Structure
