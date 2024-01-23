@@ -11,3 +11,7 @@ First i suggest making something like this in your mod file, to simplify the pro
 ***
 
 Then later just extend them with other data types.
+
+***
+
+1. [CardDataBuilder](#CardDataBuilder)
