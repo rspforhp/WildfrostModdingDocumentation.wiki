@@ -1,0 +1,1 @@
+Builders allow u to easily create and manipulate game data files, like cards and effects. The main API provides you a handful of those.
