@@ -33,3 +33,13 @@ Thats basically all u need to be ready to create cards.
 This makes a simple card that does nothing much yet, but we can modify it using everything from [Structure](#structure)
 
 ## Structure
+CreateUnit(string name,string englishTitle, string targetMode="TargetModeBasic",string cardType="Friendly",string bloodProfile="BloodProfileNormal",string ildeAnim="SwayAnimationProfile")
+- Generates a simple unit card that u can edit.
+
+***
+
+CreateItem(string name,string englishTitle, string targetMode="TargetModeBasic",string cardType="Item",string ildeAnim="SwayAnimationProfile")
+- Generates a simple item card that u can edit.
+
+***
+
