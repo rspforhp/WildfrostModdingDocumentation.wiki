@@ -25,3 +25,11 @@ Thats basically all u need to be ready to create cards.
 
 ***
 
+## Adding cards
+![image](https://github.com/rspforhp/WildfrostModdingDocumentation/assets/39800618/31f9af85-7fde-4362-87e8-855655894b1e)
+
+***
+
+This makes a simple card that does nothing much yet, but we can modify it using everything from [Structure](##Structure)
+
+##Structure
