@@ -13,8 +13,8 @@ Your IDE should look something like this
 
 ***
 
-First of things we have to add references to game dlls(Assembly-CSharp.dll, 0Harmony.dll, and other unity dlls), press "add reference..." button and locate them in "GameRoot/Wildfrost_Data/Managed" folder
-Next we have to derive our main class from WildfrostMod
+First of things we have to add references to game dlls(Assembly-CSharp.dll, 0Harmony.dll, and other unity dlls), press "add reference..." button and locate them in "GameRoot/Wildfrost_Data/Managed" folder.
+Next we have to derive our main class from WildfrostMod.
 After deriving and implementing needed properties and a constructor we should be having something like this
 
 ***
