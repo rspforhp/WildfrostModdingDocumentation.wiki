@@ -1,5 +1,7 @@
 Builders allow u to easily create and manipulate game data files, like cards and effects. The main API provides you a handful of those.
 
+# CardDataBuilder(WildfrostMod mod)
+The builder for creating CardData
 ***
 
 First i suggest making something like this in your mod file, to simplify the process of extending your code later.
@@ -40,6 +42,20 @@ CreateUnit(string name,string englishTitle, string targetMode="TargetModeBasic",
 
 CreateItem(string name,string englishTitle, string targetMode="TargetModeBasic",string cardType="Item",string ildeAnim="SwayAnimationProfile")
 - Generates a simple item card that u can edit.
+
+***
+## Methods
+### Create(string name)
+Used to create a CardData
+
+name is the internal name for your card the game uses.
+
+### WithTitle(string title, SystemLanguage lang)
+Used to set your Card's in-game title
+
+title is what the card's in-game display title will be
+
+lang is equal to SystemLanguage.English by default. defines what localization your card's title is to be used in.
 
 ***
 
