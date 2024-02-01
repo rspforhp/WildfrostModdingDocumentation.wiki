@@ -12,7 +12,7 @@ Then later just extend them with other data types.
 
 ***
 # CardDataBuilder
-- CardDataBuilder(WildfrostMod mod)
+`CardDataBuilder(WildfrostMod mod)`
 - The builder for creating CardData
 
 Now if u followed the previous tutorial declare this.
@@ -36,12 +36,12 @@ This makes a simple card that does nothing much yet, but we can modify it using 
 
 ## Methods
 ### Create
-- Create(string name)
+`Create(string name)`
 - Used to create an empty CardData
 - name is the internal name for your card the game uses.
 
 ### CreateUnit
-- CreateUnit(string name,string englishTitle, string targetMode="TargetModeBasic",string cardType="Friendly",string bloodProfile="BloodProfileNormal",string idleAnim="SwayAnimationProfile")
+`CreateUnit(string name,string englishTitle, string targetMode="TargetModeBasic",string cardType="Friendly",string bloodProfile="BloodProfileNormal",string idleAnim="SwayAnimationProfile")`
 - Generates a simple unit card that u can edit.
 - name is the internal name for your card the game uses.
 - englishTitle is the in-game display title for your card in the english localization.
@@ -51,7 +51,7 @@ This makes a simple card that does nothing much yet, but we can modify it using 
 - idleAnim is the Idle Animation your card will use. is "SwayAnimationProfile' by default.
 
 ### CreateItem
-- CreateItem(string name,string englishTitle, string targetMode="TargetModeBasic",string cardType="Item",string ildeAnim="SwayAnimationProfile")
+`CreateItem(string name,string englishTitle, string targetMode="TargetModeBasic",string cardType="Item",string ildeAnim="SwayAnimationProfile")`
 - Generates a simple item card that u can edit.
 - name is the internal name for your card the game uses.
 - englishTitle is the in-game display title for your card in the english localization.
@@ -60,7 +60,7 @@ This makes a simple card that does nothing much yet, but we can modify it using 
 - idleAnim is the Idle Animation your card will use. is "SwayAnimationProfile' by default.
 
 ### WithTitle
-- WithTitle(string title, SystemLanguage lang)
+`WithTitle(string title, SystemLanguage lang)`
 - Used to set your Card's in-game title
 
 - title is what the card's in-game display title will be
