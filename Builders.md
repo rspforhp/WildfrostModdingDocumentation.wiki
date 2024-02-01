@@ -32,30 +32,38 @@ Thats basically all u need to be ready to create cards.
 
 ***
 
-This makes a simple card that does nothing much yet, but we can modify it using everything from [Structure](#structure)
-
-## Structure
-CreateUnit(string name,string englishTitle, string targetMode="TargetModeBasic",string cardType="Friendly",string bloodProfile="BloodProfileNormal",string ildeAnim="SwayAnimationProfile")
-- Generates a simple unit card that u can edit.
+This makes a simple card that does nothing much yet, but we can modify it using everything with [CreateUnit](#createunit) and [CreateItem](#createitem)
 
 ***
 
-CreateItem(string name,string englishTitle, string targetMode="TargetModeBasic",string cardType="Item",string ildeAnim="SwayAnimationProfile")
-- Generates a simple item card that u can edit.
-
-***
 ## Methods
 ### Create(string name)
-Used to create a CardData
+- Used to create an empty CardData
+- name is the internal name for your card the game uses.
 
-name is the internal name for your card the game uses.
+### CreateUnit(string name,string englishTitle, string targetMode="TargetModeBasic",string cardType="Friendly",string bloodProfile="BloodProfileNormal",string idleAnim="SwayAnimationProfile")
+- Generates a simple unit card that u can edit.
+- name is the internal name for your card the game uses.
+- englishTitle is the in-game display title for your card in the english localization.
+- targetMode is the Target Mode (NOTE TO EDITORS UHHH I DONT ACTUALLY KNOW HOW TO MAKE HIDDEN NOTES SO PEOPLE READING THE DOCUMENTATION WILL SEE THIS BUT UHH CHANGE THIS TO A REFERENCE WHEN WE ADD TARGET MODES TO THE DOCUMENTATION I GUESS, SAME APPLIES FOR CARD TYPE, BLOOD PROFILE, AND IDLE ANIM I GUESS) that your card will use. Is "TargetModeBasic" by default, meaning the unit will target the front-most enemy.
+- cardType is the Card Type your card will use. is "Friendly" by default, meaning the unit will be a companion.
+- bloodProfile is the Blood Profile your card will use. is "BloodProfileNormal" by default.
+- idleAnim is the Idle Animation your card will use. is "SwayAnimationProfile' by default.
+
+### CreateItem(string name,string englishTitle, string targetMode="TargetModeBasic",string cardType="Item",string ildeAnim="SwayAnimationProfile")
+- Generates a simple item card that u can edit.
+- name is the internal name for your card the game uses.
+- englishTitle is the in-game display title for your card in the english localization.
+- targetMode is the Target Mode that your card will use. Is "TargetModeBasic" by default, meaning the item will target the enemy it's played on.
+- cardType is the Card Type your card will use. is "Item" by default, meaning it will be an item card.
+- idleAnim is the Idle Animation your card will use. is "SwayAnimationProfile' by default.
 
 ### WithTitle(string title, SystemLanguage lang)
-Used to set your Card's in-game title
+- Used to set your Card's in-game title
 
-title is what the card's in-game display title will be
+- title is what the card's in-game display title will be
 
-lang is equal to SystemLanguage.English by default. defines what localization your card's title is to be used in.
+- lang is equal to SystemLanguage.English by default. defines what localization your card's title is to be used in.
 
 ***
 
