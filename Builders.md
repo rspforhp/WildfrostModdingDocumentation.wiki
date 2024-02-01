@@ -40,6 +40,10 @@ This makes a simple card that does nothing much yet, but we can modify it using 
 - Used to create an empty CardData
 - name is the internal name for your card the game uses.
 
+### Register
+`Register()`
+- Used to register your card in the game. You *have to* call this to create a card. Call it at the end of a card creation.
+
 ### CreateUnit
 `CreateUnit(string name,string englishTitle, string targetMode="TargetModeBasic",string cardType="Friendly",string bloodProfile="BloodProfileNormal",string idleAnim="SwayAnimationProfile")`
 - Generates a simple unit card that u can edit.
@@ -62,11 +66,29 @@ This makes a simple card that does nothing much yet, but we can modify it using 
 ### WithTitle
 `WithTitle(string title, SystemLanguage lang)`
 - Used to set your Card's in-game title
-
 - title is what the card's in-game display title will be
-
 - lang is equal to SystemLanguage.English by default. defines what localization your card's title is to be used in.
 
+### WithCardType
+`WithCardType(string type)`
+- Used to set your Card's type
+- type is the Card Type. It is set to "Friendly" by default
+
+### SetStats
+`SetStats(int health, int damage, int counter)`
+- Used to set your Card's stats (health, damage, counter)
+- health and damage correspond to the Health and Attack stats of your card. They are set to null by default. Null Health means the card will have no Health stat (Useful for adding scrap health), Null Damage means the card will have no Attack stat (Useful for adding Teeth allies).
+- counter is the Turn Counter stat of your card. It is set to 0 by default. 0 Counter means the card will not trigger on a turn timer (Useful for adding event triggers)
+
+### SetStartWithEffect
+`SetStartWithEffect(params CardData.StatusEffectStacks[] stacks)`
+- Used to set your Card's status effects
+- You can access a StatusEffectData by using `Get<StatusEffectData>(string name)`, from which you can get stacks by doing `Get<StatusEffectData>(string name).StatusEffectStacks(int stacks)`.
+- You can assign several StatusEffectStacks by separating them with a comma (",").
+
+### SetSprites
+`SetSprites(Sprite mainSprite, Sprite backgroundSprite)`
+- Used to set your Card's card art and background art
 ***
 
 - For more info on the builders take a look at the insides of the builder using inspection tool of your IDE.
