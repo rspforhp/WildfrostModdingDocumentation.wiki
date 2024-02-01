@@ -1,9 +1,5 @@
 Builders allow u to easily create and manipulate game data files, like cards and effects. The main API provides you a handful of those.
 
-# CardDataBuilder(WildfrostMod mod)
-The builder for creating CardData
-***
-
 First i suggest making something like this in your mod file, to simplify the process of extending your code later.
 
 ***
@@ -15,8 +11,10 @@ First i suggest making something like this in your mod file, to simplify the pro
 Then later just extend them with other data types.
 
 ***
-
 # CardDataBuilder
+- CardDataBuilder(WildfrostMod mod)
+- The builder for creating CardData
+
 Now if u followed the previous tutorial declare this.
 
 ***
@@ -37,11 +35,13 @@ This makes a simple card that does nothing much yet, but we can modify it using 
 ***
 
 ## Methods
-### Create(string name)
+### Create
+- Create(string name)
 - Used to create an empty CardData
 - name is the internal name for your card the game uses.
 
-### CreateUnit(string name,string englishTitle, string targetMode="TargetModeBasic",string cardType="Friendly",string bloodProfile="BloodProfileNormal",string idleAnim="SwayAnimationProfile")
+### CreateUnit
+- CreateUnit(string name,string englishTitle, string targetMode="TargetModeBasic",string cardType="Friendly",string bloodProfile="BloodProfileNormal",string idleAnim="SwayAnimationProfile")
 - Generates a simple unit card that u can edit.
 - name is the internal name for your card the game uses.
 - englishTitle is the in-game display title for your card in the english localization.
@@ -50,7 +50,8 @@ This makes a simple card that does nothing much yet, but we can modify it using 
 - bloodProfile is the Blood Profile your card will use. is "BloodProfileNormal" by default.
 - idleAnim is the Idle Animation your card will use. is "SwayAnimationProfile' by default.
 
-### CreateItem(string name,string englishTitle, string targetMode="TargetModeBasic",string cardType="Item",string ildeAnim="SwayAnimationProfile")
+### CreateItem
+- CreateItem(string name,string englishTitle, string targetMode="TargetModeBasic",string cardType="Item",string ildeAnim="SwayAnimationProfile")
 - Generates a simple item card that u can edit.
 - name is the internal name for your card the game uses.
 - englishTitle is the in-game display title for your card in the english localization.
@@ -58,7 +59,8 @@ This makes a simple card that does nothing much yet, but we can modify it using 
 - cardType is the Card Type your card will use. is "Item" by default, meaning it will be an item card.
 - idleAnim is the Idle Animation your card will use. is "SwayAnimationProfile' by default.
 
-### WithTitle(string title, SystemLanguage lang)
+### WithTitle
+- WithTitle(string title, SystemLanguage lang)
 - Used to set your Card's in-game title
 
 - title is what the card's in-game display title will be
