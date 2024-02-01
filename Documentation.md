@@ -1,0 +1,1 @@
+Here you will find names of classes and methods from the modding support, as well as their parameters and what they do.
