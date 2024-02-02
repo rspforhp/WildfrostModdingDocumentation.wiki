@@ -65,6 +65,29 @@ This makes a simple card that does nothing much yet, but we can modify it using 
 - title is what the card's in-game display title will be
 - lang is equal to SystemLanguage.English by default. defines what localization your card's title is to be used in.
 
+### AsUnit
+`AsUnit()`
+- Used to set your Card  as a Unit.
+
+### IsCompanion
+`IsCompanion(ChallengeData challenge, bool value)`
+- Used to set your Card as an unlockable companion.
+- challenge is the ChallengeData of the challenge the player must complete to unlock the companion.
+- value is set to true by default and determines whether the companion is unlocked from the beginning or not.
+
+### IsItem
+`IsItem(ChallengeData challenge, bool value)`
+- Used to set your Card as an unlockable item.
+- challenge is the ChallengeData of the challenge the player must complete to unlock the item.
+- value is set to true by default and determines whether the item is unlocked from the beginning or not.
+
+### IsPet
+`IsPet(string challenge, bool value)`
+- Used to set your Card as an unlockable pet.
+- challenge is the name of the ChallengeData of the challenge the player must complete to unlock the pet.
+- value is set to true by default and determines whether the pet is unlocked from the beginning or not.
+- There is a version of this method that uses the ChallengeData instead of it's name as the first argument.
+
 ### WithCardType
 `WithCardType(string type)`
 - Used to set your Card's type
@@ -85,6 +108,13 @@ This makes a simple card that does nothing much yet, but we can modify it using 
 ### SetSprites
 `SetSprites(Sprite mainSprite, Sprite backgroundSprite)`
 - Used to set your Card's card art and background art
+
+### AddPool
+`AddPool(string pool)`
+- Used to add your card to a pool (either unit pool or item pool)
+- pool is equal to "GeneralUnitPool" by default.
+
+
 ***
 
 - For more info on the builders take a look at the insides of the builder using inspection tool of your IDE.
