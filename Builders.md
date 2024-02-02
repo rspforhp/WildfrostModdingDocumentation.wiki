@@ -40,10 +40,6 @@ This makes a simple card that does nothing much yet, but we can modify it using 
 - Used to create an empty CardData
 - name is the internal name for your card the game uses.
 
-### Register
-`Register()`
-- Used to register your card in the game. You *have to* call this to create a card. Call it at the end of a card creation.
-
 ### CreateUnit
 `CreateUnit(string name,string englishTitle, string targetMode="TargetModeBasic",string cardType="Friendly",string bloodProfile="BloodProfileNormal",string idleAnim="SwayAnimationProfile")`
 - Generates a simple unit card that u can edit.
