@@ -105,9 +105,19 @@ This makes a simple card that does nothing much yet, but we can modify it using 
 - You can access a StatusEffectData by using `Get<StatusEffectData>(string name)`, from which you can get stacks by doing `Get<StatusEffectData>(string name).StatusEffectStacks(int stacks)`.
 - You can assign several StatusEffectStacks by separating them with a comma (",").
 
+### SetTraits
+`SetTraits(params CardData.TraitStacks[] stacks)`
+- Used to set your Card's traits
+- You can access a TraitData by using `Get<TraitData>(string name)`, from which you can get stacks by doing `new TraitStacks(Get<TraitData>(string name), int stacks`.
+- you can assign several TraitStacks by separating them with a comma (",").
+
 ### SetSprites
-`SetSprites(Sprite mainSprite, Sprite backgroundSprite)`
+`SetSprites(string mainSprite, string backgroundSprite)`
 - Used to set your Card's card art and background art
+- mainSprite and backgroundSprite are the path to the main card art and background art respectively
+- directory format for using this: Mods/ModName/images/test.png and Mods/ModName/images/testBackground.png , `SetSprites(test.png, testBackground.png)`
+- There is a variant that uses Sprites rather than their path strings
+- if your images folder is called something other than "images" you can reference them manually and use the version that uses Sprites instead of strings
 
 ### AddPool
 `AddPool(string pool)`
@@ -146,6 +156,11 @@ This makes a simple card that does nothing much yet, but we can modify it using 
 ### CanShoveToOtherRow
 `CanShoveToOtherRow(bool value)`
 - Used to set whether or not your card can push other cards to a different row when being played.
+- value is equal to true by default
+
+### SetNeedsTarget
+`SetNeedsTarget(bool value)`
+- Used to set whether or not your card needs a target to be played
 - value is equal to true by default
 ***
 
