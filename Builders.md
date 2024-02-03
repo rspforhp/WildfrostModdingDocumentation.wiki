@@ -114,7 +114,39 @@ This makes a simple card that does nothing much yet, but we can modify it using 
 - Used to add your card to a pool (either unit pool or item pool)
 - pool is equal to "GeneralUnitPool" by default.
 
+### Clone
+`Clone()`
+- Used to clone a CardData.
 
+### CanBeHit
+`CanBeHit(bool value)`
+- Used to set whether or not your card can be hit
+- value is equal to true by default
+
+### CanBePlayedOnBoard
+`CanBePlayedOnBoard(bool value)`
+- Used to set whether or not your card can be played on empty board spaces.
+- value is equal to true by default
+
+### CanBePlayedOnEnemy
+`CanBePlayedOnEnemy(bool value)`
+- Used to set whether or not your card can be played on enemies.
+- value is equal to true by default
+
+### CanBePlayedOnFriendly
+`CanBePlayedOnFriendly(bool value)`
+- Used to set whether or not your card can be played on friendly units (Companions, Leaders, Pets).
+- value is equal to true by default
+
+### CanBePlayedOnHand
+`CanBePlayedOnHand(bool value)`
+- Used to set whether or not your card can be played on cards in your hand.
+- value is equal to true by default
+
+### CanShoveToOtherRow
+`CanShoveToOtherRow(bool value)`
+- Used to set whether or not your card can push other cards to a different row when being played.
+- value is equal to true by default
 ***
 
 - For more info on the builders take a look at the insides of the builder using inspection tool of your IDE.
