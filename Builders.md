@@ -65,6 +65,10 @@ This makes a simple card that does nothing much yet, but we can modify it using 
 - title is what the card's in-game display title will be
 - lang is equal to SystemLanguage.English by default. defines what localization your card's title is to be used in.
 
+### WithDescription
+`WithDescription(string desc)`
+- Used to set your card's description
+
 ### AsUnit
 `AsUnit()`
 - Used to set your Card  as a Unit.
@@ -124,6 +128,31 @@ This makes a simple card that does nothing much yet, but we can modify it using 
 - Used to add your card to a pool (either unit pool or item pool)
 - pool is equal to "GeneralUnitPool" by default.
 
+### WithText
+`WithText(string text, SystemLanguage lang)`
+- Used to add text to your card.... whatever that means. TO-DO learn what's the different between a text and a description (ITS NOT FLAVOUR TEXT BECAUSE THAT'S SEPARATE)
+- lang is set to SystemLanguage.English by default.
+
+### WithValue
+`WithValue(int price)`
+- Used to set your item's average price in the shop.
+
+### WithTargetMode
+`WithTargetMode(string mode)`
+- Used to set your card's target mode
+- mode is set to "TargetModeBasic" by default.
+
+### WithPlayType
+`WithPlayType(Card.PlayType type)`
+- Used to set your card's play type
+- Card.PlayType is an enum which is defined as [None, Play, Place]
+- the correct syntax for setting a playtype to Play would be .WithPlayType(Card.PlayType.Play)
+
+### WithFlavour
+`WithFlavour(string flavour, SystemLanguage lang)`
+- Used to set your card's flavour text
+- lang is the language in which your flavour text will show up, and is equal to SystemLanguage.English by default
+
 ### Clone
 `Clone()`
 - Used to clone a CardData.
@@ -162,6 +191,22 @@ This makes a simple card that does nothing much yet, but we can modify it using 
 `SetNeedsTarget(bool value)`
 - Used to set whether or not your card needs a target to be played
 - value is equal to true by default
+
+### WithBloodProfile
+`WithBloodProfile(string bp)`
+- Used to set your card's Blood Profile
+- bp is the Blood Profile your card will use, and is equal to "BloodProfileNormal" by default
+
+
+### WithIdleAnimationProfile
+`WithIdleAnimationProfile(string bp)`
+- Used to set your card's animation profile
+- bp is equal to "SwayAnimationProfile" by default.
+
+### WithPools
+`WithPools(string[] pools)`
+- Used to add your card to a reward pool
+- You can input more than one pool, separated by a comma ","
 ***
 
 - For more info on the builders take a look at the insides of the builder using inspection tool of your IDE.
