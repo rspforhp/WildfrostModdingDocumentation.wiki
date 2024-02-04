@@ -96,6 +96,7 @@ This makes a simple card that does nothing much yet, but we can modify it using 
 `WithCardType(string type)`
 - Used to set your Card's type
 - type is the Card Type. It is set to "Friendly" by default
+- There is a version of this method that uses the CardType instead of it's name as the argument.
 
 ### SetStats
 `SetStats(int health, int damage, int counter)`
@@ -127,6 +128,7 @@ This makes a simple card that does nothing much yet, but we can modify it using 
 `AddPool(string pool)`
 - Used to add your card to a pool (either unit pool or item pool)
 - pool is equal to "GeneralUnitPool" by default.
+- There is a variant that uses RewardPool as it's first argument.
 
 ### WithText
 `WithText(string text, SystemLanguage lang)`
@@ -141,6 +143,7 @@ This makes a simple card that does nothing much yet, but we can modify it using 
 `WithTargetMode(string mode)`
 - Used to set your card's target mode
 - mode is set to "TargetModeBasic" by default.
+- There is a variant that uses TargetMode as it's argument.
 
 ### WithPlayType
 `WithPlayType(Card.PlayType type)`
@@ -196,17 +199,19 @@ This makes a simple card that does nothing much yet, but we can modify it using 
 `WithBloodProfile(string bp)`
 - Used to set your card's Blood Profile
 - bp is the Blood Profile your card will use, and is equal to "BloodProfileNormal" by default
-
+- There is a variant that uses BloodProfile as it's argument.
 
 ### WithIdleAnimationProfile
 `WithIdleAnimationProfile(string bp)`
 - Used to set your card's animation profile
 - bp is equal to "SwayAnimationProfile" by default.
+- There is a variant that uses CardAnimationProfile as it's argument.
 
 ### WithPools
 `WithPools(string[] pools)`
 - Used to add your card to a reward pool
 - You can input more than one pool, separated by a comma ","
+- There is a variant that uses RewardPool[] as it's argument.
 ***
 
 - For more info on the builders take a look at the insides of the builder using inspection tool of your IDE.
