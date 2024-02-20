@@ -213,5 +213,80 @@ This makes a simple card that does nothing much yet, but we can modify it using 
 - You can input more than one pool, separated by a comma ","
 - There is a variant that uses RewardPool[] as it's argument.
 ***
+# StatusEffectDataBuilder
+`CardDataBuilder(WildfrostMod mod)`
+- The builder for creating StatusEffectData
 
+## Methods
+
+### Create
+`Create(string name)`
+OR
+`Create<T>(string name)` where T is a class that inherits from StatusEffectData
+- Used to create a status effect.
+- name is the internal name for your status effect.
+- T is a class that inherits from StatusEffectData (e.g. StatusEffectApplyXOnTurn)
+- Note, if you wanna modify properties unique to a specific StatusEffectData class, use DataFileBuilder's (from which StatusEffectDataBuilder inherits) FreeModify<T>()
+
+### WithCanBeBoosted
+`WithCanBeBoosted(bool value)`
+- Used to set your status effect's "canBeBoosted" property
+
+### WithDoesDamage
+`WithDoesDamage(bool value)`
+- Used to set your status effect's "doesDamage" property
+
+### WithIconGroupName
+`WithIconGroupName(string type)`
+- Used to set your status effect's "iconGroupName" property
+
+### WithIsKeyword
+`WithIsKeyword(bool value)`
+- Used to set your status effect's "isKeyword" property
+
+### WithIsReaction
+`WithIsReaction(bool value)`
+- Used to set your status effect's "isReaction" property
+
+### WithIsStatus
+`WithIsStatus(bool value)`
+- Used to set your status effect's "isStatus" property
+
+### WithKeyword
+'WithKeyword(string type)'
+- Used to set your status effect's "keyword" property
+
+### WithMakesOffensive
+`WithMakesOffensive(bool value)`
+- Used to set your status effect's "makesOffensive" property
+
+### WithOffensive
+`WithOffensive(bool value)`
+- Used to set your status effect's "offensive" property
+
+### WithOrder
+`WithOrder(int order)`
+- Used to set your status effect's "textOrder" property
+
+### WithStackable
+`WithStackable(bool value)`
+- Used to set your status effect's "stackable" property
+
+### WithText
+`WithText(string title, SystemLanguage lang)`
+- Used to set your status effect's in-game text
+- lang is set to SystemLanguage.English by default
+
+### WithTextInsert
+`WithTextInsert(string value)`
+- Used to set your status effect's "textInsert" property
+
+### WithType
+`WithType(string type)`
+- Used to set your status effect's "type" property
+
+### WithVisible
+`WithVisible(bool value)`
+- Used to set your status effect's "visible" property
+***
 - For more info on the builders take a look at the insides of the builder using inspection tool of your IDE.
