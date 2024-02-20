@@ -303,9 +303,8 @@ OR
 ### WithType
 `WithType(string type)`
 - Used to set your status effect's "type" property
-- (does a lot of stuff, i dunno what exactly, but its at least used in TrySwap() of StatusEffectApplyXWhenYAppliedTo, used for the BattleLog too, if anyone could like put that into words that make sense i would appreciate it - KDev)
-- Currently known types: "max counter down", "max counter up", "max health down", "max health up", "counter up", "counter down", "damage up", "damage down", "heal", " "
-- Generally not used.
+- Determines what sfx and vfx to use when the status effect is triggered.
+- Currently known types: "max counter down", "max counter up", "max health down", "max health up", "counter up", "counter down", "damage up", "damage down", "heal", "point_vanish", "demonize", "overload", "shroom", "frenzy", "shell", "spice", "block", "frost", "teeth", "scrap", "snow", "heal", "haze", "vim", " "
 
 ### WithVisible
 `WithVisible(bool value)`
