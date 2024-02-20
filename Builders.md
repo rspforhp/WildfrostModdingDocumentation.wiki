@@ -313,3 +313,9 @@ OR
 
 ***
 - For more info on the builders take a look at the insides of the builder using inspection tool of your IDE.
+
+***
+TO-DO FOR ANYONE WHO WANTS TO CONTRIBUTE: all the modding api classes i haven't yet written down, 
+actually adding the existing vanilla datafiles (existing status effects, existing keywords, etc.),
+correcting some stuff if im wrong (im tupid),
+ADD IMAGES PLEASE will make wiki much easier to look at :thumbsup:
