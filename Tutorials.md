@@ -9,44 +9,44 @@ In the "GameRoot/Wildfrost_Data/Managed" folder, there is a file named Assembly-
 <a href="url"><img src="https://github.com/rspforhp/WildfrostModdingDocumentation/assets/160648273/f2a0f2ce-2c6f-4302-a108-2fe6e2b2d761" align="center" height="500" width="350" ></a>
 <a href="url"><img src="https://github.com/rspforhp/WildfrostModdingDocumentation/assets/160648273/c168992a-0535-4209-a43f-4695290eb376" align="center" height="500" width="500" ></a>
 
-Left-clicking on any class gives a summary of its fields and methods. Double-clicking takes you directly to the code. Most of the intricacies of the game can be found here; however, the code files are only give a partial picture on how the game works. What you cannot see is how these classes work together in a Unity Scene. For example, opening CardData or StatusEffectData gives you what these classes can do, but it does not show the game implements them. For this, we move to the Unity explorer mod. Before we move on, here is a *partial* list of some noteworthy classes.
+Left-clicking on any class gives a summary of its fields and methods. Double-clicking takes you directly to the code. Most of the intricacies of the game can be found here; however, the code files only give a partial picture of how the game works. You cannot see how these classes work together in a Unity Scene. For example, opening CardData or StatusEffectData gives you what these classes can do, but it does not show you how the game implements them. For this, we move to the Unity explorer mod. Before we move on, here is a *partial* list of some noteworthy classes.
 
 ### Events 
 Contains all events maintained by the game. For any mod beyond adding new units, charms, items, etc, knowing what events are available is helpful. More on this in the next tutorial.
 
 ### References
-Contains, well, references to some important singleton objects. For example, geting to the deck is References.playerdata.inventory.deck. 
+Contains references to some important singleton objects. For example, getting to the player's deck would References.playerdata.inventory.deck. 
 
 ### CampaignNodeX and EventRoutineX
-On the campaign, you click on a campaign node (charm, shop, treasure) and it takes you to an event with its own routine.
+The campaign node is what you see on the map. The EventRoutine is what happens after you click on the node.
 
 ### Card, CardData, and Entity
 CardData is the raw information, Entity is the logic of CardData, and Card is the appearance. 
 
 ### StatusEffectData and its variants
-Implementation of status effects. More on this in a future tutorial.
+Implementation of status effects. Quite complex and varied. More on this in a future tutorial.
 
 ## Unity Explorer Mod (credits to Kopie/Miya)
-Go to the workshop and subscribe to the Unity Explorer Mod. (Note that the home page may not show anything. Go to Browse -> Items to find the mods).
+Go to the workshop and subscribe to the Unity explorer mod. (Note that the home page may not show anything. Go to Browse -> Items to find the mods).
 
 ![image](https://github.com/rspforhp/WildfrostModdingDocumentation/assets/160648273/653bd036-871f-4f1c-a1dd-4d1e5494fe36)
 
-Once you have subscribed to the mod, simply load up Wildfrost. In the main menu, click the mods button and turn on the Unity explorer mod. After waiting a few moments until the bell is lit, you will se something like this.
+Once you have subscribed to the mod, simply load up Wildfrost. In the main menu, click the mods button and turn on the Unity explorer mod. After waiting a few moments until the bell is lit, you will see something like this.
 ![20240224163337_1](https://github.com/rspforhp/WildfrostModdingDocumentation/assets/160648273/b0abcecc-ef58-4f32-b689-1385d08cff36)
 
 This explorer allows you to inspect what is currently happening in the game. Some noteworthy places to explore are:
 
 ### AddressableLoader
-Anytime in the game, you can find an instance of the AddressableLoader class by the following series of links
+Anytime in the game, you can find an instance of the AddressableLoader class by the following sequence of links
 Object Explorer -> Scene: Global -> AssetLoader -> AddressableLoader.
 
 ![image](https://github.com/rspforhp/WildfrostModdingDocumentation/assets/160648273/5d992a2c-3c5e-4c0f-adc5-71919bb1c82b)
 
-The AddressableLoader class deals with loading and unloading of assets. In the IDE, that is all you can see. In the Unity Explorer, you can actually see the assets it loads. By clicking the drop-down on "groups" and inspecting one of the groups shows you all the available assets of the category. For CardData, it looks like this (after clicking the drop-down on list):
+The AddressableLoader class deals with loading and unloading assets. In the IDE, you cannot see the assets it deals with. In the Unity Explorer, you can. By clicking the drop-down on "groups" and inspecting one of the groups shows you all the available assets of the category. Inspecting the CardData will give you a list of all the cards in the game.
 
 <a href="url"><img src="https://github.com/rspforhp/WildfrostModdingDocumentation/assets/160648273/53d23d5b-8cae-43f6-939c-26d52499d063" align="center" height="500" width="600" ></a>
 
-Note that the list is organized by the internal names of cards, which are usually the same with exceptions ( Bear = Scaven, BerryPet = Booshu).
+Note that the list (not shown) is organized by the internal names of cards, which may not follow their displayed title ( Bear = Scaven, BerryPet = Booshu).
 If you ever wonder how a card is implemented using the CardData class, simply find its internal name on this list and inspect it. All properties, fields, and methods are there to be seen and changed (changes are not persistent between sessions). Try to do the same thing for StatusEffectData and CardUpgradeData as well. 
 
 ### Battles
@@ -59,7 +59,7 @@ In the middle of a battle, you can inspect the cards on the field (Scene: Battle
 
 ### Console Mod (credits to Kopie/Miya)
 
-The console mode, well, opens the console. Any code along the lines of Debug.Log() will output messages in the console. This is useful for debugging your own mod, but it can also clue you in on what else is happening internally (can you spot when the campaign battles are determined?). Recent logs are saved somewhere in the AppData/LocalLow/Deadpan Games/Wildfrost folder.
+The console mod opens the console. Any code along the lines of Debug.Log() will output messages in the console. This is useful for debugging your own mod, but it can also clue you in on what else is happening internally (can you spot when the campaign battles are determined?). Recent logs are saved somewhere in the AppData/LocalLow/Deadpan Games/Wildfrost folder.
 
 ### Another Console Mod (credits to Hopeless/Hopeful)
 
@@ -68,9 +68,9 @@ This mod gives you access to the command line by pressing "~". There are various
 
 # Tutorial 1: Making a Simple Mod (Gamplay Modifier)
 
-This tutorial will show how to make a mod, test it, and publish it. The example mod will be a modifier system. You may ask, "Why not start with a mod for a unit, item, or a charm?" Well, that is because (1) modifier systems are easier to code, (2) it may not be obvious that it is easier to code, and (3) the effects are more apparent than a single unit, item, or mod can be. In effect, I want this tutorial to show how much power your mod has over the gameplay experience. Well, let's get started.
+This tutorial will show how to make a mod, test it, and publish it. The example mod will be a modifier system. You may ask, "Why not start with a mod for a unit, item, or a charm?" Well, that is because (1) modifier systems are easier to code, (2) it may not be obvious that these is easier to code, and (3) the effects of these systems are more apparent than a single unit, item, or mod can be. In effect, I want this tutorial to show how much power your mod has over the gameplay experience. Well, let's get started.
 
-From the Basic Project Setup, your code should look like this, with minor variations:
+From the basic project setup, your code should look like this, with minor variations:
 
 ```C#
 public Tutorial1(string modDirectory) : base(modDirectory)
@@ -87,10 +87,10 @@ public override string Description => "The goal of this tutorial is to create a 
 ```
 
 ## Card Data Editing
-First, let's see if we can do something simple: can we set Booshu's hp and attack to 99? There's an easy way to do this with Get<CardData>(string name), but this will change the master copy of Booshu which is bad practice due to unloading, compatibility, etc. Instead, we will try a more delicate and general approach. The master copy of any card is never used directly; only its clones are used. So, whenever a clone of Booshu is created, we set the clone's hp and attack to 99. How do we do this? Cue the Events class.
+First, let's see if we can do something simple: can we set Booshu's hp and attack to 99? There's an easy way to do this with Get\<CardData\>(string name), but this will change the master copy of Booshu which is bad practice due to unloading, compatibility, etc. Instead, we will try a more delicate and general approach. The master copy of any card is never used directly; only its clones are used. So, whenever a clone of Booshu is created, we set the clone's hp and attack to 99. How do we do this? Cue the Events class.
 
 ### Events
-As mentioned in Tutorial 0, the Events class holds all the general events that are tracked during the game. Any class or object may attach their own event handler method to this event. There are 174 events, and we will talk on some of them later. The event we want is OnCardDataCreated, which is invoked whenever a master copy card is cloned (convenient, isn't it). We want to hook our method on load and unhook on unload. That looks something like:
+As mentioned in Tutorial 0, the Events class holds all the general events that are tracked during the game. Any class or object may attach their own event handler method to this event. There are 174 events, and some of them will be mentioned at the end. The event for this tutorial is OnCardDataCreated, which is invoked whenever a master copy card is cloned (convenient, isn't it?). We want to hook our method on Load() and unhook on Unload(). Add the following lines to the class:
 
 ```C#
 protected override void Load()
@@ -106,7 +106,7 @@ protected override void Unload()
 }
 ```
 
-Now, to make the method BigBooshu. Usually, I hover over the word BigBooshu, see the potential fixes, and choose the first option. This gets the return type and parameters types without needing to look it up. The proper way would be to go to the Events class, find the OnCardDataCreated event and record the parameter and return type. The cloned object is sent as the parameter, so we just check if its name is BerryPet (this is Booshu's internal name) and change its stats accordingly.
+Now, to make the method BigBooshu. Usually, I hover over the word BigBooshu, see the potential fixes, and choose the first option. This gets the return type and parameters types without needing to look it up. The proper way would be to go to the Events class, find the OnCardDataCreated event and record the parameter and return type. In this case, the return type is void and the parameter type is CardData. The cloned object is sent as the parameter, so we just check if its name is BerryPet (this is Booshu's internal name) and change its stats accordingly.
 
 ```C#
 private void BigBooshu(CardData cardData)
@@ -129,7 +129,7 @@ Now, it's time to see if it works. Press Ctrl+B to build the project. This creat
 
 ![Tutorial1-4 BooshuMod](https://github.com/rspforhp/WildfrostModdingDocumentation/assets/160648273/20756af2-34d9-4a94-b791-48245abfbbcd)
 
-Yay! Let's turn it on and see if Booshu is big. If you go to the Pet House, we see its stats are unchanged. Looking at the log (Console mod), this is because the OnCardDataCreated was never called, otherwise you would see your debug statements. These card copies are never used in the game, so the OnCardDataCreated was not bothered to be invoked here.
+Yay! Let's turn it on and see if Booshu is big. If you go to the Pet House, we see its stats are unchanged. Looking at the log (Console mod), this is because the OnCardDataCreated was never called, otherwise you would see your debug statements. These card copies are never used in the game, so no one bothered to invoke OnCardDataCreated here.
 
 If you try to start a new run, you can see the result:
 
@@ -166,7 +166,7 @@ Run the game to see the nightmare we have created.
 
 ## Publishing your mod
 
-On your mod in the mod page, there is a Steam button to the right, that button will publish the game (After a confirmation). Do that only when you're ready. It probably won't be this mod.
+On your mod in the mod page, there is a Steam button to the right, that button will publish the game (after a confirmation). Do that only when you're ready. It probably won't be this mod.
 
 ## Other Notable Stuff
 
@@ -176,7 +176,7 @@ On your mod in the mod page, there is a Steam button to the right, that button w
 
 **OnEntityCreated**: invoked when an entity of a CardData is created. The parameter is the Entity. 
 
-**OnSceneLoaded**: invoked when a scene is loaded and its parameter is the scene. It's parameter is the loaded scene. This is a useful indication of whether you are in Snowdwell, a battle, or the campaign map.
+**OnSceneLoaded**: invoked when a scene is loaded and its parameter is the scene. The parameter is the loaded scene. This is a useful indication of whether you are in Snowdwell, a battle, or the campaign map.
 
 **OnEntityOffered**: invoked when a card is presented to you as a choice (treasure, companion ice).
 
