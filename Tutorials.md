@@ -66,3 +66,157 @@ The console mode, well, opens the console. Any code along the lines of Debug.Log
 This mod gives you access to the command line by pressing "~". There are various useful commands for testing out mods such as skipping battles, gaining cards, or adding effects. Type help in the command line for more details. **Note:** While the Unity explorer is active, you cannot type in the command line. The solution is to simply close the Unity explorer through the red "F7" box. Turning it back on requires clicking the F7 key (ignore the error message; it is harmless).
 
 
+# Tutorial 1: Making a Simple Mod (Gamplay Modifier)
+
+This tutorial will show how to make a mod, test it, and publish it. The example mod will be a modifier system. You may ask, "Why not start with a mod for a unit, item, or a charm?" Well, that is because (1) modifier systems are easier to code, (2) it may not be obvious that it is easier to code, and (3) the effects are more apparent than a single unit, item, or mod can be. In effect, I want this tutorial to show how much power your mod has over the gameplay experience. Well, let's get started.
+
+From the Basic Project Setup, your code should look like this, with minor variations:
+
+```C#
+public Tutorial1(string modDirectory) : base(modDirectory)
+{
+}
+
+public override string GUID => "mhcdc9.wildfrost.tutorial";
+
+public override string[] Depends => new string[0];
+
+public override string Title => "The 1st Tutorial of Many (or a Few)";
+
+public override string Description => "The goal of this tutorial is to create a modifier system (think daily voyage bell) and make it a mod.";
+```
+
+## Card Data Editing
+First, let's see if we can do something simple: can we set Booshu's hp and attack to 99? There's an easy way to do this with Get<CardData>(string name), but this will change the master copy of Booshu which is bad practice due to unloading, compatibility, etc. Instead, we will try a more delicate and general approach. The master copy of any card is never used directly; only its clones are used. So, whenever a clone of Booshu is created, we set the clone's hp and attack to 99. How do we do this? Cue the Events class.
+
+### Events
+As mentioned in Tutorial 0, the Events class holds all the general events that are tracked during the game. Any class or object may attach their own event handler method to this event. There are 174 events, and we will talk on some of them later. The event we want is OnCardDataCreated, which is invoked whenever a master copy card is cloned (convenient, isn't it). We want to hook our method on load and unhook on unload. That looks something like:
+
+```C#
+protected override void Load()
+{
+    base.Load();
+    Events.OnCardDataCreated += BigBooshu;
+}
+
+protected override void Unload()
+{
+    base.Unload();
+    Events.OnCardDataCreated -= BigBooshu;
+}
+```
+
+Now, to make the method BigBooshu. Usually, I hover over the word BigBooshu, see the potential fixes, and choose the first option. This gets the return type and parameters types without needing to look it up. The proper way would be to go to the Events class, find the OnCardDataCreated event and record the parameter and return type. The cloned object is sent as the parameter, so we just check if its name is BerryPet (this is Booshu's internal name) and change its stats accordingly.
+
+```C#
+private void BigBooshu(CardData cardData)
+{
+    UnityEngine.Debug.Log("[Tutorial1] New CardData Created: " + cardData.name);
+    if (cardData.name == "BerryPet")
+    {
+        cardData.hp = 99;
+        cardData.damage = 99;
+        UnityEngine.Debug.Log("[Tutorial1] Booshu!");
+    }
+}
+```
+
+## Building/Testing the Mod
+
+Now, it's time to see if it works. Press Ctrl+B to build the project. This creates a .dll in [wherever the code is stored]/obj/debug. The output window in Visual Studio should show the file location. Make a new folder in [GameRoot]/Wildfrost_Data/StreamingAssets/Mods and place the .dll file there. To find [GameRoot], right-click  Wildfrost on steam, go to properties, and browse installed files. Additionally, you can also place an "icon.png" in the newly made folder to give your mod an icon. Now, let's run the game and see.
+
+![image](https://github.com/rspforhp/WildfrostModdingDocumentation/assets/160648273/e2be3a31-42ec-4272-a438-66495cf62781)
+
+![Tutorial1-4 BooshuMod](https://github.com/rspforhp/WildfrostModdingDocumentation/assets/160648273/20756af2-34d9-4a94-b791-48245abfbbcd)
+
+Yay! Let's turn it on and see if Booshu is big. If you go to the Pet House, we see its stats are unchanged. Looking at the log (Console mod), this is because the OnCardDataCreated was never called, otherwise you would see your debug statements. These card copies are never used in the game, so the OnCardDataCreated was not bothered to be invoked here.
+
+If you try to start a new run, you can see the result:
+
+![Tutorial1-5 BigBooshu](https://github.com/rspforhp/WildfrostModdingDocumentation/assets/160648273/cfa99b6a-fdf3-4c97-93cb-bade82cd2dca)
+
+![Tutorial 1-6 BooshuDebug](https://github.com/rspforhp/WildfrostModdingDocumentation/assets/160648273/17c40ba5-4143-485d-9894-449628bf2661)
+
+### Give All Enemies "Apply Haze"
+
+Well, you can choose BigBooshu and win a run, but maybe we should make the enemeies harder first. Let's make them act like Bursters! Back to Visual Studio, we will hook on a ScaryEnemies method to OnCardDataCreated just like we did with BigBooshu. It will look something like this:
+
+```C#
+//Don't forget to hook this method onto OnCardDataCreated in the Load and Unload methods. 
+private void ScaryEnemies(CardData cardData)
+{
+    switch (cardData.cardType.name)
+    {
+        case "Miniboss":
+        case "Boss":
+        case "BossSmall":
+        case "Enemy":
+            cardData.attackEffects = CardData.StatusEffectStacks.Stack(cardData.attackEffects, new CardData.StatusEffectStacks[1]
+            {
+                new CardData.StatusEffectStacks( Get<StatusEffectData>("Haze"), 1)
+            });
+        break;
+    }
+}
+```
+
+Run the game to see the nightmare we have created.
+
+![Tutorial1-8ThisIsFine](https://github.com/rspforhp/WildfrostModdingDocumentation/assets/160648273/4ba1f402-277e-4861-9ade-378aef52fa10)
+
+## Publishing your mod
+
+On your mod in the mod page, there is a Steam button to the right, that button will publish the game (After a confirmation). Do that only when you're ready. It probably won't be this mod.
+
+## Other Notable Stuff
+
+### Some Other Events
+
+**OnCardDataCreated**: invoked when the master copy of a card is cloned. The parameter is the cloned CardData. This is called before the Card or Entity are created. Most vanilla modifier systems use this.
+
+**OnEntityCreated**: invoked when an entity of a CardData is created. The parameter is the Entity. 
+
+**OnSceneLoaded**: invoked when a scene is loaded and its parameter is the scene. It's parameter is the loaded scene. This is a useful indication of whether you are in Snowdwell, a battle, or the campaign map.
+
+**OnEntityOffered**: invoked when a card is presented to you as a choice (treasure, companion ice).
+
+**OnEntityChosen**: invoked when a card is chosen among the choices offered.
+
+**OnBattleEnd**: invoked when the battle is over and the sun bear thing is greeting you.
+
+**PostBattle**: invoked when you return to the campaign map after a battle.
+
+**OnCampaignEnd**: invoked when the run is over, however that may occur.
+
+### Vanilla ModifierSystem Classes
+
+Simply search "ModifierSystem" in the object browser to find them. Notable ones are: 
+
+**AddFrenzyToBossesModifierSystem**: Daily Voyage Bell
+
+**BombskullClunkersModifierSystem**: Daily Voyage Bell
+
+**BoostAllEffectsModifierSystem**: Daily Voyage Bell 
+
+**BoostArea2EnemyDamageModifierSystem**: Old Design
+
+**DeadweightAfterBossModifierSystem**: Gunk Fruit
+
+**DoubleGoblingGoldModifierSystem**: Daily Voyage
+
+**PermadeathModifierSystem**: Daily Voyage Bell (Fun)
+
+**MoreCardRewardsModifierSystem**: ???
+
+**RecallChargeRedrawBellModifierSystem**: Bell of Recall
+
+**RecallBellStartChargedModifierSystem**: Bell of Recharge
+
+
+
+
+
+
+
+
+
