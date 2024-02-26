@@ -15,8 +15,7 @@ Left-clicking on any class gives a summary of its fields and methods. Double-cli
 Contains all events maintained by the game. For any mod beyond adding new units, charms, items, etc, knowing what events are available is helpful. More on this in the next tutorial.
 
 ### References
-Contains references to some important singleton objects. For example, getting to the player's deck would References.playerdata.inventory.deck. 
-
+Contains references to some important singleton objects. For example, getting to the player's deck would `References.PlayerData.inventory.deck`. So, adding a card, say Junk, to your deck would be `References.PlayerData.inventory.deck.Add(Get<CardData>("Junk").Clone())`.
 ### CampaignNodeX and EventRoutineX
 The campaign node is what you see on the map. The EventRoutine is what happens after you click on the node.
 
@@ -87,7 +86,7 @@ public override string Description => "The goal of this tutorial is to create a 
 ```
 
 ## Card Data Editing
-First, let's see if we can do something simple: can we set Booshu's hp and attack to 99? There's an easy way to do this with Get\<CardData\>(string name), but this will change the master copy of Booshu which is bad practice due to unloading, compatibility, etc. Instead, we will try a more delicate and general approach. The master copy of any card is never used directly; only its clones are used. So, whenever a clone of Booshu is created, we set the clone's hp and attack to 99. How do we do this? Cue the Events class.
+First, let's see if we can do something simple: **can we set Booshu's hp and attack to 99**? There's an easy way to do this with Get\<CardData\>(string name), but this will change the master copy of Booshu which is bad practice due to unloading, compatibility, etc. Instead, we will try a more delicate and general approach. The master copy of any card is never used directly; only its clones are used. So, whenever a clone of Booshu is created, we set the clone's hp and attack to 99. How do we do this? Cue the Events class.
 
 ### Events
 As mentioned in Tutorial 0, the Events class holds all the general events that are tracked during the game. Any class or object may attach their own event handler method to this event. There are 174 events, and some of them will be mentioned at the end. The event for this tutorial is OnCardDataCreated, which is invoked whenever a master copy card is cloned (convenient, isn't it?). We want to hook our method on Load() and unhook on Unload(). Add the following lines to the class:
