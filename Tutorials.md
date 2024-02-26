@@ -64,7 +64,6 @@ The console mod opens the console. Any code along the lines of Debug.Log() will 
 
 This mod gives you access to the command line by pressing "~". There are various useful commands for testing out mods such as skipping battles, gaining cards, or adding effects. Type help in the command line for more details. **Note:** While the Unity explorer is active, you cannot type in the command line. The solution is to simply close the Unity explorer through the red "F7" box. Turning it back on requires clicking the F7 key (ignore the error message; it is harmless).
 
-
 # Tutorial 1: Making a Simple Mod (Gamplay Modifier)
 
 This tutorial will show how to make a mod, test it, and publish it. The example mod will be a modifier system. You may ask, "Why not start with a mod for a unit, item, or a charm?" Well, that is because (1) modifier systems are easier to code, (2) it may not be obvious that these is easier to code, and (3) the effects of these systems are more apparent than a single unit, item, or mod can be. In effect, I want this tutorial to show how much power your mod has over the gameplay experience. Well, let's get started.
@@ -211,7 +210,103 @@ Simply search "ModifierSystem" in the object browser to find them. Notable ones 
 
 **RecallBellStartChargedModifierSystem**: Bell of Recharge
 
+# Tutorial 2: Making Cards and Status Effects [Unfinished]
 
+Hello modders! In this tutorial, we will finally make a card. Actually, we will make two (shown below). We will make a Companion that summons a card on deploy, and a card that triggers whenever its summoner attacks. Note that the two status effects do not quite exist in the game, so we will have to improvise. So, let's get started.
+
+![image](https://github.com/rspforhp/WildfrostModdingDocumentation/assets/160648273/a6aab89e-a499-42f0-93d1-31f6a4ba4350)
+![image](https://github.com/rspforhp/WildfrostModdingDocumentation/assets/160648273/239117eb-cf58-4831-8777-5b99ce4fffca)
+
+## Initial Setup
+
+Instead of continuing from the previous tutorial, I will start with a project similar to the end of the basic project setup. Then, add the following lines:
+
+```C#
+private List<CardDataBuilder> cards;
+private List<StatusEffectDataBuilder> statusEffects;
+private bool preLoaded = false;
+
+private void CreateModAssets()
+{
+    statusEffects = new List<StatusEffectDataBuilder>();
+
+    //Code for status effects
+
+    cards = new List<CardDataBuilder>();
+
+    //Code for cards
+
+    preLoaded = true;
+}
+protected override void Load()
+{
+    if(!preLoaded) { CreateModAssets(); } //The if statement is a flourish really. It makes the 2nd load of Load-Unload-Load faster.
+    base.Load();
+}
+
+protected override void Unload()
+{
+    base.Unload();
+}
+
+public override List<T> AddAssets<T, Y>() //This method is called 6 times in base.Load() for each Builder. Can you name them all?
+{
+    var typeName = typeof(Y).Name;
+    switch(typeName)
+    {
+        case nameof(CardData):
+            return cards.Cast<T>().ToList();
+        case nameof(StatusEffectData):
+            return statusEffects.Cast<T>().ToList();
+        default:
+            return null;
+    }
+}
+```
+
+These lines will not change too much from mod to mod, so it's a good template. You may ask why I am using this `preLoaded` nonsense when I could just put all of the code of `CreateModAssets()` into the constructor. Well, this should be fine unless we use the `Get` method too often. Then, the game might crash on startup, and then work completely fine on all following startups. So... that's why.
+
+We will use the CardDataBuilder and the StatusEffectBuilder in this tutorial, so if you have not already, familiarize yourself with the relevant methods on the Builders page.
+
+## CardData
+
+We will ignore the fact that these two cards have status effects. For now, we want to just input everything but that. It should look like this:
+
+```C#
+//Code for cards
+cards.Add(
+    new CardDataBuilder(this).CreateUnit("shadeSerpent", "Shade Serpent")
+    .SetSprites("ShadeSerpent.png", "ShadeSerpent BG.png")
+    .SetStats(8,1,3)
+    .WithCardType("Friendly")
+    .WithFlavour("I don't have an ability yet :/")
+    .AddPool("MagicUnitPool")
+    );
+
+cards.Add(
+    new CardDataBuilder(this).CreateUnit("shadeSnake", "Shade Snake")
+    .SetSprites("ShadeSnake.png", "ShadeSnake BG.png")
+    .SetStats(4, 3, 0)
+    .WithCardType("Summoned")
+    .WithFlavour("Hissssssssss")
+    );
+```
+
+### Sprite Stuff
+
+Every card has a background image and a main sprite in front of that. The card frame is determined by the `CardType`, so do not worry about that. To get the offset on the main sprite just right, pad the image dimensions so that it is 641x1072 pixels. That is the dimension of the card frame. Background images have dimensions 579x987 pixels. Include all images in an "Image" folder located in the same folder as your .dll file, like so (config.cfg appears if you ran your mod once before).
+
+![Tutorial2-2](https://github.com/rspforhp/WildfrostModdingDocumentation/assets/160648273/51a68750-ce3b-4c9e-954d-e0222511d542)
+
+### Card Test
+Let's see if the cards work as is. Build your project, place the .dll and the images (check spelling!) in the right places, and run the game. With your mod loaded, you should see an undiscovered Shade Serpent at the bottom of your journal. (At the time of writing this, shades do not appear in the journal. Poor Shade Snake.) Go into a battle and use the command prompt (another console mod) to gain your cards immediately to see them.
+
+![Tutorial2-4 Command Prompt](https://github.com/rspforhp/WildfrostModdingDocumentation/assets/160648273/9935aa92-67c8-4d17-994c-9cde0a111ca6)
+![Tutorial2-5 Snek](https://github.com/rspforhp/WildfrostModdingDocumentation/assets/160648273/e6e111e5-a91c-48d8-89bb-8a5e4504f6b4)
+
+Once you had your fun, close the game and return to Visual Studio. It's time to make status effects.
+
+## StatusEffectData [Unfinished]
 
 
 
