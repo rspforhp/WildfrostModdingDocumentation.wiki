@@ -1,10 +1,10 @@
 # Tutorial 0: Inspecting In and Out of the Game
 
-Welcome prospective modders! This first part is intended for those who know the basics of coding and not much else. Ideally, you should have completed the basic project setup. The goal of this tutorial is to highlight ways of understanding the source code of the game. The main way is through the object browser or the Unity explorer.
+Welcome prospective modders! This first part is intended for those who know the basics of coding and not much else. Ideally, you should have completed the [Basic project setup](https://github.com/rspforhp/WildfrostModdingDocumentation/wiki/Basic-project-setup). The goal of this tutorial is to highlight ways of understanding the source code of the game. The main way is through the object browser or the Unity explorer.
 
 ## Object Browser (Visual Studio)
 
-In the "GameRoot/Wildfrost_Data/Managed" folder, there is a file named Assembly-CSharp that should have been added to your references. This file contains the bulk of the code intended for Wildfrost. In the solution explorer, right-click Assembly-CSharp (se left picture) and click on "View in Object Browser" to view (see right picture). You should probably pin this Object Browser to make it quickly accessible.
+In the "GameRoot/Modded/Wildfrost_Data/Managed" folder, there is a file named Assembly-CSharp that should have been added to your references. This file contains the bulk of the code intended for Wildfrost. In the solution explorer, right-click Assembly-CSharp (se left picture) and click on "View in Object Browser" to view (see right picture). You should probably pin this Object Browser to make it quickly accessible.
 
 <a href="url"><img src="https://github.com/rspforhp/WildfrostModdingDocumentation/assets/160648273/f2a0f2ce-2c6f-4302-a108-2fe6e2b2d761" align="center" height="500" width="350" ></a>
 <a href="url"><img src="https://github.com/rspforhp/WildfrostModdingDocumentation/assets/160648273/c168992a-0535-4209-a43f-4695290eb376" align="center" height="500" width="500" ></a>
@@ -30,7 +30,7 @@ Go to the workshop and subscribe to the Unity explorer mod. (Note that the home 
 
 ![image](https://github.com/rspforhp/WildfrostModdingDocumentation/assets/160648273/653bd036-871f-4f1c-a1dd-4d1e5494fe36)
 
-Once you have subscribed to the mod, simply load up Wildfrost. In the main menu, click the mods button and turn on the Unity explorer mod. After waiting a few moments until the bell is lit, you will see something like this.
+Once you have subscribed to the mod, simply load up Wildfrost with mods. In the main menu, click the mods button and turn on the Unity explorer mod. After waiting a few moments until the bell is lit, you will see something like this.
 ![20240224163337_1](https://github.com/rspforhp/WildfrostModdingDocumentation/assets/160648273/b0abcecc-ef58-4f32-b689-1385d08cff36)
 
 This explorer allows you to inspect what is currently happening in the game. Some noteworthy places to explore are:
@@ -56,6 +56,10 @@ In the middle of a battle, you can inspect the cards on the field (Scene: Battle
 
 ## Other noteworthy stuff
 
+### Vanilla References
+
+There is a reference spreadsheet with as much data about the base game as can be fit. It can be found [here](https://docs.google.com/spreadsheets/d/1YGf_4x-XcwxzF31fXmWUjwjb-sCV7G5s_ues02ruWo0/edit#gid=0) or on the [Vanilla References](https://github.com/rspforhp/WildfrostModdingDocumentation/wiki/Vanilla-References) page.
+
 ### Console Mod (credits to Kopie/Miya)
 
 The console mod opens the console. Any code along the lines of Debug.Log() will output messages in the console. This is useful for debugging your own mod, but it can also clue you in on what else is happening internally (can you spot when the campaign battles are determined?). Recent logs are saved somewhere in the AppData/LocalLow/Deadpan Games/Wildfrost folder.
@@ -66,9 +70,9 @@ This mod gives you access to the command line by pressing "~". There are various
 
 # Tutorial 1: Making a Simple Mod (Gamplay Modifier)
 
-This tutorial will show how to make a mod, test it, and publish it. The example mod will be a modifier system. You may ask, "Why not start with a mod for a unit, item, or a charm?" Well, that is because (1) modifier systems are easier to code, (2) it may not be obvious that these is easier to code, and (3) the effects of these systems are more apparent than a single unit, item, or mod can be. In effect, I want this tutorial to show how much power your mod has over the gameplay experience. Well, let's get started.
+This tutorial will show how to make a mod, test it, and publish it. The example mod will be a modifier system. You may ask, "Why not start with a mod for a unit, item, or a charm?" Well, that is because (1) modifier systems are easier to code, (2) it may not be obvious that these is easier to code, and (3) the effects of these systems are more apparent than a single unit, item, or mod can be. In effect, I want this tutorial to show how much power your mod has over the gameplay experience. If you just want the example code, the complete tutorial mod code will be available [here](https://github.com/mhcdc9/WildfrostModTutorials/tree/master). Well, let's get started.
 
-From the basic project setup, your code should look like this, with minor variations:
+From the [basic project setup](https://github.com/rspforhp/WildfrostModdingDocumentation/wiki/Basic-project-setup), your code should look like this, with minor variations:
 
 ```C#
 public Tutorial1(string modDirectory) : base(modDirectory)
@@ -121,7 +125,7 @@ private void BigBooshu(CardData cardData)
 
 ## Building/Testing the Mod
 
-Now, it's time to see if it works. Press Ctrl+B to build the project. This creates a .dll in [wherever the code is stored]/obj/debug. The output window in Visual Studio should show the file location. Make a new folder in [GameRoot]/Wildfrost_Data/StreamingAssets/Mods and place the .dll file there. To find [GameRoot], right-click  Wildfrost on steam, go to properties, and browse installed files. Additionally, you can also place an "icon.png" in the newly made folder to give your mod an icon. Now, let's run the game and see.
+Now, it's time to see if it works. Press Ctrl+B to build the project. This creates a .dll in [wherever the code is stored]/obj/debug. The output window in Visual Studio should show the file location. Make a new folder in [GameRoot]/Modded/Wildfrost_Data/StreamingAssets/Mods and place the .dll file there. To find [GameRoot], right-click  Wildfrost on steam, go to properties, and browse installed files. Additionally, you can also place an "icon.png" in the newly made folder to give your mod an icon. Now, let's run the game and see.
 
 ![image](https://github.com/rspforhp/WildfrostModdingDocumentation/assets/160648273/e2be3a31-42ec-4272-a438-66495cf62781)
 
@@ -164,7 +168,7 @@ Run the game to see the nightmare we have created.
 
 ## Publishing your mod
 
-On your mod in the mod page, there is a Steam button to the right, that button will publish the game (after a confirmation). Do that only when you're ready. It probably won't be this mod.
+On your mod in the mod page, there is a Steam button to the right, that button will publish the game (after a confirmation). Do that only when you're ready. _It probably won't be this mod._ Clicking the button also allows you to update your mod.
 
 ## Other Notable Stuff
 
@@ -210,16 +214,16 @@ Simply search "ModifierSystem" in the object browser to find them. Notable ones 
 
 **RecallBellStartChargedModifierSystem**: Bell of Recharge
 
-# Tutorial 2: Making Cards and Status Effects [Unfinished]
+# Tutorial 2: Making Cards and Status Effects
 
-Hello modders! In this tutorial, we will finally make a card. Actually, we will make two (shown below). We will make a Companion that summons a card on deploy, and a card that triggers whenever its summoner attacks. Note that the two status effects do not quite exist in the game, so we will have to improvise. So, let's get started.
+Hello modders! In this tutorial, we will finally make a card. Actually, we will make two (shown below). We will make a Companion that summons a card on deploy, and a card that triggers whenever its summoner attacks. Note that the two status effects do not quite exist in the game, so we will have to improvise. Like last time, the complete code can be found [here](https://github.com/mhcdc9/WildfrostModTutorials/tree/master) So, let's get started.
 
 ![image](https://github.com/rspforhp/WildfrostModdingDocumentation/assets/160648273/a6aab89e-a499-42f0-93d1-31f6a4ba4350)
 ![image](https://github.com/rspforhp/WildfrostModdingDocumentation/assets/160648273/239117eb-cf58-4831-8777-5b99ce4fffca)
 
 ## Initial Setup
 
-Instead of continuing from the previous tutorial, I will start with a project similar to the end of the basic project setup. Then, add the following lines:
+Instead of continuing from the previous tutorial, I will start with a project similar to the end of the [basic project setup](https://github.com/rspforhp/WildfrostModdingDocumentation/wiki/Basic-project-setup). Then, add the following lines:
 
 ```C#
 private List<CardDataBuilder> cards;
@@ -249,7 +253,7 @@ protected override void Unload()
     base.Unload();
 }
 
-public override List<T> AddAssets<T, Y>() //This method is called 6 times in base.Load() for each Builder. Can you name them all?
+public override List<T> AddAssets<T, Y>() //This method is called 6-7 times in base.Load() for each Builder. Can you name them all?
 {
     var typeName = typeof(Y).Name;
     switch(typeName)
@@ -264,11 +268,11 @@ public override List<T> AddAssets<T, Y>() //This method is called 6 times in bas
 }
 ```
 
-These lines will not change too much from mod to mod, so it's a good template. You may ask why I am using this `preLoaded` nonsense when I could just put all of the code of `CreateModAssets()` into the constructor. Well, this should be fine unless we use the `Get` method too often. Then, the game might crash on startup, and then work completely fine on all following startups. So... that's why.
+These lines will not change too much from mod to mod, so it's a good template. You may ask why I am using this `preLoaded` nonsense when I could just put all of the code of `CreateModAssets()` into the constructor. Well, an instance of the class is created when the game boots up, regardless of whether the mod is turned on or not. That sounds rather rude to have the mod load when the user may not want to load it in the current session.
 
-We will use the CardDataBuilder and the StatusEffectBuilder in this tutorial, so if you have not already, familiarize yourself with the relevant methods on the Builders page.
+Anyway, we will use the CardDataBuilder and the StatusEffectBuilder in this tutorial. The [Builder](https://github.com/rspforhp/WildfrostModdingDocumentation/wiki/Builders) page contains info on them if you want to familiarize yourself with its methods.
 
-## CardData
+## CardData and CardDataBuilder
 
 We will ignore the fact that these two cards have status effects. For now, we want to just input everything but that. It should look like this:
 
@@ -294,7 +298,7 @@ cards.Add(
 
 ### Sprite Stuff
 
-Every card has a background image and a main sprite in front of that. The card frame is determined by the `CardType`, so do not worry about that. To get the offset on the main sprite just right, pad the image dimensions so that it is 641x1072 pixels. That is the dimension of the card frame. Background images have dimensions 579x987 pixels. Include all images in an "Image" folder located in the same folder as your .dll file, like so (config.cfg appears if you ran your mod once before).
+Every card has a background image and a main sprite in front of that. The card frame is determined by the `CardType`, so do not worry about that. To get the offset on the main sprite just right, pad the image dimensions so that it is 641x1072 pixels. That is the dimension of the card frame. Background images have dimensions 579x987 pixels. Include all images in an "Images" folder located in the same folder as your .dll file, like so (config.cfg appears if you ran your mod once before).
 
 ![Tutorial2-2](https://github.com/rspforhp/WildfrostModdingDocumentation/assets/160648273/51a68750-ce3b-4c9e-954d-e0222511d542)
 
@@ -306,9 +310,174 @@ Let's see if the cards work as is. Build your project, place the .dll and the im
 
 Once you had your fun, close the game and return to Visual Studio. It's time to make status effects.
 
-## StatusEffectData [Unfinished]
+## StatusEffectData and StatusEffectDataBuilder
+
+Status effects can be placed on Cards in two ways: `attackEffects` (the status effect will be applied to the target) or `startWithEffects` (the status effect is on your card already). For units, the overwhelming majority of unit effects are `startWithEffects`, even ones that clearly apply status effects to targets (e.g. Snobble uses a `startWithEffect`). `attackEffects` are commonly used for item cards or for applying simple statuses like snow, shroom, etc. For our purposes, both of our cards clearly have a `startWithEffect`, so that's what we will be focusing on. How we approach creating status effects changes based on what is available in the vanilla game. 
+
+### Helper Methods
+Before we make the effects, we should make useful helper methods. The following lines are useful for shortening the code and making it look nice. `SStack` makes a `StatusEffectStack` with significantly less characters. The `StatusCopy` does all the set-up for a `StatusEffectBuilder` of an existing class. 
+
+```C#
+ private CardData.StatusEffectStacks SStack(string name, int amount) => new CardData.StatusEffectStacks(Get<StatusEffectData>(name), amount);
+
+ private StatusEffectDataBuilder StatusCopy(string oldName, string newName)
+ {
+     StatusEffectData data = Get<StatusEffectData>(oldName).InstantiateKeepName();
+     data.name = newName;
+     StatusEffectDataBuilder builder = data.Edit<StatusEffectData,StatusEffectDataBuilder>();
+     builder.Mod = this;
+     return builder;
+ }
+```
+
+### Existing Status Effects
+
+Use `SStack` directly. As an example, let's temporarily add Mimik's effect to Shade Snake:
+
+```C#
+new CardDataBuilder(this).CreateUnit("shadeSnake", "Shade Snake")
+.SetSprites("ShadeSnake.png", "ShadeSnake BG.png")
+.SetStats(4, 3, 0)
+.WithCardType("Summoned")
+.WithFlavour("Hissssssssss") //Should not show up anymore.
+.SetStartWithEffect(SStack("Trigger When Ally In Row Attacks",1)) //New line
+```
+
+### Status Effect Similar to an Existing One
+
+Don't reinvent the wheel. If there is a similar enough effect, we can copy and modify it. Our Shade Serpent's effect is very similar to a Shademancer leader's: "When deployed, summon Fallow". Looking at the Unity explorer/[references](https://wildfrost.jakobt.dev/#effects), we see that the effect is named "When Deployed Summon Fallow", and it has the internal effect "Instant Summon Fallow". This internal effect then has an internal effect called "Summon Fallow". Sigh. So, we are actually modifying three status effects here. The good new is we only have to change effectively one variable for each of these effects.
+Starting with "Summon Fallow", we create "Summon Shade Snake":
+
+```C#
+//Status 0: Summon Shade Snake
+statusEffects.Add(
+    StatusCopy("Summon Fallow", "Summon Shade Snake")
+    .SubscribeToAfterAllBuildEvent(delegate (StatusEffectData data)
+    {
+        ((StatusEffectSummon)data).summonCard = Get<CardData>("shadeSnake"); //Alternatively, I could've put mhcdc9.wildfrost.tutorial.shadeSnake
+    })
+    );
+Debug.Log("[Tutorial] Summon Shade Snake Added.");
+```
+
+Interestingly, the two cards and four effects each reference each other, which makes fully defining an individual card/effect difficult. The `SubscribeToAfterAllBuildEvent` is for situations like this. The event occurs after all of your mod assets are loaded in, so it would be the best time to perform references of other modded pieces. We do the same with the next two effects.
+
+```C#
+//Status 1: Instant Summon Shade Snake
+statusEffects.Add(
+    StatusCopy("Instant Summon Fallow", "Instant Summon Shade Snake")
+    .SubscribeToAfterAllBuildEvent(delegate (StatusEffectData data)
+    {
+        ((StatusEffectInstantSummon)data).targetSummon = Get<StatusEffectData>("Summon Shade Snake") as StatusEffectSummon;
+    })
+    );
+Debug.Log("[Tutorial] Instant Summon Shade Snake Added.");
+
+//Status 2: Summon Snake On Deploy
+statusEffects.Add(
+    StatusCopy("When Deployed Summon Wowee", "When Deployed Summon Shade Snake")
+    .WithText("When deployed, summon {0}")
+    .WithTextInsert("<card=mhcdc9.wildfrost.tutorial.shadeSnake>")
+    .SubscribeToAfterAllBuildEvent(delegate (StatusEffectData data)
+    {
+        ((StatusEffectApplyXWhenDeployed)data).effectToApply = Get<StatusEffectData>("Instant Summon Shade Snake");
+    })
+    );
+Debug.Log("[Tutorial] Summon Shade Snake When Deployed Added.");
+```
+
+Finally, let's update Shade Serpent with its effect. This is effectively replacing `WithFlavor` with the `SubscribeToAfterAllBuildEvent` method. Afterwards, rebuild and run to see what happens. By this point, the Shade Serpent should be fully implemented and you can test its effects in-game (if you are currently in a battle with a Shade Serpent, the change will not affect the current card. So either gain a new serpent or start a new run). We used quite a bit of `Get`'s since our last build, and each one has a potential for a null reference. If there is a null reference error, it is likely due to that. 
+
+```C#
+new CardDataBuilder(this).CreateUnit("shadeSerpent", "Shade Serpent")
+.SetSprites("ShadeSerpent.png", "ShadeSerpent BG.png")
+.SetStats(8,1,3)
+.WithCardType("Friendly")
+.AddPool("MagicUnitPool") //Shademancers
+.SubscribeToAfterAllBuildEvent(delegate (CardData data)
+{
+    data.startWithEffects = new CardData.StatusEffectStacks[1]
+    {
+        SStack("When Deployed Summon Shade Snake", 1)
+    };
+})
+```
+<a href="url"><img src="https://github.com/rspforhp/WildfrostModdingDocumentation/assets/160648273/4608a1f2-1ac1-4020-a668-8ce6eb06139a" align="center" height="400" width="500" ></a>
+
+### New StatusEffect: New Class
+
+Sometimes, it is necessary to make a new `StatusEffect` class. Even in this case, it is useful to know what came before. No doubt you have seen the similarity between Mimik's effect and Shade Snake's. The only differences is that we want our card to ignore the row condition but require a specific ally instead. We should look at what makes Mimik's effect work then.
+
+Through the [references](https://wildfrost.jakobt.dev/#effects), Mimik's effect is an instance of the `StatusEffectTriggerWhenAllyAttacks` class. Peeking at the code in the object browser gives us some understanding of it. Whenever a hit (`RunHitEvent`) is performed, the effect checks if the hit represents an ally attacking. Then, the target (Mimik) triggers during the `OnCardPlayed` event. The bool `allyInRow` adds the condition that the attacking ally is in the row. The bool `againstTarget` makes it so the target attacks whatever the ally attacks (note that Puffball also uses this class). If we make a subclass of this one, all we need to do is change `allyInRow` to `false` and override `HasRunEvent`. Unfortunately, `allyInRow` is a private variable, so, we cannot change it from the outside without doing some assembly publicizing (beyond the scope of this tutorial). Though we could make a carbon copy of the entire class but set that variable to public, that generally sounds like bad practice. We will take this as a sign to rework Shade Snake to only trigger when a Shade Serpent attacks in the row. The code then becomes rather simple:
+
+```C#
+public class StatusEffectTriggerWhenCertainAllyAttacks : StatusEffectTriggerWhenAllyAttacks
+{
+    //Cannot change allyInRow or againstTarget without some publicizing. Shade Snake is sad :(
+
+    public CardData ally;
+
+    public override bool RunHitEvent(Hit hit)
+    {
+        Debug.Log(hit.attacker?.name);
+        if (hit.attacker?.name == ally.name)
+        {
+            return base.RunHitEvent(hit);
+        }
+        return false;
+    }
+}
+```
+
+The `Hit` class is used to describe most interactions between units (e.g. healing is a hit) or communication from the game to a unit (e.g. counting down is a hit). So, it is common for hit to have `null` as an attacker. Finally, we make create the last `StatusEffectData`, and attach it to Shade Snake:
+
+```C#
+//Status 3: Trigger When Shade Serpent In Row Attacks
+statusEffects.Add(
+    new StatusEffectDataBuilder(this)
+    .Create<StatusEffectTriggerWhenCertainAllyAttacks>("Trigger When Shade Serpent In Row Attacks")
+    .WithCanBeBoosted(false)
+    .WithText("Trigger when {0} in row attacks")
+    .WithTextInsert("<card=mhcdc9.wildfrost.tutorial.shadeSerpent>")
+    .WithType("")
+    .FreeModify(
+        delegate(StatusEffectData data)
+        {
+            data.isReaction = true;
+            data.stackable = false;
+        })
+    .SubscribeToAfterAllBuildEvent(
+        delegate(StatusEffectData data)
+        {
+            ((StatusEffectTriggerWhenCertainAllyAttacks)data).ally = Get<CardData>("shadeSerpent");
+        })
+    );
+Debug.Log("[Tutorial] Trigger When Shade Serpent In Row Added.");
 
 
+cards = new List<CardDataBuilder>();
+
+//Card 0: Shade Snake
+cards.Add(
+    new CardDataBuilder(this).CreateUnit("shadeSnake", "Shade Snake")
+    .SetSprites("ShadeSnake.png", "ShadeSnake BG.png")
+    .SetStats(4, 3, 0)
+    .WithCardType("Summoned")
+    .WithFlavour("Hissssssssss") //Should not show up anymore.
+    //.SetStartWithEffect(SStack("Trigger When Ally In Row Attacks",1))
+    .SubscribeToAfterAllBuildEvent(delegate (CardData data) //New
+    {
+        data.startWithEffects = new CardData.StatusEffectStacks[1]
+        {
+            SStack("Trigger When Shade Serpent In Row Attacks",1)
+        };
+    })
+    );
+```
+
+Rebuilding and playing should get us the working cards. Errors encountered are typically null references, so double-check spelling and verify that all useful variables are defined. Have fun!
+
+![Tutorial2-8 Snakemancer](https://github.com/rspforhp/WildfrostModdingDocumentation/assets/160648273/2049847a-24eb-4bb4-8761-1596c089fe0f)
 
 
 
