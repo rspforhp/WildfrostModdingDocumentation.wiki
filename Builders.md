@@ -311,6 +311,88 @@ OR
 - Used to set your status effect's "visible" property
 - Determines whether your status effect has an icon or not.
 
+# CardUpgradeDataBuilder
+`CardDataBuilder(WildfrostMod mod)`
+- The builder for creating CardUpgradeData: charms and crowns
+
+## Methods
+
+### Create
+`Create(string name)`
+- Used to create an empty CardUpgradeData.
+- name is the internal name for your card the game uses.
+
+### CreateCharm
+`CreateCharm(string name)`
+- Similar to `Create(string name)` except that the CardUpgradeData has type `Charm` and can be found in the `"GeneralCharmPool"`.
+- name is the internal name for your card the game uses.
+
+### AddPools
+`AddPools(string pool)`
+- Used to add your card upgrade to a reward pool.
+- pool is set to "GeneralCharmPool" by default.
+- There is a version that uses RewardPool as the first argument.
+
+### WithPools
+`WithPools(params string[] pools)`
+- Used to add your card upgrade to multiple reward pools.
+- You can assign several pools by separating them with a comma (",").
+- There is a version that uses RewardPool[] as its first argument.
+
+### WithTier
+`WithTier(int tier)`
+- Used to determine the tier of your card upgrade, which determines its price in shops.
+- Shops add 10 times a charm's tier to the base price.
+- Typical range is between -3 and 3.
+
+### WithImage
+`WithImage(string img)`
+- Used to set your card upgrade's sprite
+- directory format for using this: Mods/ModName/images/test.png, `WithImage(test.png)`
+- There is a variant that uses Sprites rather than their path strings
+- if your images folder is called something other than "images" you can reference them manually and use the version that uses Sprites instead of strings
+
+### WithTitle
+`WithTitle(string title, SystemLanguage lang)`
+- Used to set the displayed title of your card upgrade in the desired language.
+- lang is set to SystemLanguage.English by default.
+- There is a version of this method that takes a localized string as its only parameter.
+
+### WithText
+`WithText(string title, SystemLanguage lang)`
+- Used to set the displayed description of your card upgrade in the desired language.
+- lang is set to SystemLanguage.English by default.
+- There is a version of this method that takes a localized string as its only parameter.
+
+### WithType
+`WithType(CardUpgradeData.Type type)`
+- Used to set the type of your card upgrade.
+- There are four type: None, Charm, Token, and Crown. 
+- (I don't know what Token does)
+
+### SetAttackEffects
+`SetAttackEffects(params CardData.StatusEffectStacks[] efs)`
+- Used to set the attack effects a card gains when your card upgrade is assigned to them.
+- You can assign multiple StatusEffectStacks by separating them with a comma (",").
+
+ ### SetEffects
+`SetEffects(params CardData.StatusEffectStacks[] efs)`
+- Used to set the starting effects a card gains when your card upgrade is assigned to them.
+- You can assign multiple StatusEffectStacks by separating them with a comma (",").
+
+### SetTraits
+`SetAttackEffects(params CardData.TraitStacks[] efs)`
+- Used to set the traits a card gains when your card upgrade is assigned to them.
+- You can assign multiple TraitStacks by separating them with a comma (",").
+
+### SetScripts
+`SetScripts(params CardScript[] efs)`
+- Used to set the scripts to perform when your card upgrade is assigned to them.
+- Ex: the Durian Charm and Peppernut Charm uses this.
+- You can assign multiple TraitStacks by separating them with a comma (",").
+
+[To be continued]
+
 ***
 - For more info on the builders take a look at the insides of the builder using inspection tool of your IDE.
 
