@@ -1,18 +1,20 @@
-<a href="https://github.com/rspforhp/WildfrostModdingDocumentation/wiki">Home</a>
+## Navigation Menu
 
-<a href = "https://github.com/rspforhp/WildfrostModdingDocumentation/wiki/Basic-project-setup">Basic Project Setup</a>
+## <a href="https://github.com/rspforhp/WildfrostModdingDocumentation/wiki">Home</a>
 
-<details><summary><a href = "https://github.com/rspforhp/WildfrostModdingDocumentation/wiki/Builders">Builders</a></summary>
+## <a href = "https://github.com/rspforhp/WildfrostModdingDocumentation/wiki/Basic-project-setup">Basic Project Setup</a>
 
-- CardDataBuilder
+## <details><summary><a href = "https://github.com/rspforhp/WildfrostModdingDocumentation/wiki/Builders">Builders</a></summary>
 
-- StatusEffectDataBuilder
+- ### CardDataBuilder
 
-- CardUpgradeDataBuilder
+- ### StatusEffectDataBuilder
+
+- ### CardUpgradeDataBuilder
 
 </details>
 
-<a href = "https://github.com/rspforhp/WildfrostModdingDocumentation/wiki/Tutorials">Tutorials</a>
+## <a href = "https://github.com/rspforhp/WildfrostModdingDocumentation/wiki/Tutorials">Tutorials</a>
 
 
-<a href = "https://github.com/rspforhp/WildfrostModdingDocumentation/wiki/Vanilla-References">Vanilla References</a>
+## <a href = "https://github.com/rspforhp/WildfrostModdingDocumentation/wiki/Vanilla-References">Vanilla References</a>
