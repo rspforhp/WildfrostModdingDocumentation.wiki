@@ -2,25 +2,6 @@
 `CardDataBuilder(WildfrostMod mod)`
 - The builder for creating CardData
 
-Now if u followed the <a href = "https://github.com/rspforhp/WildfrostModdingDocumentation/wiki/Builders/_edit">previous tutorial</a> declare this.
-
-***
-
-![image](https://github.com/rspforhp/WildfrostModdingDocumentation/assets/39800618/7784f73b-a737-4e43-bb17-18fc26349898)
-
-Thats basically all u need to be ready to create cards.
-
-***
-
-## Adding cards
-![image](https://github.com/rspforhp/WildfrostModdingDocumentation/assets/39800618/31f9af85-7fde-4362-87e8-855655894b1e)
-
-***
-
-This makes a simple card that does nothing much yet, but we can modify it using everything with [CreateUnit](#createunit) and [CreateItem](#createitem)
-
-***
-
 ## Methods
 ### Create
 `Create(string name)`
