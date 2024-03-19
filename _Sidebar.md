@@ -18,7 +18,7 @@
 
 ---
 
-### [Tutorials (0: General Info)](https://github.com/rspforhp/WildfrostModdingDocumentation/wiki/Tutorials)
+### [Tutorials](https://github.com/rspforhp/WildfrostModdingDocumentation/wiki/Tutorials)
 
 - ### [1: Making a Basic Mod](https://github.com/rspforhp/WildfrostModdingDocumentation/wiki/Tutorial-1:-Making-a-Basic-Mod-(Gameplay-Modifier))
 
