@@ -18,7 +18,13 @@
 
 ---
 
-### [Tutorials](https://github.com/rspforhp/WildfrostModdingDocumentation/wiki/Tutorials)
+### [Tutorials (0: Using the Inspector)](https://github.com/rspforhp/WildfrostModdingDocumentation/wiki/Tutorials)
+
+- ### [1: Making a Basic Mod](https://github.com/rspforhp/WildfrostModdingDocumentation/wiki/Tutorial-1:-Making-a-Basic-Mod-(Gameplay-Modifier))
+
+- ### [2: Making Cards and Effects](https://github.com/rspforhp/WildfrostModdingDocumentation/wiki/Tutorial-2:-Making-Cards-and-Status-Effects)
+
+- ### [3: Making Charms and Keywords](https://github.com/rspforhp/WildfrostModdingDocumentation/wiki/Tutorial-3:-Making-Charms-and-Keywords)
 
 ---
 
