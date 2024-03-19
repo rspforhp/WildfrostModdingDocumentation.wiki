@@ -1,0 +1,194 @@
+Welcome back modders! The goal of this tutorial is to create a charm and keyword using their respective builders. Like with the previous tutorial, this boils down to debugging a new status effect. We will make the glacial charm: any time the charmbearer applies snow/frost, they also apply equal amounts of frost/snow. This charm is not my original idea; I remember discussion of such a charm happening months ago, but forgot by whom (contact to gain credit). Anyway, let's get started.
+
+# Setup
+
+The set-up will be very similar to the previous tutorial: override `Load()` and `Unload()`, create lists for each used builder class (even if this case only requires one of each), and load them all in an overridden `AddAssets` (see below). The data types being loaded here are `KeywordData`, `CardUpgradeData`, and `StatusEffectData`, and we will use their corresponding builder.
+
+```C#
+public override List<T> AddAssets<T, Y>()
+{
+    var typeName = typeof(Y).Name;
+    switch (typeName)
+    {
+        case nameof(CardUpgradeData):
+            return cardUpgrades.Cast<T>().ToList();
+        case nameof(KeywordData):
+            return keywords.Cast<T>().ToList();
+        case nameof(StatusEffectData):
+            return statusEffects.Cast<T>().ToList();
+        default:
+            return null;
+    }
+}
+```
+
+# Keywords
+
+The `KeywordData` only holds the name, description, and how to display those things. So, the implementation is straightforward. We will be able to see this keyword in action once we make the charm.
+
+```C#
+//Inside some method called before CreateModAssets(), which should be called before base.Load() in Load().
+keywords = new List<KeywordDataBuilder>();
+
+keywords.Add(
+    new KeywordDataBuilder(this)
+    .Create("glacial")
+    .WithTitle("Glacial")
+    .WithTitleColour(new Color(0.85f, 0.44f, 0.85f)) //Light purple
+    .WithShowName(true) //Shows name in Keyword box (as opposed to a nonexistant icon).
+    .WithDescription("Apply equal <keyword=snow> or <keyword=frost> when the other is applied|Does not cause infinites!") //Format is body|note.
+    .WithNoteColour(new Color(0.85f, 0.44f, 0.85f)) //Somewhat teal
+    .WithBodyColour(new Color(0.2f,0.5f,0.5f))
+    .WithCanStack(false)
+    );
+```
+
+For extra flair, you can also add something like `PanelSprite("Images/picture.png")` and `PanelColor(Color)` to the mix without any problem. Yeah, that's all there is to discuss about keywords.
+
+# Card Upgrades (Charms)
+
+The `CardUpgradeData` contains information on changing simple attributes (hp, damage, counter) as well as adding new ones (traits, status effects, attack effects). We will settle for just adding a starting effect, but might as well test a few properties to make sure everything is working here. (We could make glacial as a trait. Traits are best used for attaching multiple effects and/or dealing with contradictory effects like aimless and barrage. In this scenario, the choice is irrelevant, so... path of least resistance.)
+
+```C#
+cardUpgrades.Add(
+    new CardUpgradeDataBuilder(this)
+    .CreateCharm("CardUpgradeGlacial")
+    .WithType(CardUpgradeData.Type.Charm)
+    .WithImage("GlacialCharm.png")
+    .WithTitle("Glacial Charm")
+    .WithText($"Gain <keyword={Extensions.PrefixGUID("glacial",this)}>") //Get allows me to skip the GUID. The Text class does not.
+    .WithTier(2) //Affects cost in shops
+    .ChangeHP(1) //Not in final version
+    .WithSetHP(true) //Not in final version
+    .SetAttackEffects(SStack("Snow",1),SStack("Frost",1)) //Not in final version. 
+     //SStack is a shorthand function for making StatusEffctStacks defined in the previous tutorial.
+    );
+```
+
+For the sprite of the charm, the image should have a height of about 180 pixels, and a width of similar size (90-100%). The dimensions are important to get right because the game uses three different scalings for these charms (charms in journal scales to a box, charms in backpack scale based on width, charms as a boss reward do not scale at all). Now, let's build the code and see the results using via command line (Gain Upgrade [Charm Name]).
+
+***
+![Tutorial 3-1 GlacialCharm](https://github.com/rspforhp/WildfrostModdingDocumentation/assets/160648273/9a45f1a1-aa0b-4076-a8d0-9107b8822473)
+![Tutorial 3-2 GlacialSnoof](https://github.com/rspforhp/WildfrostModdingDocumentation/assets/160648273/60816b13-c219-471e-9d0a-30dac2abea3b)
+***
+
+Note: An important aspect to charms is the target constraint. This ensures the charm cannot be misplaced onto a card that it does not work with. My vision of the charm is that you may add the snow/frost effects later to the card and still benefit from the glacial effect. So, there is no need to add any target constraints. If you do need target constraints for your purposes, all of the vanilla target constraint classes start with `TargetConstraint`.
+
+# Status Effects
+
+Now to address the major problem with this charm: an endless loop. As much fun as it is to endlessly apply snow, it is meaningless if we cannot stop the loop. So, when we apply the additional effect, we need a way to mark that additional effect so that we do not proc on it. Here is one viable way to implement this.
+
+```C#
+public class StatusEffectMeldXandY : StatusEffectApplyX
+{
+    public string statusType1;
+
+    public string statusType2;
+
+    //effectToApply from StatusEffectApplyX
+
+    public StatusEffectData effectToApply2;
+
+    protected override void Init()
+    {
+        base.OnApplyStatus += Run;
+    }
+
+    private IEnumerator Run(StatusEffectApply apply)
+    {
+        if (apply.effectData.type == statusType1)
+        {
+            return StatusEffectSystem.Apply(apply.target, target, effectToApply2, apply.count);
+        }
+        if (apply.effectData.type == statusType2)
+        {
+            return StatusEffectSystem.Apply(apply.target, target, effectToApply, apply.count);
+        }
+        Debug.Log("[Tutorial] Unreachable Code?");
+        return null; 
+    }
+
+    public override bool RunApplyStatusEvent(StatusEffectApply apply)
+    {
+        if ( (target?.enabled != null && apply.applier == target) 
+            && (apply.effectData?.type == statusType1 || apply.effectData?.type == statusType2) 
+            && !(apply.effectData == effectToApply || apply.effectData == effectToApply2) )
+        {
+            return (apply.count > 0);
+        }
+        return false;
+    }
+}
+```
+We make a new class that extends `StatusEffectApplyX`. The reasoning behind this is that this class was made to be as general as possible. So unless the effect is a status, it will almost always derive from `StatusEffectApplyX` or its subclasses.
+
+Our class behaves similarly to `StatusEffectApplyXWhenYAppliedTo` except we have two X's (the snow and frost statuses) and two Y's (the types "snow" and "frost"). Before any status is applied any target, our glacial status will check: (1) whether the applier is this card, (2) whether the effect is what we care about, (3) the effect is not marked. If all of this is satisfied, `RunApplyStatusEvent` gives the green light to invoke `OnApplyStatus`, which activates the `Run` method. Great. So, what does the implementation look like?
+
+```C#
+statusEffects = new List<StatusEffectDataBuilder>();
+
+statusEffects.Add(
+    new StatusEffectDataBuilder(this)
+    .Create<StatusEffectMeldXandY>("Apply Equal Snow And Frost")
+    .WithCanBeBoosted(false)
+    .WithText($"<keyword={Extensions.PrefixGUID("glacial",this)}>")
+    .WithType("")
+    .FreeModify<StatusEffectMeldXandY>(delegate(StatusEffectMeldXandY data)
+    {
+        data.statusType1 = "snow";
+        data.statusType2 = "frost";
+        data.effectToApply = Get<StatusEffectData>("Snow").InstantiateKeepName();
+        data.effectToApply2 = Get<StatusEffectData>("Frost").InstantiateKeepName();
+        data.eventPriority = 1;
+    })
+    );
+```
+
+There are two important things here. The first is that we clone the snow and frost statuses so that we can distinguish our snow and frost from any other. The second is that giving the status an eventPriority of 1 means it triggers before most status effects. This way we can get the amount before any modifications occurs (like snow resistance). After editing our card upgrade a bit with these lines, we are ready to build and try it out.
+
+```C#
+//These lines replace all the "Not in final version" lines of our CardUpgradeDataBuilder.
+.SubscribeToAfterAllBuildEvent(delegate (CardUpgradeData data)
+{
+    data.effects = new CardData.StatusEffectStacks[1] { SStack("Apply Equal Snow And Frost", 1) };
+})
+```
+
+***
+![Tutorial 3-3 GlacialSnowStick](https://github.com/rspforhp/WildfrostModdingDocumentation/assets/160648273/eeb632ce-3187-427b-819a-f1149731f60a)
+<a href="url"><img src="https://github.com/rspforhp/WildfrostModdingDocumentation/assets/160648273/e993a644-4ad7-4d8a-be74-d77cc851ea2b" align="top" height="480" width="350" ></a>
+***
+
+As you can see, it works correctly on snow resistant enemies. Make sure to thoroughly test the charm on a variety of cards and situations. And that's it! Well...
+
+# Extras: Card Scripts
+
+I feel like I need to go over card scripts here as well. Card scripts are one-time scripts that are run on cards when the charm/crown is applied. In theory, we could rework the design to replace snow/frost effects to snow & frost, but that is remarkably tedious (see `CardScriptSwapEffectsBasedOn`). So, we will do something more simple.
+
+```C#
+public class CardScriptChangeBackground : CardScript
+{
+    public string imagePath;
+    public override void Run(CardData target)
+    {
+        target.backgroundSprite = imagePath.ToSprite();
+    }
+}
+```
+```C#
+.SubscribeToAfterAllBuildEvent(delegate (CardUpgradeData data)
+{
+    data.effects = new CardData.StatusEffectStacks[1] { SStack("Apply Equal Snow And Frost", 1) };
+    CardScriptChangeBackground script = ScriptableObject.CreateInstance<CardScriptChangeBackground>(); //New line
+    script.imagePath = this.ImagePath("Frostail BG.png"); //New line
+    data.scripts = new CardScript[1] { script }; //New line
+})
+```
+
+We will change their background sprites to some purple. Ultimately, the thing to note is that writing card scripts is similar to `FreeModify`. And with that, we have our new charm!
+
+***
+![Tutorial 3-5 Party](https://github.com/rspforhp/WildfrostModdingDocumentation/assets/160648273/27e69768-f7cf-4eb4-a1bb-e3d0102b2094)
+***
+
+If you want to do more complicated stuff than just adding content, just ask it in the #Mod-discussion channel on the Wildfrost Discord and see what happens!
