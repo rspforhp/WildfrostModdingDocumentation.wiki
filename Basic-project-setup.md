@@ -13,9 +13,17 @@ Your IDE should look something like this
 
 ***
 
-First of things we have to add references to game dlls(Assembly-CSharp.dll, 0Harmony.dll, and other unity dlls), press "add reference..." button and locate them in "GameRoot/Wildfrost_Data/Managed" folder.
-Next we have to derive our main class from WildfrostMod.
-After deriving and implementing needed properties and a constructor we should be having something like this
+First of things we have to add references to game dlls(Assembly-CSharp.dll, 0Harmony.dll, and other unity dlls are the important ones), press the "add reference..." button and locate them in "[GameRoot]/Modded/Wildfrost_Data/Managed" folder. ([GameRoot] is usually C:/Program Files (X86)/Steam/steamapps/common/Wildfrost. If not, you can figure out where [GameRoot] is by right-clicking Wildfrost on Steam > Properties > Installed Files > Browse.).
+
+
+***
+
+![image](https://github.com/rspforhp/WildfrostModdingDocumentation/assets/160648273/20d8225a-5e8c-4b40-8024-fd39b7ecc876)
+
+
+***
+
+Next we have to derive our main class from WildfrostMod. After deriving and implementing needed properties and a constructor we should be having something like this
 
 ***
 
