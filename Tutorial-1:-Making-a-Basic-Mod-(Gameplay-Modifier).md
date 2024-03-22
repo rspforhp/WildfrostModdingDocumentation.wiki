@@ -7,7 +7,7 @@ public Tutorial1(string modDirectory) : base(modDirectory)
 {
 }
 
-public override string GUID => "mhcdc9.wildfrost.tutorial";
+public override string GUID => "mhcdc9.wildfrost.tutorial"; //[name].[game name].[mod name] is standard convention
 
 public override string[] Depends => new string[0];
 
@@ -89,6 +89,7 @@ private void ScaryEnemies(CardData cardData)
         case "Boss":
         case "BossSmall":
         case "Enemy":
+            //Since enemies already have their own set of attack effects, we are simply just adding haze to that list.
             cardData.attackEffects = CardData.StatusEffectStacks.Stack(cardData.attackEffects, new CardData.StatusEffectStacks[1]
             {
                 new CardData.StatusEffectStacks( Get<StatusEffectData>("Haze"), 1)
@@ -109,6 +110,8 @@ Run the game to see the nightmare we have created.
 ## Publishing your mod
 
 On your mod in the mod page, there is a Steam button to the right, that button will publish the game (after a confirmation). Do that only when you're ready. _It probably won't be this mod._ Clicking the button also allows you to update your mod.
+
+The Steam workshop uses GUID to distinguish mods. The difference between publishing a new mod and updating an old one is whether the GUID has stored in the workshop. So, once you publish, do not change the GUID.
 
 ## Other Notable Stuff
 
