@@ -1,3 +1,4 @@
+# Basic Setup
 In your preffered IDE(Visual Studio/Jetbrains Rider) create a project with such settings
 
 ***
@@ -33,3 +34,49 @@ Next we have to derive our main class from WildfrostMod. After deriving and impl
 
 Now we have a basic mod project all set up!
 Look at other pages for more tutorials.
+
+***
+
+# Advanced Setup - Assembly Stripping
+
+This part of the project set up is not necessary to do immediately. Come back later once you have read/done other things. Assembly stripping is meant to give you access to originally inaccessible (private) variables and methods.
+
+1. Find a trustworthy assembly publicizer (I used [APublicizer](https://github.com/iRebbok/APublicizer)) and download it.
+
+2. Open its solution in Visual Studio and head to the APublicizer class.
+
+3. In the APublcizer class, go to Debug > APublicizer Debug Properties 
+
+***
+
+![image](https://github.com/rspforhp/WildfrostModdingDocumentation/assets/160648273/0359f665-7726-4f27-9a4c-b8b96e7115d9)
+
+***
+
+4. Add the filepath to the Assembly-CSharp (which was found in an earlier section)
+
+***
+
+![image](https://github.com/rspforhp/WildfrostModdingDocumentation/assets/160648273/609cc22e-8104-44c8-9c68-a4c40fd43ff9)
+
+***
+
+5. Run the program. It should give a output like this.
+
+***
+I'll do it later.
+***
+
+There should be a new .dll in that Managed folder: Assembly-CSharp-Publicized.dll. This .dll has the same structure as Assembly-CSharp.dll except all methods and variables are public. Add the publicized .dll to your references. Now, all methods and variables are accessible from your mod.
+
+Finally,
+
+6. In your mod project, right-click your mod project and go to properties. In the "Build" tab, check the box "Allow unsafe code"
+
+***
+
+![image](https://github.com/rspforhp/WildfrostModdingDocumentation/assets/160648273/267f3d38-0a69-4239-984e-22c7f42d46b6)
+
+***
+
+Unsafe code ignores access modifiers. So, your code can now read and write to private variables and use private methods as if they were public. Yay!
