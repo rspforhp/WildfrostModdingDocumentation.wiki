@@ -1,5 +1,5 @@
 # Basic Setup
-In your preffered IDE(Visual Studio/Jetbrains Rider) create a project with such settings
+In your prefered IDE(Visual Studio/Jetbrains Rider) create a project with such settings
 
 ***
 
@@ -64,14 +64,16 @@ This part of the project set up is not necessary to do immediately. Come back la
 5. Run the program. It should give a output like this.
 
 ***
-I'll do it later.
+![image](https://github.com/rspforhp/WildfrostModdingDocumentation/assets/160648273/dc169c4f-f7a6-4d60-8e35-699e38b089e0)
 ***
 
-There should be a new .dll in that Managed folder: Assembly-CSharp-Publicized.dll. This .dll has the same structure as Assembly-CSharp.dll except all methods and variables are public. Add the publicized .dll to your references. Now, all methods and variables are accessible from your mod.
+There should be a new .dll in that Managed folder: Assembly-CSharp-Publicized.dll. This .dll has the same structure as Assembly-CSharp.dll except all methods and variables are public. 
 
-Finally,
+Finally, in your mod project:
 
-6. In your mod project, right-click your mod project and go to properties. In the "Build" tab, check the box "Allow unsafe code"
+6. Add Assembly-CSharp-Publicized.dll to your references.
+
+7. Right-click your mod project and go to properties. In the "Build" tab, check the box "Allow unsafe code"
 
 ***
 
