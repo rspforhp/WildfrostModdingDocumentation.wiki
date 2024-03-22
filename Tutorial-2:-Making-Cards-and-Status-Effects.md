@@ -88,7 +88,7 @@ Every card has a background image and a main sprite in front of that. The card f
 
 ![Tutorial2-2](https://github.com/rspforhp/WildfrostModdingDocumentation/assets/160648273/51a68750-ce3b-4c9e-954d-e0222511d542)
 
-***
+*** 
 
 ## Card Test
 Let's see if the cards work as is. Build your project, place the .dll and the images (check spelling!) in the right places, and run the game. With your mod loaded, you should see an undiscovered Shade Serpent at the bottom of your journal. (At the time of writing this, shades do not appear in the journal. Poor Shade Snake.) Go into a battle and use the command prompt (another console mod) to gain your cards immediately to see them.
@@ -100,6 +100,8 @@ Let's see if the cards work as is. Build your project, place the .dll and the im
 
 ***
 
+Notice that the `GUID` has been prefixed on both names. So, internally Shade Serpent is `mhcdc9.wildfrost.tutorial.shadeSerpent` instead of `shadeSerpent`. Not remembering this may cause null reference errors down the line.
+
 Once you had your fun, close the game and return to Visual Studio. It's time to make status effects.
 
 # StatusEffectData and StatusEffectDataBuilder
@@ -107,7 +109,7 @@ Once you had your fun, close the game and return to Visual Studio. It's time to 
 Status effects can be placed on cards in two ways: `attackEffects` (the status effect will be applied to the target) or `startWithEffects` (the status effect is on your card already). For units, the overwhelming majority of unit effects are `startWithEffects`, even ones that clearly apply status effects to targets (e.g. Snobble uses a `startWithEffect`). `attackEffects` are commonly used for item cards or for applying simple statuses like snow, shroom, etc. For our purposes, both of our cards clearly have a `startWithEffect`, so that's what we will be focusing on. The act of creating status effects changes based on what is available in the vanilla game. 
 
 ## Helper Methods
-Before we make the effects, we should make useful helper methods. The following lines are useful for shortening the code and making it look nice. `SStack` makes a `StatusEffectStack` with significantly less characters. The `StatusCopy` does all the set-up for a `StatusEffectBuilder` of an existing class. 
+Before we make the effects, we should make useful helper methods. The following lines are useful for shortening the code and making it look nice. `SStack` makes a `StatusEffectStack` with significantly less characters. The `StatusCopy` does all the set-up for a `StatusEffectBuilder` of an existing class. These two functions are unrelated to each other.
 
 ```C#
  private CardData.StatusEffectStacks SStack(string name, int amount) => new CardData.StatusEffectStacks(Get<StatusEffectData>(name), amount);
@@ -146,7 +148,9 @@ statusEffects.Add(
     StatusCopy("Summon Fallow", "Summon Shade Snake")
     .SubscribeToAfterAllBuildEvent(delegate (StatusEffectData data)
     {
-        ((StatusEffectSummon)data).summonCard = Get<CardData>("shadeSnake"); //Alternatively, I could've put mhcdc9.wildfrost.tutorial.shadeSnake
+        ((StatusEffectSummon)data).summonCard = Get<CardData>("shadeSnake"); //If you peek at how Get is implemented, you will see that Get prefixes the input string with the GUID. 
+            //If that fails, then it uses no GUID-prefixing.
+            //Alternatively, I could've put Get<CardData>("mhcdc9.wildfrost.tutorial.shadeSnake") or Get<CardData>(Extensions.PrefixGUID("shadeSnake",this))
     })
     );
 Debug.Log("[Tutorial] Summon Shade Snake Added.");
@@ -178,7 +182,7 @@ statusEffects.Add(
 Debug.Log("[Tutorial] Summon Shade Snake When Deployed Added.");
 ```
 
-Finally, let's update Shade Serpent with its effect. This is effectively replacing `WithFlavor` with the `SubscribeToAfterAllBuildEvent` method. Afterwards, rebuild and run to see what happens. By this point, the Shade Serpent should be fully implemented and you can test its effects in-game (if you are currently in a battle with a Shade Serpent, the change will not affect the current card. So either gain a new serpent or start a new run). We used quite a bit of `Get`'s since our last build, and each one has a potential for a null reference. If there is a null reference error, it is likely due to that. 
+Finally, let's update Shade Serpent with its effect. This is effectively replacing `WithFlavor` with the `SubscribeToAfterAllBuildEvent` method. Afterwards, rebuild and run to see what happens. By this point, the Shade Serpent should be fully implemented and you can test its effects in-game (if you are currently in a battle with a Shade Serpent, the change will not affect the current card. So either gain a new serpent or start a new run). We used quite a bit of `Get`'s since our last build, and a misspelling in any of them will cause a null reference error. If there is a null reference error, it is likely due to that. Use `Debug.Log()` and the Unity Explorer from [Tutorial 0](https://github.com/rspforhp/WildfrostModdingDocumentation/wiki/Tutorials) for debugging.
 
 ```C#
 new CardDataBuilder(this).CreateUnit("shadeSerpent", "Shade Serpent")
@@ -205,12 +209,13 @@ new CardDataBuilder(this).CreateUnit("shadeSerpent", "Shade Serpent")
 
 Sometimes, it is necessary to make a new `StatusEffect` class. Even in this case, it is useful to know what came before. No doubt you have seen the similarity between Mimik's effect and Shade Snake's. The only differences is that we want our card to ignore the row condition but require a specific ally instead. We should look at what makes Mimik's effect work then.
 
-Through the [references](https://wildfrost.jakobt.dev/#effects), Mimik's effect is an instance of the `StatusEffectTriggerWhenAllyAttacks` class. Peeking at the code in the object browser gives us some understanding of it. Whenever a hit (`RunHitEvent`) is performed, the effect checks if the hit represents an ally attacking. Then, the target (Mimik) triggers during the `OnCardPlayed` event. The bool `allyInRow` adds the condition that the attacking ally is in the row. The bool `againstTarget` makes it so the target attacks whatever the ally attacks (note that Puffball also uses this class). If we make a subclass of this one, all we need to do is change `allyInRow` to `false` and override `HasRunEvent`. Unfortunately, `allyInRow` is a private variable, so, we cannot change it from the outside without doing some assembly publicizing (beyond the scope of this tutorial). Though we could make a carbon copy of the entire class but set that variable to public, that generally sounds like bad practice. We will take this as a sign to rework Shade Snake to only trigger when a Shade Serpent attacks in the row. The code then becomes rather simple:
+Through the [references](https://wildfrost.jakobt.dev/#effects), Mimik's effect is an instance of the `StatusEffectTriggerWhenAllyAttacks` class. Peeking at the code in the object browser gives us some understanding of it. Whenever a hit (`RunHitEvent`) is performed, the effect checks if the hit represents an ally attacking. Then, the target (Mimik) triggers during the `OnCardPlayed` event. The bool `allyInRow` adds the condition that the attacking ally is in the row. The bool `againstTarget` makes it so the target attacks whatever the ally attacks (note that Puffball also uses this class). If we make a subclass of this one, all we need to do is change `allyInRow` to `false` and override `HasRunEvent`. Unfortunately, `allyInRow` is a private variable, so, we cannot change it from the outside without doing some assembly stripping (see the advanced part of Basic Project Setup). Though we could make a carbon copy of the entire class but set that variable to public, that generally sounds like bad practice. In order to keep the tutorial basic Shade Snake to only trigger when a Shade Serpent attacks in the row. The code then becomes rather simple:
 
 ```C#
 public class StatusEffectTriggerWhenCertainAllyAttacks : StatusEffectTriggerWhenAllyAttacks
 {
     //Cannot change allyInRow or againstTarget without some publicizing. Shade Snake is sad :(
+    //If you have done the assembly stripping part, feel free to change those variables so that ShadeSnake can rise to its true potential.
 
     public CardData ally;
 
@@ -235,8 +240,8 @@ statusEffects.Add(
     .Create<StatusEffectTriggerWhenCertainAllyAttacks>("Trigger When Shade Serpent In Row Attacks")
     .WithCanBeBoosted(false)
     .WithText("Trigger when {0} in row attacks")
-    .WithTextInsert("<card=mhcdc9.wildfrost.tutorial.shadeSerpent>")
-    .WithType("")
+    .WithTextInsert("<card=mhcdc9.wildfrost.tutorial.shadeSerpent>") //You must put the GUID in some way here. $"<card={Extensions.PrefixGUID("shadeSerpent",this)}>" works as well here.
+    .WithType("") //Type is typically used for SFX/VFX when applying the status effect. Some other effects also check type. "" gives no effect. 
     .FreeModify(
         delegate(StatusEffectData data)
         {
@@ -279,3 +284,5 @@ Rebuilding and playing should get us the working cards. Errors encountered are t
 ![Tutorial2-8 Snakemancer](https://github.com/rspforhp/WildfrostModdingDocumentation/assets/160648273/2049847a-24eb-4bb4-8761-1596c089fe0f)
 
 ***
+
+Addendum: This tutorial misses a key aspect of modding and coding in general: the joy ~~torture~~ of debugging code. When working on your own mod, you will inevitably encounter errors. They will usually be null reference errors, and they will be as mysterious as possible. Don't fret, look closely at your code, and use the unity explorer if applicable. In a lot of cases, the errors are caused by the dumbest of slip-ups. That's ok, it happens to everyone (for this tutorial, most errors were caused by spelling mistakes or forgetting to define a variable. rather than a logical error or forgetting).
