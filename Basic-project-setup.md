@@ -14,7 +14,7 @@ Your IDE should look something like this
 
 ***
 
-First of things we have to add references to game dlls(Assembly-CSharp.dll, 0Harmony.dll, and other unity dlls are the important ones), press the "add reference..." button and locate them in "[GameRoot]/Modded/Wildfrost_Data/Managed" folder. ([GameRoot] is usually C:/Program Files (X86)/Steam/steamapps/common/Wildfrost. If not, you can figure out where [GameRoot] is by right-clicking Wildfrost on Steam > Properties > Installed Files > Browse.).
+First of things we have to add references to game dlls(Assembly-CSharp.dll, 0Harmony.dll, and other unity dlls are the important ones), press the "add reference..." button and locate them in `[GameRoot]/Modded/Wildfrost_Data/Managed` folder. ([GameRoot] is usually `C:/Program Files (X86)/Steam/steamapps/common/Wildfrost`. If not, you can figure out where [GameRoot] is by right-clicking Wildfrost on Steam and going to Properties > Installed Files > Browse.).
 
 
 ***
@@ -31,6 +31,7 @@ Next we have to derive our main class from WildfrostMod. After deriving and impl
 ![image](https://github.com/rspforhp/WildfrostModdingDocumentation/assets/39800618/c45c46e5-f88d-42bb-8256-aafccdfe7b1e)
 
 ***
+The `Title` and `Description` variables are the title and description of your mod respectively. As titles are not unique, the `GUID` (Globally Unique IDentifier) serves as the unique identifier for your mod. All builders will automatically prefix names with the `GUID`. The typical convention is [name].[game name].[mod name], so a card that you add in the game via CardDataBuilder is named [name].[game name].[mod name].[card name] internally. The `Depends` variable is used to list the other mods (by GUID) that your mod depends on. The game will ensure all mods listed in depends are loaded before yours.
 
 Now we have a basic mod project all set up!
 Look at other pages for more tutorials.
