@@ -1,4 +1,4 @@
-Welcome back modders! The goal of this tutorial is to create a charm and keyword using their respective builders. Like with the previous tutorial, this boils down to debugging a new status effect. We will make the glacial charm: any time the charmbearer applies snow/frost, they also apply equal amounts of frost/snow. This charm is not my original idea; I remember discussion of such a charm happening months ago, but forgot by whom (contact to gain credit). Anyway, let's get started.
+Welcome back modders! The goal of this tutorial is to create a charm and keyword using their respective builders. Like with the previous tutorial, this boils down to debugging a new status effect. We will make the glacial charm: any time the charmbearer applies snow/frost, they also apply equal amounts of frost/snow. This charm is not my original idea; I remember discussion of such a charm happening months ago, but forgot by whom (contact to gain credit). As before, the complete code for this tutorial can be found [here](https://github.com/mhcdc9/WildfrostModTutorials/tree/master/Tutorial3) So, let's get started.
 
 # Setup
 
@@ -24,7 +24,7 @@ public override List<T> AddAssets<T, Y>()
 
 # Keywords
 
-The `KeywordData` only holds the name, description, and how to display those things. So, the implementation is straightforward. We will be able to see this keyword in action once we make the charm.
+The `KeywordData` only holds the name, description, and how to display those things. So, the implementation is straightforward. We will be able to see this keyword in action once we make the charm. **IMPORTANT**: keyword names are forced to be lowercase, so our name will be `glacial` instead of `Glacial`.
 
 ```C#
 //Inside some method called before CreateModAssets(), which should be called before base.Load() in Load().
@@ -43,7 +43,7 @@ keywords.Add(
     );
 ```
 
-For extra flair, you can also add something like `PanelSprite("Images/picture.png")` and `PanelColor(Color)` to the mix without any problem. Yeah, that's all there is to discuss about keywords.
+For extra flair, you can also add something like `PanelSprite("Images/picture.png")` and `PanelColor(Color)` to the mix without any problem. Yeah, that's all there is to discuss about keywords. 
 
 # Card Upgrades (Charms)
 
@@ -57,6 +57,8 @@ cardUpgrades.Add(
     .WithImage("GlacialCharm.png")
     .WithTitle("Glacial Charm")
     .WithText($"Gain <keyword={Extensions.PrefixGUID("glacial",this)}>") //Get allows me to skip the GUID. The Text class does not.
+    //IMPORTANT: if you did not heed the advice from before, the keyword name must be lowercase, so use .ToLower() to fix that.
+    //If you are having trouble, find your keyword via the Unity Explorer and verify its name. 
     .WithTier(2) //Affects cost in shops
     .ChangeHP(1) //Not in final version
     .WithSetHP(true) //Not in final version
