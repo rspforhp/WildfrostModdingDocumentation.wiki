@@ -149,7 +149,7 @@ statusEffects.Add(
     .FreeModify<StatusEffectMeldXandY>(delegate(StatusEffectMeldXandY data)         //To edit variables from StatusEffectMeldXandY, FreeModify is used.
     {
         data.statusType1 = "snow";                                                  //Must be lowercase
-        data.statusType2 = "frost";                                                 //Must be uppercase
+        data.statusType2 = "frost";                                                 //Must be lowercase
         data.effectToApply = Get<StatusEffectData>("Snow").InstantiateKeepName();   //This is one of the effect that this will apply
         data.effectToApply2 = Get<StatusEffectData>("Frost").InstantiateKeepName(); //This is the other effect that our new effect will apply
         data.eventPriority = 1;                                                     //This effect activates before most things.
