@@ -7,45 +7,46 @@ public Tutorial1(string modDirectory) : base(modDirectory)
 {
 }
 
-public override string GUID => "mhcdc9.wildfrost.tutorial"; //[name].[game name].[mod name] is standard convention
+public override string GUID => "mhcdc9.wildfrost.tutorial"; //[creator name].[game name].[mod name] is standard convention. LOWERCASE!
 
-public override string[] Depends => new string[0];
+public override string[] Depends => new string[0]; //The GUID of other mods that your mod requires. This tutorial has none of that.
 
-public override string Title => "The 1st Tutorial of Many (or a Few)";
+public override string Title => "The 1st Tutorial of Many (or a Few)"; //See the 1st in-game image
 
-public override string Description => "The goal of this tutorial is to create a modifier system (think daily voyage bell) and make it a mod.";
+public override string Description => "The goal of this tutorial is to create a modifier system (think daily voyage bell) and make it a mod."; //See the 1st in-game image
 ```
 
 ## Card Data Editing
-First, let's see if we can do something simple: **can we set Booshu's hp and attack to 99**? There's an easy way to do this with Get\<CardData\>(string name), but this will change the master copy of Booshu which is bad practice due to unloading, compatibility, etc. Instead, we will try a more delicate and general approach. The master copy of any card is never used directly; only its clones are used. So, whenever a clone of Booshu is created, we set the clone's hp and attack to 99. How do we do this? Cue the Events class.
+First, let's see if we can do something simple: **can we set Booshu's hp and attack to 99**? There's an easy way to do this with `Get\<CardData\>(string name)`, but this will change the master copy of Booshu which is bad practice due to unloading, compatibility, etc. Instead, we will try a delicate and more general approach. The master copy of any card is never used directly; only its clones are used. So, whenever a clone of Booshu is created, we set the clone's hp and attack to 99. How do we do this? Cue the `Events` class.
 
 ### Events
-As mentioned in Tutorial 0, the Events class holds all the general events that are tracked during the game. Any class or object may attach their own event handler method to this event. There are 174 events, and some of them will be mentioned at the end. The event for this tutorial is OnCardDataCreated, which is invoked whenever a master copy card is cloned (convenient, isn't it?). We want to hook our method on Load() and unhook on Unload(). Add the following lines to the class:
+As mentioned in Tutorial 0, the `Events` class holds all the general events that are tracked during the game. Any class or object may attach their own event handler method to this event. There are 174 events, and some of them will be mentioned at the end. The event for this tutorial is `OnCardDataCreated`, which is invoked whenever a master copy card is cloned (convenient, isn't it?). We want to hook our method on `Load()` and unhook on `Unload()`. Add the following lines to the class:
 
 ```C#
 protected override void Load()
 {
-    base.Load();
-    Events.OnCardDataCreated += BigBooshu;
+    base.Load();                           //Where most of the loading actually happens
+    Events.OnCardDataCreated += BigBooshu; //Whenever anything invokes OnCardDataCreated, the method BigBooshu will be called.
+                                           //We will define BigBooshu soon. 
 }
 
 protected override void Unload()
 {
     base.Unload();
-    Events.OnCardDataCreated -= BigBooshu;
+    Events.OnCardDataCreated -= BigBooshu; //Unhooking the BigBooshu method from OnCardDataCreated.
 }
 ```
 
-Now, to make the method BigBooshu. Usually, I hover over the word BigBooshu, see the potential fixes, and choose the first option. This gets the return type and parameters types without needing to look it up. The proper way would be to go to the Events class, find the OnCardDataCreated event and record the parameter and return type. In this case, the return type is void and the parameter type is CardData. The cloned object is sent as the parameter, so we just check if its name is BerryPet (this is Booshu's internal name) and change its stats accordingly.
+Now, to make the method `BigBooshu`. Usually, I hover over the word `BigBooshu`, see the potential fixes, and choose the first option. This gets the return type and parameters types without needing to look it up. The proper way would be to go to the `Events` class, find the `OnCardDataCreated` event and record the parameter and return type. In this case, the return type is void and the parameter type is `CardData`. The cloned object is sent as the parameter, so we just check if its name is "BerryPet" (this is Booshu's internal name) and change its stats accordingly.
 
 ```C#
-private void BigBooshu(CardData cardData)
+private void BigBooshu(CardData cardData) //cardData is the CardData that was created/duplicated
 {
     UnityEngine.Debug.Log("[Tutorial1] New CardData Created: " + cardData.name);
-    if (cardData.name == "BerryPet")
+    if (cardData.name == "BerryPet")     //Booshu's internal name is BerryPet 
     {
-        cardData.hp = 99;
-        cardData.damage = 99;
+        cardData.hp = 99;                //Setting hp
+        cardData.damage = 99;            //Setting damage
         UnityEngine.Debug.Log("[Tutorial1] Booshu!");
     }
 }
@@ -53,7 +54,7 @@ private void BigBooshu(CardData cardData)
 
 ## Building/Testing the Mod
 
-Now, it's time to see if it works. Press Ctrl+B to build the project. This creates a .dll in [wherever the code is stored]/obj/debug. The output window in Visual Studio should show the file location. Make a new folder in [GameRoot]/Modded/Wildfrost_Data/StreamingAssets/Mods and place the .dll file there. To find [GameRoot], right-click  Wildfrost on steam, go to properties, and browse installed files. Additionally, you can also place an "icon.png" in the newly made folder to give your mod an icon. Now, let's run the game and see.
+Now, it's time to see if it works. Press Ctrl+B to build the project. This creates a .dll in `[wherever the code is stored]/obj/debug`. The output window in Visual Studio should show the file location. Make a new folder in `[GameRoot]/Modded/Wildfrost_Data/StreamingAssets/Mods` and place the .dll file there. To find [GameRoot], right-click  Wildfrost on steam, go to properties, and browse installed files. Additionally, you can also place an "icon.png" in the newly made folder to give your mod an icon. Now, let's run the game and see.
 
 ***
 
@@ -63,9 +64,19 @@ Now, it's time to see if it works. Press Ctrl+B to build the project. This creat
 
 ***
 
-Yay! Let's turn it on and see if Booshu is big. If you go to the Pet House, we see its stats are unchanged. Looking at the log (Console mod), this is because the OnCardDataCreated was never called, otherwise you would see your debug statements. These card copies are never used in the game, so no one bothered to invoke OnCardDataCreated here.
+Yay! Let's turn it on and see if Booshu is big. If you go to the Pet House, we see its stats are unchanged. Looking at the log (see Console mod in [Tutorial 0](https://github.com/rspforhp/WildfrostModdingDocumentation/wiki/Tutorials)), this is because the OnCardDataCreated was never called, otherwise you would see your debug statements. These card copies are never used in the game, so no one bothered to invoke OnCardDataCreated here.
 
 If you try to start a new run, you can see the result:
+***
+<details> <summary> Troubleshooting (possible errors)</summary>
+<u>Booshu does not have the desired stats.</u>
+
+Look through the console and find the debug statements from the code (starts with [Debug][Tutorial1]). If none of those are showing up anywhere, `BigBooshu` was not hooked up properly. The problem is likely in your `Load()` code. 
+
+If some debug statements are there but not the "Booshu!" one, check the spelling of "BerryPet" in your `BigBooshu` code. 
+
+If all debug statmenets are showing up properly and there is still an error, verify the body of the if block in `BigBooshu`.
+</details>
 
 ***
 
@@ -77,13 +88,14 @@ If you try to start a new run, you can see the result:
 
 ### Give All Enemies "Apply Haze"
 
-Well, you can choose BigBooshu and win a run, but maybe we should make the enemeies harder first. Let's make them act like Bursters! Back to Visual Studio, we will hook on a ScaryEnemies method to OnCardDataCreated just like we did with BigBooshu. It will look something like this:
+Well, you can choose BigBooshu and win a run, but maybe we should make the enemeies harder first. Let's make them act like Bursters! Back to Visual Studio, we will hook on a `ScaryEnemies` method to `OnCardDataCreated` just like we did with `BigBooshu`. It will look something like this:
 
 ```C#
 //Don't forget to hook this method onto OnCardDataCreated in the Load and Unload methods. 
+//This is done in a similar way 
 private void ScaryEnemies(CardData cardData)
 {
-    switch (cardData.cardType.name)
+    switch (cardData.cardType.name) //We want all enemies to be harder. There are 4 cardTypes that are enemies, shown below.
     {
         case "Miniboss":
         case "Boss":
@@ -92,7 +104,7 @@ private void ScaryEnemies(CardData cardData)
             //Since enemies already have their own set of attack effects, we are simply just adding haze to that list.
             cardData.attackEffects = CardData.StatusEffectStacks.Stack(cardData.attackEffects, new CardData.StatusEffectStacks[1]
             {
-                new CardData.StatusEffectStacks( Get<StatusEffectData>("Haze"), 1)
+                new CardData.StatusEffectStacks( Get<StatusEffectData>("Haze"), 1) //This is 1 stack of the haze effect.
             });
         break;
     }
@@ -100,6 +112,20 @@ private void ScaryEnemies(CardData cardData)
 ```
 
 Run the game to see the nightmare we have created.
+
+***
+<details> <summary>Troubleshooting (possible errors)</summary>
+
+<u> The enemies are unchanged.</u><br>
+If you loaded into the middle of a battle, the enemies of that battle will not be updated. Otherwise, `ScaryEnemies` is not hooked on properly (or the code was not written). Check the `Load` function.
+
+<u>The game crashes when entering a battle or when an enemy attacks. The error is a null reference.</u><br>
+Every time `Get` is used and the string is incorrectly typed, the function returns null and it will not throw an error until later (when it matters).
+Check if "Haze" is misspelled.
+
+<u>None of these suggestions helped.</u><br>
+Ask in the #mod-development channel on the Wildfrost discord.
+</details>
 
 ***
 
