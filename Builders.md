@@ -39,7 +39,7 @@ In total, there are 18 data types that can use builders:
 - CardType
 - [CardUpgradeData*](https://github.com/rspforhp/WildfrostModdingDocumentation/wiki/CardUpgradeDataBuilder)
 - ChallengeListener*
-- ChallengeData
+- ChallengeData*
 - ClassData
 - EyeData
 - GameMode
@@ -51,7 +51,7 @@ In total, there are 18 data types that can use builders:
 - TraitData
 - UnlockData*
 
-Those marked with asterisks (*) already have a builder as of the time of writing (3/17/24), and those with documentation have links attached. If a builder of the data type you want is not implemented yet, feel free to create your own builder and register it to `WildfrostMod.allBuiledrs`. Note that only the first builder of each data type will be used, so communicate with the rest of the community to avoid compatibility issues with other mods. <sub> Or don't use builders and load/unload things manually, I guess. </sub>
+Those marked with asterisks (*) already have a builder available as of the time of writing (3/26/24), and the rest will receive builders in the next update. These builders provide a nice base of methods for editing data files. Builders can also be extended if you desire to buid your own helper methods. <sub> Using builders is recommended, but not required. Not using builders means having to load/unload things manually. </sub>
 
 For more info on the undocumented builders take a look at the insides of the builder using inspection tool of your IDE.
 
