@@ -31,27 +31,27 @@ This makes a simple card that does nothing much yet, but we can modify it using 
 ***
 
 # More About Builders
-In total, there are 18 data types that can use builders: 
+In total, there are 18 data types (all derived classes of `DataFile`) can use builders: 
 - BattleData
 - BossRewardData
 - CampaignNodeType
-- [CardData*](https://github.com/rspforhp/WildfrostModdingDocumentation/wiki/CardDataBuilder)
+- [CardData](https://github.com/rspforhp/WildfrostModdingDocumentation/wiki/CardDataBuilder)
 - CardType
-- [CardUpgradeData*](https://github.com/rspforhp/WildfrostModdingDocumentation/wiki/CardUpgradeDataBuilder)
-- ChallengeListener*
-- ChallengeData*
+- [CardUpgradeData](https://github.com/rspforhp/WildfrostModdingDocumentation/wiki/CardUpgradeDataBuilder)
+- ChallengeListener
+- ChallengeData
 - ClassData
 - EyeData
 - GameMode
 - GameModifierData
-- [KeywordData*](https://github.com/rspforhp/WildfrostModdingDocumentation/wiki/KeywordDataBuilder)
-- [StatusEffectData*](https://github.com/rspforhp/WildfrostModdingDocumentation/wiki/StatusEffectDataBuilder)
+- [KeywordData](https://github.com/rspforhp/WildfrostModdingDocumentation/wiki/KeywordDataBuilder)
+- [StatusEffectData](https://github.com/rspforhp/WildfrostModdingDocumentation/wiki/StatusEffectDataBuilder)
 - BuildingPlotType
 - BuildingType
 - TraitData
-- UnlockData*
+- UnlockData
 
-Those marked with asterisks (*) already have a builder available as of the time of writing (3/26/24), and the rest will receive builders in the next update. These builders provide a nice base of methods for editing data files. Builders can also be extended if you desire to buid your own helper methods. <sub> Using builders is recommended, but not required. Not using builders means having to load/unload things manually. </sub>
+All of these data types have an associated builder. These builders provide a nice base of methods for editing data files. Builders can also be extended if you desire to buid your own helper methods. <sub> Using builders is recommended, but not required. Not using builders means having to load/unload things manually. </sub>
 
 For more info on the undocumented builders take a look at the insides of the builder using inspection tool of your IDE.
 
@@ -60,9 +60,10 @@ For more info on the undocumented builders take a look at the insides of the bui
 # Useful Methods for Builders
 
 ### Create
-`Create(string name)`
+`Create(string name)` or `Create<X>(string name)`
 - Creates an empty instance of the desired data type, which copies will be built from. 
-- Specific builders will almost certainly not use or build on top of it.
+- For `Create<X>`, X must be a derived class of the expected `DataFile` class (i.e. `CardData` for `CardDataBuilder`, `StatusEffectData` for `StatusEffectDataBuilder`, etc.).
+- Specific builders may opt to build on top of it (i.e. `CardUpgradeBuilder` can use `CreateCharm` instead of `Create` directly).
 
 ### FreeModify
 `FreeModify(Action<T> action)` or `FreeModify<D>(Action<D> action)`
@@ -93,5 +94,5 @@ For more info on the undocumented builders take a look at the insides of the bui
 
 TO-DO FOR ANYONE WHO WANTS TO CONTRIBUTE: all the modding api classes i haven't yet written down, 
 updating vanilla references,
-correcting some stuff if im wrong (im tupid),
+correcting some stuff,
 ADD IMAGES PLEASE will make wiki much easier to look at :thumbsup:
