@@ -92,13 +92,13 @@ Note: An important aspect to charms is the target constraint. This ensures the c
 Now to address the major problem with this charm: an endless loop. As much fun as it is to endlessly apply snow, it is meaningless if we cannot stop the loop. So, when we apply the additional effect, we need a way to mark that additional effect so that we do not proc on it. Here is one viable way to implement this.
 
 ```C#
-public class StatusEffectMeldXandY : StatusEffectApplyX
+public class StatusEffectMeldXandY : StatusEffectData
 {
     public string statusType1; //Probably snow.
 
     public string statusType2; //Probably frost.
 
-    //effectToApply is initialized from StatusEffectApplyX. Probably Snow.
+    public StatusEffectData effectToApply; //Probably Snow.
 
     public StatusEffectData effectToApply2; //Probably Frost.
 
@@ -133,7 +133,8 @@ public class StatusEffectMeldXandY : StatusEffectApplyX
     }
 }
 ```
-We make a new class that extends `StatusEffectApplyX`. The reasoning behind this is that this class was made to be as general as possible. So unless the effect is a status, it will almost always derive from `StatusEffectApplyX` or its subclasses.
+We will extend the class `StatusEffectData`. In a past draft of this tutorial, `StatusEffectApplyX` was used as the base class, but it turns out we are not using any characteristics of that class. Generally, `StatusEffectApplyX` or its derived classes are great to extend because of their helper methods/variables `applyToFlags` and the established framework.
+<!---We make a new class that extends `StatusEffectApplyX`. The reasoning behind this is that this class was made to be as general as possible. So unless the effect is a status, it will almost always derive from `StatusEffectApplyX` or its subclasses.-->
 
 Our class behaves similarly to `StatusEffectApplyXWhenYAppliedTo` except we have two X's (the snow and frost statuses) and two Y's (the types "snow" and "frost"). Before any status is applied any target, our glacial status will check: (1) whether the applier is this card, (2) whether the effect is what we care about, (3) the effect is not marked. If all of this is satisfied, `RunApplyStatusEvent` gives the green light to invoke `OnApplyStatus`, which activates the `Run` method. Great. So, what does the implementation look like?
 
