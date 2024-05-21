@@ -14,7 +14,7 @@
 
 - ### [StatusEffectDataBuilder](https://github.com/rspforhp/WildfrostModdingDocumentation/wiki/StatusEffectDataBuilder)
 
-
+- ### [TraitDataBuilder](https://github.com/rspforhp/WildfrostModdingDocumentation/wiki/TraitDataBuilder)
 
 ---
 
@@ -32,4 +32,5 @@
 
 ### External Links
 
-- ### [Vanilla References](https://github.com/rspforhp/WildfrostModdingDocumentation/wiki/Vanilla-References)
+- ### [Wildfrost Data References](https://github.com/rspforhp/WildfrostModdingDocumentation/wiki/Vanilla-References)
+- ### [Harmony Patching API](https://harmony.pardeike.net/articles/intro.html)
