@@ -4,7 +4,7 @@
 - Traits are a way to associate keywords with effect(s).
 - Making a trait also allows you to add the trait to a card via console command (`add trait`).
 - Standard naming convention is all lowercase and no spaces.
-- See all vanilla traits can be found in the [references](https://wildfrost.jakobt.dev/#status_types).
+- All vanilla traits can be found in the [references](https://wildfrost.jakobt.dev/#status_types).
 
 ---
 ## Example
