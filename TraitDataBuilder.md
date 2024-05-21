@@ -16,7 +16,7 @@ TraitDataBuilder barrage = new TraitDataBuilder(this)
     .Create("Barrage")
     .WithKeyword(Get<KeywordData>("barrage"))
     .WithEffects(Get<StatusEffectData>("Hit All Enemies In Row"))
-    .WithOverrides(Get<TraitData>("Aimless"), Get<TraitData>("Longshot"))
+    .WithOverrides(Get<TraitData>("Aimless"), Get<TraitData>("Longshot"));
 
 //Note: making the builder is not the same as loading the TraitData into the game. There is an additional step. 
 //See Tutorial 2.
