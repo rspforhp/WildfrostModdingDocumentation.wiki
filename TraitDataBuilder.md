@@ -48,14 +48,14 @@ TraitDataBuilder barrage = new TraitDataBuilder(this)
 ### WithEffects
 `WithEffects(params StatusEffectData[] effects)`
 - Used to assign effects to the trait.
-- `effects` is a list of effect(s), separated by commas, i.e. `WithEffects(effect1, effect2).
+- `effects` is a list of effect(s), separated by commas, i.e. `WithEffects(effect1, effect2)`.
 - To get an StatusEffectData from the effect's name, use `Get<StatusEffectData>(string name)`.
 - If the effects have a description, these descriptions will show up on the cards (that is, don't give these effects descriptions)
 
 ### WithOverrides
 `WithOverrides(params TraitData[] traits)`
 - Used to list other traits that would conflict with this trait, i.e. barrage and aimless.
-- `traits` is a list of trait(s), separated by commas, i.e. `WithEffects(trait1, trait2).
+- `traits` is a list of trait(s), separated by commas, i.e. `WithOverrides(trait1, trait2)`.
 - To get an TraitData from the trait's name, use `Get<TraitData>(string name)`.
 - Charm that give traits cannot be put on cards with any of the trait's overrides. 
 
