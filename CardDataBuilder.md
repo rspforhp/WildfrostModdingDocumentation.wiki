@@ -18,7 +18,7 @@ CardDataBuilder wort = new CardDataBuilder(this)
     .SetTraits(new CardData.TraitStacks(Get<TraitData>("Aimless"), 1))
     .AddPool("BasicUnitPool");                                                           //The "Basic" pools are actually the Snowdweller class pools
 
-//Note: making the builder is not the same as loading the TraitData into the game. There is an additional step. 
+//Note: making the builder is not the same as loading the CardData into the game. There is an additional step. 
 //See Tutorial 2.
 ```
 Sometimes, the effects may not be loaded into the game. If that is the case, an `SubscribeToAllAfterBuildEvent` may need to be used. The following code assumes the effects Shroom and MultiHit (Frenzy) are not loaded into the game yet.
@@ -38,13 +38,15 @@ CardDataBuilder wort = new CardDataBuilder(this)
             card.startWithEffects = new CardData.StatusEffectStacks[]{ new CardData.StatusEffectStacks(Get<StatusEffectData>("MultiHit"), 1) };
         });
 
-//Note: making the builder is not the same as loading the TraitData into the game. There is an additional step. 
+//Note: making the builder is not the same as loading the CardData into the game. There is an additional step. 
 //See Tutorial 2.
 ```
 
 
 ## Methods
-### Create
+Some methods inherited from `DataFileBuilder`. They can be found on the [Builders](https://github.com/rspforhp/WildfrostModdingDocumentation/wiki/Builders) page.
+
+### Create (Inherited from `DataFileBuilder`)
 `Create(string name)`
 - Used to create an empty CardData
 - `name` is the internal name for your card the game uses.
@@ -67,6 +69,11 @@ CardDataBuilder wort = new CardDataBuilder(this)
 - `targetMode` is the Target Mode that your card will use. Is "TargetModeBasic" by default, meaning the item will target the unit it's played on.
 - `cardType` is the Card Type your card will use. is "Item" by default, meaning it will be an item card. See [references](https://wildfrost.jakobt.dev/#card_types).
 - `idleAnim` is the Idle Animation your card will use. is "SwayAnimationProfile' by default. See [references](https://wildfrost.jakobt.dev/#animation_profiles).
+
+### SubscribeToAfterAllBuildEvents (Inherited from `DataFileBuilder`)
+`SubscribeToAfterAllBuildEvent(AfterBuildDelegate d)`
+- Assigns a delegate `d` that is executed after all builders have built and loaded their respective data into the game (so `Get` can now find them).
+- The build order is done alphabetically, so StatusEffects are built after CardData, warranting the need for this method.
 
 ### WithTitle
 `WithTitle(string title, SystemLanguage lang)`
