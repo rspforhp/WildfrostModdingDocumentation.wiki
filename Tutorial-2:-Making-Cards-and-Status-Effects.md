@@ -66,7 +66,7 @@ cards.Add(
     new CardDataBuilder(this).CreateUnit("shadeSerpent", "Shade Serpent") //Internally the card's name will be "[GUID].shadeSerpent". In-game, it will be "Shade Serpent".
     .SetSprites("ShadeSerpent.png", "ShadeSerpent BG.png")                //See below.
     .SetStats(8,1,3)                                                      //Shade Serpent will have 8 health, 1 attack, and a 3-counter.
-    .WithCardType("Friendly")                                             //All companions are "Friendly". CreateUnit already sets card type to "Friendly", so this line is necessary.
+    .WithCardType("Friendly")                                             //All companions are "Friendly". Also, this line is not necessary since CreateUnit already sets the cardType to "Friendly".
     .WithFlavour("I don't have an ability yet :/")
     .AddPool("MagicUnitPool")                                             //This puts Shade Serpent in the Shademancer pools. Other choices were "GeneralUnitPool", "SnowUnitPool", "BasicUnitPool", and "ClunkUnitPool".
     );
