@@ -66,7 +66,7 @@ cards.Add(
     new CardDataBuilder(this).CreateUnit("shadeSerpent", "Shade Serpent") //Internally the card's name will be "[GUID].shadeSerpent". In-game, it will be "Shade Serpent".
     .SetSprites("ShadeSerpent.png", "ShadeSerpent BG.png")                //See below.
     .SetStats(8,1,3)                                                      //Shade Serpent will have 8 health, 1 attack, and a 3-counter.
-    .WithCardType("Friendly")                                             //All companions are "Friendly"
+    .WithCardType("Friendly")                                             //All companions are "Friendly". CreateUnit already sets card type to "Friendly", so this line is necessary.
     .WithFlavour("I don't have an ability yet :/")
     .AddPool("MagicUnitPool")                                             //This puts Shade Serpent in the Shademancer pools. Other choices were "GeneralUnitPool", "SnowUnitPool", "BasicUnitPool", and "ClunkUnitPool".
     );
@@ -75,7 +75,7 @@ cards.Add(
     new CardDataBuilder(this).CreateUnit("shadeSnake", "Shade Snake")
     .SetSprites("ShadeSnake.png", "ShadeSnake BG.png")
     .SetStats(4, 3, 0)                                                   //Shade Snake has 4 health, 3 attack, and no timer.
-    .WithCardType("Summoned")                                            //All summons are "Summoned"
+    .WithCardType("Summoned")                                            //All summons are "Summoned". This line is necessary.
     .WithFlavour("Hissssssssss")
     );
 ```
@@ -190,7 +190,7 @@ statusEffects.Add(
 Debug.Log("[Tutorial] Instant Summon Shade Snake Added.");
 
 //Status 2: Summon Snake On Deploy
-//This status effect is an StatusEffectApplyXOnDeployed. It applies its effectToApply when something (typically itself) is deployed.
+//This status effect is an StatusEffectApplyXWhenDeployed. It applies its effectToApply when something (typically itself) is deployed.
 statusEffects.Add(
     StatusCopy("When Deployed Summon Wowee", "When Deployed Summon Shade Snake") //Another copy
     .WithText("When deployed, summon {0}")                                       //Since this effect is on Shade Serpent, we modify the description shown.
