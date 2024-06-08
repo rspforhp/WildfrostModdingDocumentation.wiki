@@ -33,4 +33,4 @@
 ### External Links
 
 - ### [Wildfrost Data References](https://github.com/rspforhp/WildfrostModdingDocumentation/wiki/Vanilla-References)
-- ### [Harmony Patching API](https://harmony.pardeike.net/articles/intro.html)
+- ### [Harmony Patching API](https://harmony.pardeike.net/articles/patching.html)
