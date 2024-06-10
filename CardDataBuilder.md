@@ -14,7 +14,7 @@ CardDataBuilder wort = new CardDataBuilder(this)
     .SetStats(6, 0, 3)
     .SetSprites("wort.png", "wortBG.png")                                                 //images must be placed in an images subfolder as part of the mod
     .SetAttackEffect(new CardData.StatusEffectStacks(Get<StatusEffectData>("Shroom"), 2))
-    .SetStartWithEffects(new CardData.StatusEffectStacks(Get<StatusEffectData>("MultiHit",1))		
+    .SetStartWithEffects(new CardData.StatusEffectStacks(Get<StatusEffectData>("MultiHit"),1))		
     .SetTraits(new CardData.TraitStacks(Get<TraitData>("Aimless"), 1))
     .AddPool("BasicUnitPool");                                                           //The "Basic" pools are actually the Snowdweller class pools
 
