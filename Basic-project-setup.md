@@ -14,7 +14,7 @@ Your IDE should look something like this
 
 ***
 
-First of things we have to add references to game dlls(Assembly-CSharp.dll, 0Harmony.dll, and other unity dlls are the important ones), press the "add reference..." button and locate them in `[GameRoot]/Modded/Wildfrost_Data/Managed` folder. ([GameRoot] is usually `C:/Program Files (X86)/Steam/steamapps/common/Wildfrost`. If not, you can figure out where [GameRoot] is by right-clicking Wildfrost on Steam and going to Properties > Installed Files > Browse.).
+Firstly we have to add references to game dlls(Assembly-CSharp.dll, 0Harmony.dll, and other unity dlls are the important ones), press the "add reference..." button and locate them in `[GameRoot]/Modded/Wildfrost_Data/Managed` folder. ([GameRoot] is usually `C:/Program Files (X86)/Steam/steamapps/common/Wildfrost`. If not, you can figure out where [GameRoot] is by right-clicking Wildfrost on Steam and going to Properties > Installed Files > Browse.).
 
 
 ***
@@ -44,8 +44,23 @@ This part of the project set up is not necessary to do immediately. Come back la
 
 1. Find a trustworthy assembly publicizer (I used [APublicizer](https://github.com/iRebbok/APublicizer)) and download it.
 
-2. Open its solution in Visual Studio and head to the APublicizer class.
+2. Open its solution (.sln) in Visual Studio and head to the APublicizer class.
 
+3. Build the project (ctrl+B), this creates an application somewhere on your computer. If this is your first time building the project, the filepath of a nearby file should be given in the output window.
+
+***
+![PublicizerBuild2](https://github.com/rspforhp/WildfrostModdingDocumentation/assets/160648273/580a7fa4-5a18-45b3-bd80-9571288a95e5)
+***
+
+4. Find this newly-made APublicizer application. Find your Assembly-CSharp file (which was found in an earlier section). Open the Assembly-CSharp with the APublicizer application. The easiest way to do this is drag the dll and drop it onto the APublicizer.
+
+***
+![DragAndDrop](https://github.com/rspforhp/WildfrostModdingDocumentation/assets/160648273/3a438a6e-57db-4085-8aec-26647d4e4743)
+***
+
+A command prompt window may pop up for a moment. Then, a new .dll will appear in that Managed folder: Assembly-CSharp-Publicized.dll. This .dll has the same structure as Assembly-CSharp.dll except all methods and variables are public. 
+
+<!---
 3. In the APublcizer class, go to Debug > APublicizer Debug Properties 
 
 ***
@@ -69,12 +84,12 @@ This part of the project set up is not necessary to do immediately. Come back la
 ***
 
 There should be a new .dll in that Managed folder: Assembly-CSharp-Publicized.dll. This .dll has the same structure as Assembly-CSharp.dll except all methods and variables are public. 
-
+-->
 Finally, in your mod project:
 
-6. Add Assembly-CSharp-Publicized.dll to your references.
+5. Add Assembly-CSharp-Publicized.dll to your references.
 
-7. Right-click your mod project and go to properties. In the "Build" tab, check the box "Allow unsafe code"
+6. Right-click your mod project and go to properties. In the "Build" tab, check the box "Allow unsafe code"
 
 ***
 
@@ -83,3 +98,5 @@ Finally, in your mod project:
 ***
 
 Unsafe code ignores access modifiers. So, your code can now read and write to private variables and use private methods as if they were public. Yay!
+
+**Note:** If the game gets updated, you would want to make a new version of the publicized assembly. All you have to do is repeat steps 4.
