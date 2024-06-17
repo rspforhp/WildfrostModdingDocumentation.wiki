@@ -52,22 +52,20 @@ Some methods inherited from `DataFileBuilder`. They can be found on the [Builder
 - `name` is the internal name for your card the game uses.
 
 ### CreateUnit
-`CreateUnit(string name,string englishTitle, string targetMode="TargetModeBasic",string cardType="Friendly",string bloodProfile="BloodProfileNormal",string idleAnim="SwayAnimationProfile")`
+`CreateUnit(string name,string englishTitle, string targetMode="TargetModeBasic",string bloodProfile="BloodProfileNormal",string idleAnim="SwayAnimationProfile")`
 - Generates a simple unit card that you can edit.
 - `name` is the internal name for your card the game uses.
 - `englishTitle` is the in-game display title for your card in the english localization.
 - `targetMode` is the target mode that your card will use. Is "TargetModeBasic" by default, meaning the unit will target the front-most enemy. Add certain traits to change the target mode.
-- `cardType` is the Card Type your card will use. This is "Friendly" by default, meaning the unit will be a companion. See [references](https://wildfrost.jakobt.dev/#card_types).
 - `bloodProfile` is the Blood Profile your card will use. is "Blood Profile Normal" by default. See [references](https://wildfrost.jakobt.dev/#blood_profiles).
 - `idleAnim` is the Idle Animation your card will use. is "SwayAnimationProfile' by default. See [references](https://wildfrost.jakobt.dev/#animation_profiles).
 
 ### CreateItem
-`CreateItem(string name,string englishTitle, string targetMode="TargetModeBasic",string cardType="Item",string ildeAnim="SwayAnimationProfile")`
+`CreateItem(string name,string englishTitle, string targetMode="TargetModeBasic",string idleAnim="SwayAnimationProfile")`
 - Generates a simple item card that you can edit.
 - `name` is the internal name for your card the game uses.
 - `englishTitle` is the in-game display title for your card in the english localization.
 - `targetMode` is the Target Mode that your card will use. Is "TargetModeBasic" by default, meaning the item will target the unit it's played on.
-- `cardType` is the Card Type your card will use. is "Item" by default, meaning it will be an item card. See [references](https://wildfrost.jakobt.dev/#card_types).
 - `idleAnim` is the Idle Animation your card will use. is "SwayAnimationProfile' by default. See [references](https://wildfrost.jakobt.dev/#animation_profiles).
 
 ### SubscribeToAfterAllBuildEvents (Inherited from `DataFileBuilder`)
