@@ -76,7 +76,7 @@ OR
 `WithIconGroupName(string type)`
 - Used to set your status effect's `iconGroupName` property.
 - Determines where to show the effect icon if the effect is a visible one (e.g. Frost & Spice next to Attack, Snow Resist & Frenzy next to Counter, etc.).
-- Existing iconGroupNames are: "health", "attack", "counter", "crown". 
+- Existing iconGroupNames are: "health", "damage", "counter", "crown". 
 
 ### WithIsKeyword
 `WithIsKeyword(bool value)`
