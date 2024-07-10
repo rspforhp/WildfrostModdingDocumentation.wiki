@@ -111,15 +111,15 @@ class PatchNoTargetDance
 {
     internal static int count = 0;
 
-    static void Prefix(NoTargetTextSystem __instance) //__instance is the instance calling the method
+    static void Prefix(NoTargetTextSystem __instance, ref Vector2 ___shakeDurationRange, ref Vector2 ___shakeAmount) //__instance is the instance calling the method
     {
         count++;
         Debug.Log($"[Tutorial] Prefix: {count}");
         if (count == 3)
         {
-            Traverse.Create(__instance).Field("shakeDurationRange").SetValue(new Vector2(0.15f, 0.2f));   //Half the regular duration
-            Traverse.Create(__instance).Field("shakeAmount").SetValue(new Vector3(0.75f, 0f, 0f));        //3/4 the regular shaking
-            /* If you pulicized the assembly, you may write the above two lines like this instead: 
+            ___shakeDurationRange = new Vector2(0.15f, 0.2f);   //Half the regular duration
+            ___shakeAmount = new Vector3(0.75f, 0f, 0f));        //3/4 the regular shaking
+            /* If you pulicized the assembly, you may replace the above two lines with this instead: 
             * __instance.shakeDurationRange = new Vector2(0.15f, 0.2f);
             * __instance.shakeAmount = new Vector3(0.75f, 0f, 0f);
             */
@@ -133,17 +133,18 @@ First, the HarmonyPatch line includes the argument types in a `Type[]`.
 This is not needed as `_run` is not overloaded, but it serves as an example.
 Second, `Prefix` is a `void` return type.
 This means the prefix method cannot force the original method to be skipped.
-In addition, it has an argument, `__instance`.
-Similar to `Prefix`, Harmony associates `__instance` with whatever is calling the method.
-(As an aside, since we have a `void` return type and our arguments are not `ref`, our `Prefix` is considered safe by Harmony and will never be skipped. Having either of those makes them skippable).
+In addition, the method has three arguments, `__instance`, `___shakeDurationAmount`, and `___shakeDuration`.
+Similar to how Harmony recognizes a prefix by its name, Harmony associates `__instance` (TWO underscores '\_') with whatever is calling the method.
+In addition, any argument with THREE underscores '\_' is a field of `__instance`.
+This allows us to ignore the `private` modifier that is associated to `shakeDurationAmount` and `shakeDuration`.
+Since we are editing the two values, we use `ref` to signal that any changes to their `___`-counterparts will affect the actual fields as well. 
+The full list of special arguments, known as _injections_, may be found [here](https://harmony.pardeike.net/articles/patching-injections.html).
+In general, two underscores for special argument and three underscores for private fields of `__instance`. 
+(Note that if you have publicized the assembly, you can just access these fields directly with `__instance.shakeDuration` and similar. See [Basic Project Setup](https://github.com/rspforhp/WildfrostModdingDocumentation/wiki/Basic-project-setup) for more details.)
 
 The rest of the code just checks if this is the third time the method is used. 
 If so, the parameters of the animation is modified to be faster.
-This is done through the `Traverse` class, which is a class from the Harmony library to use private variables and methods.
-If you publicized the assembly already, use the alternate lines instead because misspellings or other simple mistakes in `Traverse` statements will not be caught by the compiler (upgrading some compile errors into runtime errors).
-If you have gone through the other tutorials, it is probably time to publicize the assembly, see [Basic Project Setup](https://github.com/rspforhp/WildfrostModdingDocumentation/wiki/Basic-project-setup) for more details.
-
-I prefer the `count` to reset every turn, so I wrote this in the main mod class.
+Since I prefer the `count` to reset every turn, I also wrote the following in the main mod class.
 
 ---
 ```C#
@@ -173,6 +174,12 @@ I prefer the `count` to reset every turn, so I wrote this in the main mod class.
         }
 ```
 
+Since we cannot simply let Harmony pass the private fields to us, we need to use `Traverse` here to access these private fields.
+The `Traverse` class is a class in the Harmony library that allows for getting/setting of private fields and methods.
+Note that `Traverse` does not check if the variable exists until run time.
+This means we are upgrading a couple of compile errors into runtime errors.
+Thus, I would recommend publicizing the assembly to avoid using this (alternate lines shown below).
+
 After that, build the .dll and see what happens. 
 Here is a side-by-side comparison of the target animation. 
 The difference is slight because they are also other pauses in the overall trigger process.
@@ -197,8 +204,10 @@ static IEnumerator Etcetera(NoTargetTextSystem __instance, Entity entity, string
 {
     yield return Sequences.WaitForAnimationEnd(entity);
     TMP_Text textElement = Traverse.Create(__instance).Field("textElement").GetValue<TMP_Text>();
+    //Publicized alt: TMP_Text textElement = __instance.textElement;
+    //In theory, we could just have the prefix obtain ___textElement and pass it to this method, but I think that makes the code less intuitive.
     textElement.text = s;
-    Traverse.Create(__instance).Method("PopText", new Type[1] { typeof(Vector3) }, new object[1] { entity.transform.position }).GetValue();
+    Traverse.Create(__instance).Method("PopText", new Type[1] { typeof(Vector3) }, new object[1] { entity.transform.position }).GetValue(); 
     //Publicized alt: __instance.PopText(entity.transform.position);
     yield return new WaitForSeconds(0.4f); //Long pause time = we won't use the Etcetera method often
 }
@@ -210,14 +219,14 @@ This comes down to modifying our `Prefix`, which we will now look like the follo
 
 ---
 ```C#
-static bool Prefix(ref IEnumerator __result, NoTargetTextSystem __instance, Entity entity) //MODIFIED HEADING
+static bool Prefix(ref IEnumerator __result, NoTargetTextSystem __instance, ref Vector2 ___shakeDurationRange, ref Vector2 ___shakeAmount, Entity entity) //MODIFIED HEADING
 {
     count++;
     Debug.Log($"[Tutorial] Prefix: {count}");
     if (count == 3)
     {
-        Traverse.Create(__instance).Field("shakeDurationRange").SetValue(new Vector2(0.15f, 0.2f));
-        Traverse.Create(__instance).Field("shakeAmount").SetValue(new Vector3(0.75f, 0f, 0f));
+        ___shakeDurationRange = new Vector2(0.15f, 0.2f);
+        ___shakeAmount = new Vector3(0.75f, 0f, 0f);
         /* If you pulicized the assembly, you may write the above two lines like this instead: 
          * __instance.shakeDurationRange = new Vector2(0.15f, 0.2f);
          * __instance.shakeAmount = new Vector3(0.75f, 0f, 0f);
@@ -415,21 +424,17 @@ This is how it would look.
     [HarmonyPatch(typeof(ChooseNewCardSequence),"Run")]
     class PatchPickMe
     {
-        static IEnumerator Postfix(IEnumerator __result, ChooseNewCardSequence __instance)
+        static IEnumerator Postfix(IEnumerator __result, ChooseNewCardSequence __instance, GameObject ___cardGroupLayout, CardContainer ___cardContainer)
+//___cardGroupLayout and ___cardContainer have 3 underscores.
         {
-            GameObject cardLayout = (GameObject) Traverse.Create(__instance).Field("cardGroupLayout").GetValue();
-            //Gameobject cardLayout = __instance.cardGroupLayout;
-            CardContainer cardContainer = (CardContainer)Traverse.Create(__instance).Field("cardContainer").GetValue();
-            //CardContainer cardContainer = __instance.cardContainer;
-
             while (__result.MoveNext()) //Move to the next item on the IEnumerator list
             {
                 object obj = __result.Current;
-                if (obj == null && cardLayout.activeSelf && Dead.PettyRandom.Range(0f, 1f) < 0.1f) //yielding null? Great! Let's also sprinkle in some randomness.
+                if (obj == null && ___cardGroupLayout.activeSelf && Dead.PettyRandom.Range(0f, 1f) < 0.1f) //yielding null? Great! Let's also sprinkle in some randomness.
                 {
                     Debug.Log("[Tutorial] Hit!");
-                    cardContainer.RandomItem().curveAnimator.Ping(); //Ping!
-                    yield return Sequences.Wait(0.3f);               // We don't want it to roll a ping chance every frame, so we will yield a 0.3 second wait instead.
+                    ___cardContainer.RandomItem().curveAnimator.Ping(); //Ping!
+                    yield return Sequences.Wait(0.4f);               // We don't want it to roll a ping chance every frame, so we will yield a 0.3 second wait instead.
                 }
                 else                               //Oh, this yield might be important.
                 {
