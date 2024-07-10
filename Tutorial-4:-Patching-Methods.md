@@ -11,6 +11,13 @@ The only prerequisites to this tutorial is the [Basic Project Setup](https://git
 It is highly recommended to publicize your assembly at this point as there will modify some private variables.
 This tutorial does not publicize the assembly, but it requires `Traverse`-ing some hoops.
 
+---
+![Tutorial 4-0 Harmony Schematic](https://github.com/rspforhp/WildfrostModdingDocumentation/assets/160648273/7cc3f640-a75b-4172-a69a-4c6075778022)
+
+Schematic of Harmony patching. Picture obtained from the Harmony website.
+
+---
+
 # Prefixes
 ## Skipping a method altogether with Prefix
 When Wildfrost v1.2 (June 3rd, 2024) was released, it added several new Steam achievements among other stuff.
@@ -261,4 +268,203 @@ Even worse, other mods may skip your prefixes.
 This is not trying to disbar you from using prefixes, just remember to consider other ways a method might be changed.
 
 # Postfix
-To be continued...
+As you may expect, the Harmony postfixes happen after the original method is called.
+Some of the use cases of postfixes overlaps with prefixes, but there are some differences.
+Since postfix happens afterwards, a postfix can see the `__result` and decide what to do from there.
+In addition, postfixes cannot be skipped (unless an error is thrown earlier), but can be overwritten by other postfixes.
+This makes postfix a bit safer for calling your code.
+
+## Debugging and manipulating outputs with postfix
+A simple use of postfix is outputting the `__result`. 
+In fact, if you experimented with the "Hooks" tab in the Unity Explorer, that is precisely what they do.
+If I wanted to read the output of every call to `Dead.Random.Range(int, int)`, I would write something like this:
+
+---
+```C#
+[HarmonyPatch(typeof(Dead.Random), "Range", new Type[]
+{
+    typeof(int), 
+    typeof(int)
+})]   //Specifying the argument types is important because there are Dead.Random.Range is overloaded
+class PatchRandom
+{
+    static void Postfix(int __result, int minInclusive, int maxInclusive)
+    {
+        Debug.Log($"[Tutorial] [{minInclusive}, {maxInclusive}] -> {__result}");
+    }
+}
+```
+---
+
+Just like before, you could edit the `__result` by using the `ref` keyword, but postfix has a streamlined version of this.
+Changing the return type of your postfix to the return type of the original method allows you to overwrite it.
+For example, changing the above example to `static int Postfix(...)` means that whatever `int` is returned becomes the new output of the method.
+We could try this with `Dead.Random.Range` and skew the rng in the game, but I have a better example in mind. 
+
+**Can we add variance to all applied effects?**
+
+That is, can we make it so that Snow Stick applies 0-4 snow (determined on use) instead of a flat 2 every time.
+The answer is yes, but we need to know what methods to patch.
+Poking around enough status effect classes, you may notice that they never use the `count` variable directly.
+Since cards like Lumin Vase and Lupa exist, it is safer just use the method `GetAmount()` in lieu of `count`.
+That is the first half of the solution, but this does not account for attack effects.
+Before attack effects are applied, they are ownerless, so using `GetAmount()` would not make sense.
+Instead they use the aptly named `CalculateAttackEffectAmount()` from the `Hit` class.
+Now that we know what to patch, here's how we can patch it.
+
+---
+```C#
+[HarmonyPatch(typeof(StatusEffectData), "GetAmount")]
+class PatchAmountVariance
+{
+    static int Postfix(int __result)
+    {
+        int r = Dead.Random.Range(-2, 2); //roll a random number
+        return Math.Max(0, __result + r); //add it to the result, clamp at 0
+    }
+}
+
+[HarmonyPatch(typeof(Hit), "CalculateAttackEffectAmount")]
+class PatchAttackAmountVariance
+{
+    static int Postfix(int __result)
+    {
+        int r = Dead.Random.Range(-2, 2); //rinse
+        return Math.Max(0, __result + r); //repeat
+    }
+}
+```
+---
+
+Unfortunately, these patches must be separate classes.
+There are ways to patch all of the methods of a single class in a single patch class though, but that is beyond the scope of this tutorial (see the API tab of [this](https://harmony.pardeike.net/articles/patching.html) for more details).
+
+Time to build and see the result through any method you like.
+
+---
+![Tutorial 4-5 Shroomblade](https://github.com/rspforhp/WildfrostModdingDocumentation/assets/160648273/658c866c-bf0a-4f47-94f3-c3225a0cd167)
+
+Shroomblade Kabonker really knows how to distribute shroom optimally. Unfortunately, Snoffel got a normal roll :/
+
+---
+
+## IEnumerators and Postfix
+
+Postfixes interacts with `IEnumerator`s in an interesting way.
+Since `IEnumerator`s are effectively a list of actions to do, not the actual execution of them, applying a `void Postfix` will be the same as applying a prefix.
+If you want the true postfix experience, you would have to append your code to the `IEnumerator` result, something like
+
+---
+```C#
+//Hypothetical code #1
+static IEnumerator Postfix(IEnumerator __result)
+{
+    yield return __result;
+    Debug.Log("The actions have been performed.");
+}
+```
+---
+
+This is fine, but we can do more.
+`IEnumerator` is a list of actions.
+Can we interlace our actions with the original method's?
+
+Yes, we just have to know a bit more about how `IEnumerator`'s work.
+They implement one method `bool MoveNext()` and one property `Object Current`.
+Coroutines call `MoveNext()` to move to the next `yield` statement, running any lines of code in the way.
+If `MoveNext()` returned true, then `Current` is the object returned by the `yield` statement.
+Knowing this, we can send a debug message between each `yield` like so:
+
+---
+```C#
+//Hypothetical code #2
+static IEnumerator Postfix(IEnumerator __result)
+{
+    int i = 0;
+    while(__result.MoveNext())
+    {
+        Debug.Log($"Action {i}"!);
+        yield return __result.Current;
+    }
+}
+```
+---
+
+Let's have a real example.
+The `ChooseNewCardSequence` class deals with choosing a new card in an event, typically out of three choices.
+Its `Run` method is the `IEnumerator` in charge of sequencing the event properly.
+Since this event waits for player input, `Run` does a lot of waiting around.
+We will spruce up the decision by having the card choices randomly ping.
+First, we need to locate where the waiting occurs.
+Looking through the method, it happens here (lines 87-90):
+
+---
+![image](https://github.com/rspforhp/WildfrostModdingDocumentation/assets/160648273/b9f562ed-5298-4708-99d2-b424678c308e)
+
+Run faithfully checks every single frame to see if the player clicked a button. How loyal.
+
+---
+
+Yielding a `null` is not something that this method does often outside of these four lines.
+We can exploit this.
+All we have to do is check if the most recent `Current` is `null` (and some other conditions), and then we can run our own code instead.
+This is how it would look.
+
+---
+```C#
+    [HarmonyPatch(typeof(ChooseNewCardSequence),"Run")]
+    class PatchPickMe
+    {
+        static IEnumerator Postfix(IEnumerator __result, ChooseNewCardSequence __instance)
+        {
+            GameObject cardLayout = (GameObject) Traverse.Create(__instance).Field("cardGroupLayout").GetValue();
+            //Gameobject cardLayout = __instance.cardGroupLayout;
+            CardContainer cardContainer = (CardContainer)Traverse.Create(__instance).Field("cardContainer").GetValue();
+            //CardContainer cardContainer = __instance.cardContainer;
+
+            while (__result.MoveNext()) //Move to the next item on the IEnumerator list
+            {
+                object obj = __result.Current;
+                if (obj == null && cardLayout.activeSelf && Dead.PettyRandom.Range(0f, 1f) < 0.1f) //yielding null? Great! Let's also sprinkle in some randomness.
+                {
+                    Debug.Log("[Tutorial] Hit!");
+                    cardContainer.RandomItem().curveAnimator.Ping(); //Ping!
+                    yield return Sequences.Wait(0.3f);               // We don't want it to roll a ping chance every frame, so we will yield a 0.3 second wait instead.
+                }
+                else                               //Oh, this yield might be important.
+                {
+                    yield return __result.Current; //Let's send it through.
+                }
+            }
+            Debug.Log("[Tutorial] Ending");
+        }
+    }
+```
+---
+
+Time to build and test!
+---
+![Tutorial 4-5 Pinging](https://github.com/rspforhp/WildfrostModdingDocumentation/assets/160648273/68ab5152-4480-4a48-aba0-aa0dd4f07a8d)
+---
+
+# Loose Ends
+There are some other topics about patching that did not end up in the above.
+A couple are listed here without examples, so you know that they exist.
+More information is provided on the [Harmony website](https://harmony.pardeike.net/articles/patching.html).
+
+### Passthrough
+If a patch class has a prefix and a postfix, then you can add the argument `__state` to pass information from the prefix to the postfix.
+This can be used for something along the lines of modifying parameters in the prefix, have the method run with these new parameters, and then set them back in the postfix.
+
+### Transpilers
+It is possible to modify the code of the method itself.
+This requires editing the lines in IL, a language one level lower than C#.
+If you are using Visual Studio, you may want to download the tool ILSpy.
+
+### Finalizers
+Finalizers turn the method into a try-catch statement, with finalizers being the catch.
+Use this if you want to guarantee the method gives an output.
+
+### Reverse Patching
+Reverse patching allows you to take a part of the source code and use it as its own method.
+This can be done before other patches modify the method.
