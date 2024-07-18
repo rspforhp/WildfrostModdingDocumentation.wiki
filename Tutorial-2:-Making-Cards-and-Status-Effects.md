@@ -82,7 +82,7 @@ cards.Add(
 
 ## Sprite Stuff
 
-Every card has a background image and a main sprite in front of that. The card frame is determined by the `CardType`, so do not worry about that. To get the offset on the main sprite just right, pad the image dimensions so that it is 641x1072 pixels. That is the dimension of the card frame. Background images have dimensions 579x987 pixels. Include all images in an "Images" folder located in the same folder as your .dll file, like so (config.cfg appears if you ran your mod once before).
+Every card has a background image and a main sprite in front of that. The card frame is determined by the `CardType`, so do not worry about that. As far as I am aware, both sprites will scale by width to the correct size. For best results, the main sprite dimensions should be a similar ratio as 641x1072 (this is the dimensions of the card frame). This will usually mean you need to pad the image on the bottom. Background images have dimensions 579x987 pixels or a similar ratio. Include all images in an "Images" folder located in the same folder as your .dll file, like so (config.cfg appears if you ran your mod once before).
 
 ***
 
