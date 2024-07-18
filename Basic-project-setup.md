@@ -111,9 +111,9 @@ Finally, in your mod project:
 
 5. Add Assembly-CSharp-Publicized.dll to your references.
 
-6. Right-click your mod project and go to properties. In the "Build" tab, check the box "Allow unsafe code"
+6. Right-click your mod project and go to properties. In the "Build" tab, check the box "Allow unsafe code".
 
-
+7. If your code `overrides` any `protected` methods such as `Load` and `Unload`, then change the access modifier from `protected` to `public`.
 
 ![image](https://github.com/rspforhp/WildfrostModdingDocumentation/assets/160648273/267f3d38-0a69-4239-984e-22c7f42d46b6)
 
