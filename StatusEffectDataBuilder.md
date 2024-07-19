@@ -26,7 +26,7 @@ StatusEffectDataBuilder gainAttackOnKill = new StatusEffectDataBuilder(this)
     .WithCanBeBoosted(true)
     .WithType("")
     .FreeModify<StatusEffectApplyXOnKill>(
-        delegate(StatusEffectApplyXOnKill data) =>
+        delegate(StatusEffectApplyXOnKill data)
         {
             data.effectToApply = Get<StatusEffectData>("Increase Attack");
             data.applyToFlags = StatusEffectApplyX.ApplyToFlags.Self;
