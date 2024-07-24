@@ -24,10 +24,10 @@ public override List<T> AddAssets<T, Y>()
 
 # Keywords
 
-The `KeywordData` only holds the name, description, and how to display those things. So, the implementation is straightforward. We will be able to see this keyword in action once we make the charm. **IMPORTANT**: keyword names are forced to be lowercase, so our name will be `glacial` instead of `Glacial`.
+The `KeywordData` only holds the name, description, and how to display those things. We will be able to see this keyword in action once we make the charm. So, the implementation is straightforward. Define the list `keywords` as a `List<KeywordDataBuilder>` outside of any methods (just like how `cards` and `statusEffects` were defined in the prior tutorial, not shown). Then, write some code that builds your keyword. **IMPORTANT**: keyword names are forced to be lowercase, so our name will be `glacial` instead of `Glacial`.
 
 ```C#
-//Inside some method called before CreateModAssets(), which should be called before base.Load() in Load().
+//Code is part of the CreateModAssets() or similar. This code must run before base.Load() in Load().
 keywords = new List<KeywordDataBuilder>();
 
 keywords.Add(
@@ -222,4 +222,4 @@ The image path given to the card script does not lead anywhere. Either the image
 ![Tutorial 3-5 Party](https://github.com/rspforhp/WildfrostModdingDocumentation/assets/160648273/27e69768-f7cf-4eb4-a1bb-e3d0102b2094)
 ***
 
-If you want to do more complicated stuff than just adding content, just ask it in the #Mod-discussion channel on the Wildfrost Discord and see what happens!
+If you want to do more complicated stuff than just adding content, just ask it in the #Mod-development channel on the Wildfrost Discord and see what happens!
