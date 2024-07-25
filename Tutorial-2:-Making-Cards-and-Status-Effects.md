@@ -132,6 +132,7 @@ Before we make the effects, we should make useful helper methods. The following 
  private CardData.StatusEffectStacks SStack(string name, int amount) => new CardData.StatusEffectStacks(Get<StatusEffectData>(name), amount);
 //See above
 
+//Note: you need to add the reference DeadExtensions.dll in order to use InstantiateKeepName(). 
  private StatusEffectDataBuilder StatusCopy(string oldName, string newName)
  {
      StatusEffectData data = Get<StatusEffectData>(oldName).InstantiateKeepName();            //Copies the status effect
