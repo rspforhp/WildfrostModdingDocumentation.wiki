@@ -36,7 +36,11 @@ Your IDE should look something like this
 
 ***
 
-Firstly we have to add references to game dlls(Assembly-CSharp.dll, 0Harmony.dll, DeadExtensions.dll, and other unity dlls are the important ones), press the "add reference..." button and locate them in `[GameRoot]/Modded/Wildfrost_Data/Managed` folder. ([GameRoot] is usually `C:/Program Files (X86)/Steam/steamapps/common/Wildfrost`. If not, you can figure out where [GameRoot] is by right-clicking Wildfrost on Steam and going to Properties > Installed Files > Browse.).
+Firstly we have to add references to game dlls, press the "add reference..." button and locate them in `[GameRoot]/Modded/Wildfrost_Data/Managed` folder. 
+([GameRoot] is usually `C:/Program Files (X86)/Steam/steamapps/common/Wildfrost`. 
+If not, you can figure out where [GameRoot] is by right-clicking Wildfrost on Steam and going to Properties > Installed Files > Browse.).
+The essential references are Assembly-CSharp.dll, 0Harmony.dll, DeadExtensions.dll, and the dlls starting with "Unity". You are recommended to add all of them EXCEPT mscorlib.dll and the dlls starting with "System".
+Trying to add those references will typically throw an error.
 
 
 
