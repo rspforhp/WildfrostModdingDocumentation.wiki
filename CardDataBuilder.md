@@ -46,100 +46,6 @@ CardDataBuilder wort = new CardDataBuilder(this)
 ## Methods
 Some methods inherited from `DataFileBuilder`. They can be found on the [Builders](https://github.com/rspforhp/WildfrostModdingDocumentation/wiki/Builders) page.
 
-### Create (Inherited from `DataFileBuilder`)
-`Create(string name)`
-- Used to create an empty CardData
-- `name` is the internal name for your card the game uses.
-
-### CreateUnit
-`CreateUnit(string name,string englishTitle, string targetMode="TargetModeBasic",string bloodProfile="BloodProfileNormal",string idleAnim="SwayAnimationProfile")`
-- Generates a simple unit card that you can edit.
-- `name` is the internal name for your card the game uses.
-- `englishTitle` is the in-game display title for your card in the english localization.
-- `targetMode` is the target mode that your card will use. Is "TargetModeBasic" by default, meaning the unit will target the front-most enemy. Add certain traits to change the target mode.
-- `bloodProfile` is the Blood Profile your card will use. is "Blood Profile Normal" by default. See [references](https://wildfrost.jakobt.dev/#blood_profiles).
-- `idleAnim` is the Idle Animation your card will use. is "SwayAnimationProfile' by default. See [references](https://wildfrost.jakobt.dev/#animation_profiles).
-
-### CreateItem
-`CreateItem(string name,string englishTitle, string targetMode="TargetModeBasic",string idleAnim="SwayAnimationProfile")`
-- Generates a simple item card that you can edit.
-- `name` is the internal name for your card the game uses.
-- `englishTitle` is the in-game display title for your card in the english localization.
-- `targetMode` is the Target Mode that your card will use. Is "TargetModeBasic" by default, meaning the item will target the unit it's played on.
-- `idleAnim` is the Idle Animation your card will use. is "SwayAnimationProfile' by default. See [references](https://wildfrost.jakobt.dev/#animation_profiles).
-
-### SubscribeToAfterAllBuildEvents (Inherited from `DataFileBuilder`)
-`SubscribeToAfterAllBuildEvent(AfterBuildDelegate d)`
-- Assigns a delegate `d` that is executed after all builders have built and loaded their respective data into the game (so `Get` can now find them).
-- The build order is done alphabetically, so StatusEffects are built after CardData, warranting the need for this method.
-
-### WithTitle
-`WithTitle(string title, SystemLanguage lang)`
-- Used to set your card's in-game title.
-- `title` is what the card's in-game display title will be.
-- `lang` is equal to SystemLanguage.English by default. defines what localization your card's title is to be used in.
-
-### WithDescription
-`WithDescription(string desc)`
-- Used to set your card's description?
-
-### AsUnit
-`AsUnit()`
-- Used to set your card as a Unit.
-
-### IsCompanion
-`IsCompanion(ChallengeData challenge, bool value)`
-- Used to set your card as an unlockable companion.
-- `challenge` is the ChallengeData of the challenge the player must complete to unlock the companion.
-- `value` is set to true by default and determines whether the companion is unlocked from the beginning or not.
-
-### IsItem
-`IsItem(ChallengeData challenge, bool value)`
-- Used to set your card as an unlockable item.
-- `challenge` is the ChallengeData of the challenge the player must complete to unlock the item.
-- `value` is set to true by default and determines whether the item is unlocked from the beginning or not.
-
-### IsPet
-`IsPet(string challenge, bool value)` or `IsPet(ChallengeData challenge, bool value)`
-- Used to set your card as an unlockable pet.
-- `challenge` is the name of the ChallengeData of the challenge the player must complete to unlock the pet.
-- There is a version of this method that uses the ChallengeData instead of its name as the first argument.
-- `value` is set to true by default and determines whether the pet is unlocked from the beginning or not.
-
-### WithCardType
-`WithCardType(string type = "Friendly")` or `WithCardType(CardType type)`
-- Used to set your card's type.
-- `type` is the card type. It is set to "Friendly" by default.
-- There is a version of this method that uses the CardType instead of its name as the argument.
-
-### SetAttackEffects and SetStartWithEffect
-`SetAttackEffect(params CardData.StatusEffectStacks[] stacks)` or `SetStartWithEffect(params CardData.StatusEffectStacks[] stacks)`
-- Used to set the status effects your card applies (`SetAttackEffect`) or the status effects currently applied to your card (`SetStartWithEffect`).
-- You can access a StatusEffectData by using `Get<StatusEffectData>(string name)`, from which you can get stacks by doing `Get<StatusEffectData>(string name).StatusEffectStacks(int stacks)`.
-- You can assign several StatusEffectStacks by separating them with a comma (",").
-- A list of status effects can be found in [references](https://wildfrost.jakobt.dev/#status_types).
-
-### SetStats
-`SetStats(int? health = null, int? damage = null, int counter = 0)`
-- Used to set your card's stats (health, damage, counter).
-- `health` and `damage` correspond to the Health and Attack stats of your card. They are set to null by default. Null Health means the card will have no Health stat (Useful for adding Scrap Health), Null Damage means the card will have no Attack stat (Useful for adding Teeth allies).
-- `counter` is the Counter stat of your card. It is set to 0 by default. 0 Counter means the card will not trigger on a turn timer (Useful for adding event triggers).
-
-### SetTraits
-`SetTraits(params CardData.TraitStacks[] stacks)`
-- Used to set your card's traits.
-- You can access a TraitData by using `Get<TraitData>(string name)`, from which you can get stacks by doing `new TraitStacks(Get<TraitData>(string name), int stacks`.
-- You can assign several TraitStacks by separating them with a comma (",").
-- A list of traits may be found in [references](https://wildfrost.jakobt.dev/#traits).
-
-### SetSprites
-`SetSprites(string mainSprite, string backgroundSprite)` or `SetSprites(Sprite mainSprite, Sprite backgroundSprite)`
-- Used to set your Card's card art and background art
-- `mainSprite` and `backgroundSprite` are the path to the main card art and background art respectively
-- Directory format for using this: Mods/ModName/images/test.png and Mods/ModName/images/testBackground.png , `SetSprites(test.png, testBackground.png)`
-- There is a variant that uses Sprites rather than their path strings.
-- If your images folder is called something other than "images" you can reference them manually and use the version that uses Sprites instead of strings.
-
 ### AddPool
 `AddPool(string pool)` or `AddPool(RewardPool pool)`
 - Used to add your card to a pool (either unit pool or item pool)
@@ -148,36 +54,9 @@ Some methods inherited from `DataFileBuilder`. They can be found on the [Builder
 - Available datatype's are "Unit", "Item", and "Charm" .
 - There is a variant that uses RewardPool as its first argument.
 
-### WithText
-`WithText(string text, SystemLanguage lang)`
-- Used to manually add text to your card. (Some cards such as Ice Forge have effects without descriptions and use text instead).
-- lang is set to SystemLanguage.English by default.
-
-### WithValue
-`WithValue(int price)`
-- Used to set your item's average price in the shop.
-- On enemies, this determines the amount of bling they leave behind.
-
-### WithTargetMode
-`WithTargetMode(string mode)`
-- Used to set your card's target mode.
-- `mode` is set to "TargetModeBasic" by default.
-- There is a variant that uses TargetMode as it's argument.
-
-### WithPlayType
-`WithPlayType(Card.PlayType type)`
-- Used to set your card's play type.
-- Card.PlayType is an enum which is defined as [None, Play, Place].
-- The correct syntax for setting a playtype to Play would be .WithPlayType(Card.PlayType.Play).
-
-### WithFlavour
-`WithFlavour(string flavour, SystemLanguage lang)`
-- Used to set your card's flavour text. Flavour text only appears if the card has no effects with descriptions.
-- `lang` is the language in which your flavour text will show up, and is equal to SystemLanguage.English by default.
-
-### Clone
-`Clone()`
-- Used to clone a CardData.
+### AsUnit
+`AsUnit()`
+- Used to set your card as a Unit.
 
 ### CanBeHit
 `CanBeHit(bool value)`
@@ -209,10 +88,88 @@ Some methods inherited from `DataFileBuilder`. They can be found on the [Builder
 - Used to set whether or not your card can push other cards to a different row when being played.
 - `value` is equal to true by default.
 
+### Clone
+`Clone()`
+- Used to clone a CardData.
+
+### Create (Inherited from `DataFileBuilder`)
+`Create(string name)`
+- Used to create an empty CardData
+- `name` is the internal name for your card the game uses.
+
+### CreateItem
+`CreateItem(string name,string englishTitle, string targetMode="TargetModeBasic",string idleAnim="SwayAnimationProfile")`
+- Generates a simple item card that you can edit.
+- `name` is the internal name for your card the game uses.
+- `englishTitle` is the in-game display title for your card in the english localization.
+- `targetMode` is the Target Mode that your card will use. Is "TargetModeBasic" by default, meaning the item will target the unit it's played on.
+- `idleAnim` is the Idle Animation your card will use. is "SwayAnimationProfile' by default. See [references](https://wildfrost.jakobt.dev/#animation_profiles).
+
+### CreateUnit
+`CreateUnit(string name,string englishTitle, string targetMode="TargetModeBasic",string bloodProfile="BloodProfileNormal",string idleAnim="SwayAnimationProfile")`
+- Generates a simple unit card that you can edit.
+- `name` is the internal name for your card the game uses.
+- `englishTitle` is the in-game display title for your card in the english localization.
+- `targetMode` is the target mode that your card will use. Is "TargetModeBasic" by default, meaning the unit will target the front-most enemy. Add certain traits to change the target mode.
+- `bloodProfile` is the Blood Profile your card will use. is "Blood Profile Normal" by default. See [references](https://wildfrost.jakobt.dev/#blood_profiles).
+- `idleAnim` is the Idle Animation your card will use. is "SwayAnimationProfile' by default. See [references](https://wildfrost.jakobt.dev/#animation_profiles).
+
+### IsCompanion
+`IsCompanion(ChallengeData challenge, bool value)`
+- Used to set your card as an unlockable companion.
+- `challenge` is the ChallengeData of the challenge the player must complete to unlock the companion.
+- `value` is set to true by default and determines whether the companion is unlocked from the beginning or not.
+
+### IsItem
+`IsItem(ChallengeData challenge, bool value)`
+- Used to set your card as an unlockable item.
+- `challenge` is the ChallengeData of the challenge the player must complete to unlock the item.
+- `value` is set to true by default and determines whether the item is unlocked from the beginning or not.
+
+### IsPet
+`IsPet(string challenge, bool value)` or `IsPet(ChallengeData challenge, bool value)`
+- Used to set your card as an unlockable pet.
+- `challenge` is the name of the ChallengeData of the challenge the player must complete to unlock the pet.
+- There is a version of this method that uses the ChallengeData instead of its name as the first argument.
+- `value` is set to true by default and determines whether the pet is unlocked from the beginning or not.
+
+### SetAttackEffects and SetStartWithEffect
+`SetAttackEffect(params CardData.StatusEffectStacks[] stacks)` or `SetStartWithEffect(params CardData.StatusEffectStacks[] stacks)`
+- Used to set the status effects your card applies (`SetAttackEffect`) or the status effects currently applied to your card (`SetStartWithEffect`).
+- You can access a StatusEffectData by using `Get<StatusEffectData>(string name)`, from which you can get stacks by doing `Get<StatusEffectData>(string name).StatusEffectStacks(int stacks)`.
+- You can assign several StatusEffectStacks by separating them with a comma (",").
+- A list of status effects can be found in [references](https://wildfrost.jakobt.dev/#status_types).
+
 ### SetNeedsTarget
 `SetNeedsTarget(bool value)`
 - Used to set whether or not your card needs a target to be played.
 - `value` is equal to true by default.
+
+### SetSprites
+`SetSprites(string mainSprite, string backgroundSprite)` or `SetSprites(Sprite mainSprite, Sprite backgroundSprite)`
+- Used to set your Card's card art and background art
+- `mainSprite` and `backgroundSprite` are the path to the main card art and background art respectively
+- Directory format for using this: Mods/ModName/images/test.png and Mods/ModName/images/testBackground.png , `SetSprites(test.png, testBackground.png)`
+- There is a variant that uses Sprites rather than their path strings.
+- If your images folder is called something other than "images" you can reference them manually and use the version that uses Sprites instead of strings.
+
+### SetStats
+`SetStats(int? health = null, int? damage = null, int counter = 0)`
+- Used to set your card's stats (health, damage, counter).
+- `health` and `damage` correspond to the Health and Attack stats of your card. They are set to null by default. Null Health means the card will have no Health stat (Useful for adding Scrap Health), Null Damage means the card will have no Attack stat (Useful for adding Teeth allies).
+- `counter` is the Counter stat of your card. It is set to 0 by default. 0 Counter means the card will not trigger on a turn timer (Useful for adding event triggers).
+
+### SetTraits
+`SetTraits(params CardData.TraitStacks[] stacks)`
+- Used to set your card's traits.
+- You can access a TraitData by using `Get<TraitData>(string name)`, from which you can get stacks by doing `new TraitStacks(Get<TraitData>(string name), int stacks`.
+- You can assign several TraitStacks by separating them with a comma (",").
+- A list of traits may be found in [references](https://wildfrost.jakobt.dev/#traits).
+
+### SubscribeToAfterAllBuildEvents (Inherited from `DataFileBuilder`)
+`SubscribeToAfterAllBuildEvent(AfterBuildDelegate d)`
+- Assigns a delegate `d` that is executed after all builders have built and loaded their respective data into the game (so `Get` can now find them).
+- The build order is done alphabetically, so StatusEffects are built after CardData, warranting the need for this method.
 
 ### WithBloodProfile
 `WithBloodProfile(string bp = "Blood Profile Normal")` or `WithBloodProfile(BloodProfile bp)`
@@ -221,6 +178,22 @@ Some methods inherited from `DataFileBuilder`. They can be found on the [Builder
 - There is a variant that uses BloodProfile as its argument.
 - A list of blood profiles can be found in [references](https://wildfrost.jakobt.dev/#blood_profiles).
 
+### WithCardType
+`WithCardType(string type = "Friendly")` or `WithCardType(CardType type)`
+- Used to set your card's type.
+- `type` is the card type. It is set to "Friendly" by default.
+- A list of card types can be found in [References](https://docs.google.com/spreadsheets/d/1YGf_4x-XcwxzF31fXmWUjwjb-sCV7G5s_ues02ruWo0/edit?gid=510594628#gid=510594628).
+
+### WithDescription
+`WithDescription(string desc)`
+- Used to set your card's description?
+- Unclear what this does since `WithTitle` and `WithText` also exist.
+
+### WithFlavour
+`WithFlavour(string flavour, SystemLanguage lang)`
+- Used to set your card's flavour text. Flavour text only appears if the card has no effects with descriptions.
+- `lang` is the language in which your flavour text will show up, and is equal to SystemLanguage.English by default.
+
 ### WithIdleAnimationProfile
 `WithIdleAnimationProfile(string bp = "SwayAnimationProfile)` or `WithIdleAnimationProfile(CardAnimationProfile bp)`
 - Used to set your card's animation profile.
@@ -228,8 +201,37 @@ Some methods inherited from `DataFileBuilder`. They can be found on the [Builder
 - There is a variant that uses CardAnimationProfile as its argument.
 - A list of blood profiles can be found in [references](https://wildfrost.jakobt.dev/#animation_profiles).
 
+### WithPlayType
+`WithPlayType(Card.PlayType type)`
+- Used to set your card's play type.
+- Card.PlayType is an enum which is defined as [None, Play, Place].
+- The correct syntax for setting a playtype to Play would be .WithPlayType(Card.PlayType.Play).
+
 ### WithPools
 `WithPools(string[] pools)` or `WithPools(RewardPool[] pools)`
 - Used to add your card to a reward pool.
 - You can input more than one pool, separated by a comma ",".
 - There is a variant that uses RewardPool[] as its argument.
+
+### WithTargetMode [Do not use]
+`WithTargetMode(string mode)`
+- Used to set your card's target mode.
+- `mode` is set to "TargetModeBasic" by default.
+- There is a variant that uses TargetMode as it's argument.
+- You should not be using this, apply the corresponding trait instead.
+
+### WithTitle
+`WithTitle(string title, SystemLanguage lang)`
+- Used to set your card's in-game title.
+- `title` is what the card's in-game display title will be.
+- `lang` is equal to SystemLanguage.English by default. defines what localization your card's title is to be used in.
+
+### WithText
+`WithText(string text, SystemLanguage lang)`
+- Used to manually add text to your card. (Some cards such as Ice Forge have effects without descriptions and use text instead).
+- lang is set to SystemLanguage.English by default.
+
+### WithValue
+`WithValue(int price)`
+- Used to set your item's average price in the shop.
+- On enemies, this determines the amount of bling they leave behind.
