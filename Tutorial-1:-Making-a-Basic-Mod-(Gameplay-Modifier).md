@@ -23,14 +23,14 @@ First, let's see if we can do something simple: **can we set Booshu's hp and att
 As mentioned in Tutorial 0, the `Events` class holds all the general events that are tracked during the game. Any class or object may attach their own event handler method to this event. There are 174 events, and some of them will be mentioned at the end. The event for this tutorial is `OnCardDataCreated`, which is invoked whenever a master copy card is cloned (convenient, isn't it?). We want to hook our method on `Load()` and unhook on `Unload()`. Add the following lines to the class:
 
 ```C#
-protected override void Load()
+protected override void Load() //If you already publicized the assembly, replace "protected" with "public"
 {
     base.Load();                           //Where most of the loading actually happens
     Events.OnCardDataCreated += BigBooshu; //Whenever anything invokes OnCardDataCreated, the method BigBooshu will be called.
                                            //We will define BigBooshu soon. 
 }
 
-protected override void Unload()
+protected override void Unload() //If you already publicized the assembly, replace "protected" with "public"
 {
     base.Unload();
     Events.OnCardDataCreated -= BigBooshu; //Unhooking the BigBooshu method from OnCardDataCreated.
