@@ -67,6 +67,8 @@ Look at other pages for more tutorials.
 # Advanced Setup - Assembly Stripping
 
 This part of the project set up is not necessary to do immediately. Come back later once you have read/done other things. Assembly stripping is meant to give you access to originally inaccessible (private) variables and methods.
+If you downloaded the application via a pinned message on the Wildfrost Discord's mod-development channel, you may skip to step 4.
+Otherwise, start at the beginning.
 
 1. Find a trustworthy assembly publicizer (I used [APublicizer](https://github.com/iRebbok/APublicizer)) and download it.
 
