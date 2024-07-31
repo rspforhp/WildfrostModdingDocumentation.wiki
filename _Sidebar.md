@@ -18,7 +18,7 @@
 
 ---
 
-### Tutorials
+### Written Tutorials
 
 - ### [0: Inspecting the Game Data [Mandatory]](https://github.com/rspforhp/WildfrostModdingDocumentation/wiki/Tutorials)
 
@@ -31,6 +31,10 @@
 - ### [4: Harmony Patching](https://github.com/rspforhp/WildfrostModdingDocumentation/wiki/Tutorial-4:-Patching-Methods)
 
 ---
+
+### Video Tutorials
+
+- ### [How to Make a Translation Mod for Wildfrost (by @Herebin / Henrique Sabino)](https://www.youtube.com/watch?v=UVjIZxRRExg&ab_channel=HenriqueSabino)
 
 ### External Links
 
