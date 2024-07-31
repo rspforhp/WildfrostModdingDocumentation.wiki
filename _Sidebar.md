@@ -36,6 +36,8 @@
 
 - ### [How to Make a Translation Mod for Wildfrost (by @Herebin / Henrique Sabino)](https://www.youtube.com/watch?v=UVjIZxRRExg&ab_channel=HenriqueSabino)
 
+---
+
 ### External Links
 
 - ### [Wildfrost Data References](https://github.com/rspforhp/WildfrostModdingDocumentation/wiki/Vanilla-References)
