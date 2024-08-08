@@ -20,7 +20,7 @@
 
 ### Written Tutorials
 
-- ### [0: Inspecting the Game Data [Mandatory]](https://github.com/rspforhp/WildfrostModdingDocumentation/wiki/Tutorials)
+- ### [0: Inspecting the Game Data [Mandatory]](https://github.com/rspforhp/WildfrostModdingDocumentation/wiki/Tutorial-0:-Inspecting-In-and-Out-of-the-Game)
 
 - ### [1: Making a Basic Mod](https://github.com/rspforhp/WildfrostModdingDocumentation/wiki/Tutorial-1:-Making-a-Basic-Mod-(Gameplay-Modifier))
 
