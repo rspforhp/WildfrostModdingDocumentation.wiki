@@ -1,3 +1,5 @@
+<sup>By Michael Coopman</sup>
+## Overview
 This tutorial will show how to make a mod, test it, and publish it. The example mod will be a modifier system. You may ask, "Why not start with a mod for a unit, item, or a charm?" Well, that is because (1) modifier systems are easier to code, (2) it may not be obvious that these is easier to code, and (3) the effects of these systems are more apparent than a single unit, item, or mod can be. In effect, I want this tutorial to show how much power your mod has over the gameplay experience. If you just want the example code, the complete tutorial mod code will be available [here](https://github.com/mhcdc9/WildfrostModTutorials/tree/master). Well, let's get started.
 
 From the [basic project setup](https://github.com/rspforhp/WildfrostModdingDocumentation/wiki/Basic-project-setup), your code should look like this, with minor variations:
@@ -20,7 +22,7 @@ public override string Description => "The goal of this tutorial is to create a 
 First, let's see if we can do something simple: **can we set Booshu's hp and attack to 99**? There's an easy way to do this with `Get<CardData>(string name)`, but this will change the master copy of Booshu which is bad practice due to unloading, compatibility, etc. Instead, we will try a delicate and more general approach. The master copy of any card is never used directly; only its clones are used. So, whenever a clone of Booshu is created, we set the clone's hp and attack to 99. How do we do this? Cue the `Events` class.
 
 ### Events
-As mentioned in Tutorial 0, the `Events` class holds all the general events that are tracked during the game. Any class or object may attach their own event handler method to this event. There are 174 events, and some of them will be mentioned at the end. The event for this tutorial is `OnCardDataCreated`, which is invoked whenever a master copy card is cloned (convenient, isn't it?). We want to hook our method on `Load()` and unhook on `Unload()`. Add the following lines to the class:
+As mentioned in [Tutorial 0](https://github.com/rspforhp/WildfrostModdingDocumentation/wiki/Tutorial-0:-Inspecting-In-and-Out-of-the-Game), the `Events` class holds all the general events that are tracked during the game. Any class or object may attach their own event handler method to this event. There are 174 events, and some of them will be mentioned at the end. The event for this tutorial is `OnCardDataCreated`, which is invoked whenever a master copy card is cloned (convenient, isn't it?). We want to hook our method on `Load()` and unhook on `Unload()`. Add the following lines to the class:
 
 ```C#
 protected override void Load() //If you already publicized the assembly, replace "protected" with "public"
@@ -64,7 +66,7 @@ Now, it's time to see if it works. Press Ctrl+B to build the project. This creat
 
 ***
 
-Yay! Let's turn it on and see if Booshu is big. If you go to the Pet House, we see its stats are unchanged. Looking at the log (see Console mod in [Tutorial 0](https://github.com/rspforhp/WildfrostModdingDocumentation/wiki/Tutorials)), this is because the OnCardDataCreated was never called, otherwise you would see your debug statements. These card copies are never used in the game, so no one bothered to invoke OnCardDataCreated here.
+Yay! Let's turn it on and see if Booshu is big. If you go to the Pet House, we see its stats are unchanged. Looking at the log (see Console mod in [Tutorial 0](https://github.com/rspforhp/WildfrostModdingDocumentation/wiki/Tutorial-0:-Inspecting-In-and-Out-of-the-Game)), this is because the OnCardDataCreated was never called, otherwise you would see your debug statements. These card copies are never used in the game, so no one bothered to invoke OnCardDataCreated here.
 
 If you try to start a new run, you can see the result:
 ***
