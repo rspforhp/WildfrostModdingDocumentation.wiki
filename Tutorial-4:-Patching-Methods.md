@@ -1,6 +1,7 @@
+<sup>By Michael Coopman</sup>
+# Overview & Background
 Welcome back! In this tutorial, we will showcase some examples of modifying methods in the base game of Wildfrost. 
 
-# Background
 The modding framework of Wildfrost is done using the Harmony library, which allows for "patching, replacing, and decorating .NET methods during runtime". 
 While a Harmony instance is active (always in our case), method calls can be rerouted to the Harmony instance's modified methods. 
 This is a very powerful tool to use.
