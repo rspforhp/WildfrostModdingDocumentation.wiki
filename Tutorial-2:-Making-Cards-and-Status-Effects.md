@@ -1,3 +1,5 @@
+<sup>By Michael Coopman</sup>
+# Overview
 Hello modders! In this tutorial, we will finally make a card. Actually, we will make two (shown below). We will make a Companion that summons a card on deploy, and a card that triggers whenever its summoner attacks. Note that the two status effects do not quite exist in the game, so we will have to improvise. Like last time, the complete code can be found [here](https://github.com/mhcdc9/WildfrostModTutorials/tree/master) So, let's get started.
 
 ***
@@ -178,6 +180,37 @@ Debug.Log("[Tutorial] Summon Shade Snake Added.");
 
 Interestingly, the two cards and four effects each reference each other, which makes fully defining cards/effects one at a time difficult. The `SubscribeToAfterAllBuildEvent` is for situations like this. The event occurs after all of your mod assets are loaded in, so it would be the best time to perform references of other modded pieces. We do the same with the next two effects.
 
+---
+
+### Addendum 1: effectToApply and applyToFlags
+
+This above code is not the best example to showcase how to copy and modify status effects as most effects are not summons. In most cases, your effect would be an `StatusEffectApplyX` class. For this, you would modify the variables `effectToApply` and `applyToFlags`. See the drop-down for more details.
+
+<details> <summary> An example of using effectToApply and applyToFlags </summary>
+
+Below is an example of how it would look like coding the "On Kill Apply Attack To Self" effect.
+
+```C#
+StatusEffectDataBuilder gainAttackOnKill = new StatusEffectDataBuilder(this)
+    .Create<StatusEffectApplyXOnKill>("On Kill Apply Attack To Self")
+    .WithText("Gain {0} on kill")
+    .WithTextInsert("<+{a}><keyword=attack>") //TextInsert will replace the {0} in the line above. <keyword=blah> gives a keyword pop-up on hover. {a} is the current number of stacks.
+    .WithCanBeBoosted(true)
+    .WithType("")
+    .SubscribeToAfterAllBuildEvent(
+        delegate(StatusEffectData data)
+        {
+            ((StatusEffectApplyX)data).effectToApply = Get<StatusEffectData>("Increase Attack");
+            ((StatusEffectApplyX)data).applyToFlags = StatusEffectApplyX.ApplyToFlags.Self;
+        });
+```
+
+The effect is an instance of the class `StatusEffectApplyXOnKill`. The class itself knows that it must apply something on kill, but it does not know "what" effect and to "whom". The variable `effectToApply` tells what effect to apply (Increase Attack). The variable `applyToFlags` tells the target for the effect (Self). Usually, Visual Studio will give you options on what the flag in `StatusEffectApplyX.ApplyToFlags.[flag]` can be. In addition, multiple flags can be used by separating them with a vertical bar "|".
+
+</details>
+
+---
+ 
 ```C#
 //Status 1: Instant Summon Shade Snake
 //This status effect is an instant effect (inherits from StatusEffectInstant). These effects are placed then immediately removed.
@@ -336,4 +369,6 @@ Use the unity explorer to make sure that the `ally` in Shade Snake's effect is s
 
 ***
 
-Addendum: This tutorial misses a key aspect of modding and coding in general: the joy ~~torture~~ of debugging code. When working on your own mod, you will inevitably encounter errors. They will usually be null reference errors, and they will be as mysterious as possible. Don't fret, look closely at your code, and use the unity explorer if applicable. In a lot of cases, the errors are caused by the dumbest of slip-ups. That's ok, it happens to everyone (for this tutorial, most errors were caused by spelling mistakes or forgetting to define a variable. rather than a logical error).
+### Addendum 2: Debugging 
+
+This tutorial misses a key aspect of modding and coding in general: the joy ~~torture~~ of debugging code. When working on your own mod, you will inevitably encounter errors. They will usually be null reference errors, and they will be as mysterious as possible. Don't fret, look closely at your code, and use the unity explorer if applicable. In a lot of cases, the errors are caused by the dumbest of slip-ups. That's ok, it happens to everyone (for this tutorial, most errors were caused by spelling mistakes or forgetting to define a variable. rather than a logical error).
