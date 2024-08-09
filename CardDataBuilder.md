@@ -44,7 +44,7 @@ CardDataBuilder wort = new CardDataBuilder(this)
 
 
 ## Methods
-Some methods inherited from `DataFileBuilder`. They can be found on the [Builders](https://github.com/rspforhp/WildfrostModdingDocumentation/wiki/Builders) page.
+Some methods inherited from `DataFileBuilder` are not shown. They can be found on the [Builders](https://github.com/rspforhp/WildfrostModdingDocumentation/wiki/Builders) page.
 
 ### AddPool
 `AddPool(string pool)` or `AddPool(RewardPool pool)`
@@ -224,12 +224,12 @@ Some methods inherited from `DataFileBuilder`. They can be found on the [Builder
 `WithTitle(string title, SystemLanguage lang)`
 - Used to set your card's in-game title.
 - `title` is what the card's in-game display title will be.
-- `lang` is equal to SystemLanguage.English by default. defines what localization your card's title is to be used in.
+- `lang` defines what localization your card's title is to be used in and is equal to SystemLanguage.English by default.
 
 ### WithText
 `WithText(string text, SystemLanguage lang)`
 - Used to manually add text to your card. (Some cards such as Ice Forge have effects without descriptions and use text instead).
-- lang is set to SystemLanguage.English by default.
+- `lang` defines what localization your card's title is to be used in and is equal to SystemLanguage.English by default.
 
 ### WithValue
 `WithValue(int price)`
