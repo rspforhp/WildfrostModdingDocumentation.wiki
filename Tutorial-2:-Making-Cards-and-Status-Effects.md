@@ -128,16 +128,38 @@ Once you had your fun, close the game and return to Visual Studio. It's time to 
 Status effects can be placed on cards in two ways: `attackEffects` (the status effect will be applied to the target) or `startWithEffects` (the status effect is on your card already). For units, the overwhelming majority of unit effects are `startWithEffects`, even ones that clearly apply status effects to targets (e.g. Snobble uses a `startWithEffect`). `attackEffects` are commonly used for item cards or for applying simple statuses like snow, shroom, etc. For our purposes, both of our cards clearly have a `startWithEffect`, so that's what we will be focusing on. The act of creating status effects changes based on what is available in the vanilla game. 
 
 ## Helper Methods
-Before we make the effects, we should make useful helper methods. The following lines are useful for shortening the code and making it look nice. `SStack` makes a `StatusEffectStack` with significantly less characters. The `StatusCopy` does all the set-up for a `StatusEffectBuilder` of an existing class. These two functions are unrelated to each other.
+Before we make the effects, we should make useful helper methods. The following lines are useful for shortening the code and making it look nice. 
+`TryGet<T>` is a more modified version of the `Get<T>`, a method from the modding API that lets you pull cards, status effect, etc. 
+There are two major distinction from `Get<T>`.
+The first is that any StatusEffectData class can used as `T` and it will work and automatically cast the status effect to that class.
+This is a nice quality of life imporvement.
+The second distinction is that if you misspell the name in `TryGet<T>`, the game would throw an error that blocks the screen.
+This is great for debugging, and in almost all cases, better than simply returning null (there will not be a case in these tutorials where `Get` would be better).
+For `Get<T>`, you will run into problems if you place , but for `TryGet<T>` 
+`SStack` makes a `StatusEffectStack` with significantly less characters. The `StatusCopy` does all the set-up for a `StatusEffectBuilder` of an existing class. These two functions are unrelated to each other.
 
 ```C#
- private CardData.StatusEffectStacks SStack(string name, int amount) => new CardData.StatusEffectStacks(Get<StatusEffectData>(name), amount);
+private T TryGet<T>(string name) where T : DataFile
+{
+    T data;
+    if (typeof(StatusEffectData).IsAssignableFrom(typeof(T)))
+        data = base.Get<StatusEffectData>(name) as T;
+    else
+        data = base.Get<T>(name);
+
+    if (data == null)
+        throw new Exception($"TryGet Error: Could not find a [{typeof(T).Name}] with the name [{name}] or [{Extensions.PrefixGUID(name, this)}]");
+
+    return data;
+}
+
+private CardData.StatusEffectStacks SStack(string name, int amount) => new CardData.StatusEffectStacks(Get<StatusEffectData>(name), amount);
 //See above
 
 //Note: you need to add the reference DeadExtensions.dll in order to use InstantiateKeepName(). 
  private StatusEffectDataBuilder StatusCopy(string oldName, string newName)
  {
-     StatusEffectData data = Get<StatusEffectData>(oldName).InstantiateKeepName();            //Copies the status effect
+     StatusEffectData data = TryGet<StatusEffectData>(oldName).InstantiateKeepName();            //Copies the status effect
      data.name = newName;                                                                     //Changes its name
      StatusEffectDataBuilder builder = data.Edit<StatusEffectData,StatusEffectDataBuilder>(); //Wraps the status effect in a builder
      builder.Mod = this;                                                                      //Gives the builder context.
@@ -170,8 +192,8 @@ statusEffects.Add(
     StatusCopy("Summon Fallow", "Summon Shade Snake")                        //Makes a copy of the Summon Fallow effect
     .SubscribeToAfterAllBuildEvent(delegate (StatusEffectData data)          //Changes the summoned card to Shade Snake, but not immediately. Once Shade Snake is properly loaded, the delegate is called.
     {
-        ((StatusEffectSummon)data).summonCard = Get<CardData>("shadeSnake"); //Alternatively, I could've put Get<CardData>("mhcdc9.wildfrost.tutorial.shadeSnake") or Get<CardData>(Extensions.PrefixGUID("shadeSnake",this))
-                                                                             //This is because Get will try to prefix the name with your GUID. 
+        ((StatusEffectSummon)data).summonCard = TryGet<CardData>("shadeSnake"); //Alternatively, I could've put TryGet<CardData>("mhcdc9.wildfrost.tutorial.shadeSnake") or TryGet<CardData>(Extensions.PrefixGUID("shadeSnake",this)) or the Get variants too
+                                                                             //This is because TryGet will try to prefix the name with your GUID. 
                                                                              //If that fails, then it uses no GUID-prefixing.
     })
     );
@@ -200,7 +222,7 @@ StatusEffectDataBuilder gainAttackOnKill = new StatusEffectDataBuilder(this)
     .SubscribeToAfterAllBuildEvent(
         delegate(StatusEffectData data)
         {
-            ((StatusEffectApplyX)data).effectToApply = Get<StatusEffectData>("Increase Attack");
+            ((StatusEffectApplyX)data).effectToApply = TryGet<StatusEffectData>("Increase Attack");
             ((StatusEffectApplyX)data).applyToFlags = StatusEffectApplyX.ApplyToFlags.Self;
         });
 ```
@@ -218,7 +240,7 @@ statusEffects.Add(
     StatusCopy("Instant Summon Fallow", "Instant Summon Shade Snake") //Copying Instant Summon Fallow and changing the name.
     .SubscribeToAfterAllBuildEvent(delegate (StatusEffectData data)   //Replacing the targetSummon with our StatusEffectSummon, once the time is right. 
     {
-        ((StatusEffectInstantSummon)data).targetSummon = Get<StatusEffectData>("Summon Shade Snake") as StatusEffectSummon;
+        ((StatusEffectInstantSummon)data).targetSummon = TryGet<StatusEffectSummon>("Summon Shade Snake");
     })
     );
 Debug.Log("[Tutorial] Instant Summon Shade Snake Added.");
@@ -231,7 +253,7 @@ statusEffects.Add(
     .WithTextInsert("<card=mhcdc9.wildfrost.tutorial.shadeSnake>")               //Any {0} in the line above is replaced with the text insert. The html tag must be of the form <card=[GUID name].[card name]>. No spaces around the equal sign. This creates the card pop-up.
     .SubscribeToAfterAllBuildEvent(delegate (StatusEffectData data)              //Another eventual replacement
     {
-        ((StatusEffectApplyXWhenDeployed)data).effectToApply = Get<StatusEffectData>("Instant Summon Shade Snake");
+        ((StatusEffectApplyXWhenDeployed)data).effectToApply = TryGet<StatusEffectData>("Instant Summon Shade Snake");
     })
     );
 Debug.Log("[Tutorial] Summon Shade Snake When Deployed Added.");
@@ -261,7 +283,9 @@ new CardDataBuilder(this).CreateUnit("shadeSerpent", "Shade Serpent")
 <details> <summary> Troubleshooting (possible errors) </summary>
 
 <u> Null Reference Error </u><br>
-We used quite a bit of `Get`'s since our last build, and a misspelling in any of them will cause a null reference error. The error is likely a misspelling. Use `Debug.Log()` and the Unity Explorer from [Tutorial 0](https://github.com/rspforhp/WildfrostModdingDocumentation/wiki/Tutorials) for debugging. If the error does not happen on load, use the methods listed in the error message to help narrow down the possible culprits.
+~~We used quite a bit of `Get`'s since our last build, and a misspelling in any of them will cause a null reference error. The error is likely a misspelling. Use `Debug.Log()` and the Unity Explorer from [Tutorial 0](https://github.com/rspforhp/WildfrostModdingDocumentation/wiki/Tutorials) for debugging. If the error does not happen on load, use the methods listed in the error message to help narrow down the possible culprits.~~
+
+If you get a `TryGet` error, check the spelling in the string.
 
 <u>Hovering over Shade Serpent does not give a pop-up of Shade Snake. Instead, the html tag is shown on the card description</u><br>
 Check the spelling. `<card=[GUID name].[card name]>` with no spaces around the equal sign.
@@ -320,7 +344,7 @@ statusEffects.Add(
     .SubscribeToAfterAllBuildEvent(                                  //Finally, declare the ally to be Shade Serpent.
         delegate(StatusEffectData data)
         {
-            ((StatusEffectTriggerWhenCertainAllyAttacks)data).ally = Get<CardData>("shadeSerpent");
+            ((StatusEffectTriggerWhenCertainAllyAttacks)data).ally = TryGet<CardData>("shadeSerpent");
         })
     );
 Debug.Log("[Tutorial] Trigger When Shade Serpent In Row Added.");
