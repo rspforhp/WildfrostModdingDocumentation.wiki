@@ -1,6 +1,10 @@
-Welcome back modders! The goal of this tutorial is to create a charm and keyword using their respective builders. Like with the previous tutorial, this boils down to debugging a new status effect. We will make the glacial charm: any time the charmbearer applies snow/frost, they also apply equal amounts of frost/snow. This charm is not my original idea; I remember discussion of such a charm happening months ago, but forgot by whom (contact to gain credit). As before, the complete code for this tutorial can be found [here](https://github.com/mhcdc9/WildfrostModTutorials/tree/master/Tutorial3) So, let's get started.
+<sup>By Michael Coopman</sup>
 
-# Setup
+# Overview
+
+Welcome back modders! The goal of this tutorial is to create a charm and keyword using their respective builders. Like with the previous tutorial, this boils down to debugging a new status effect. We will make the glacial charm: any time the charmbearer applies snow/frost, they also apply equal amounts of frost/snow. This charm is not my original idea; I remember discussion of such a charm happening months ago, but forgot by whom (contact to gain credit). As before, the complete code for this tutorial can be found [here](https://github.com/mhcdc9/WildfrostModTutorials/tree/master/Tutorial3). With that out of the way, let's get started.
+
+## Setup
 
 The set-up will be very similar to the previous tutorial: override `Load()` and `Unload()`, create lists for each used builder class (even if this case only requires one of each), and load them all in an overridden `AddAssets` (see below). The data types being loaded here are `KeywordData`, `CardUpgradeData`, and `StatusEffectData`, and we will use their corresponding builder.
 
@@ -21,6 +25,31 @@ public override List<T> AddAssets<T, Y>()
     }
 }
 ```
+
+## Helper Methods
+
+This tutorial will use two helper methods: `TryGet` and `SStack`. Both have been defined and explained in [Tutorial 2](https://github.com/rspforhp/WildfrostModdingDocumentation/wiki/Tutorial-2:-Making-Cards-and-Status-Effects). They are written below for your convenience. In addition, a third helper method is included, `TStack`, but not used.
+
+```C#
+private T TryGet<T>(string name) where T : DataFile
+{
+    T data;
+    if (typeof(StatusEffectData).IsAssignableFrom(typeof(T)))
+        data = base.Get<StatusEffectData>(name) as T;
+    else
+        data = base.Get<T>(name);
+
+    if (data == null)
+        throw new Exception($"TryGet Error: Could not find a [{typeof(T).Name}] with the name [{name}] or [{Extensions.PrefixGUID(name, this)}]");
+
+    return data;
+}
+
+private CardData.StatusEffectStacks SStack(string name, int amount) => new CardData.StatusEffectStacks(TryGet<StatusEffectData>(name), amount);
+
+//TStack is not used in this tutorial, but may be useful for your own projects. Similar to SStack.
+private CardData.TraitStacks TStack(string name, int amount) => new CardData.TraitStacks(TryGet<TraitData>(name), amount); 
+``` 
 
 # Keywords
 
@@ -149,11 +178,11 @@ statusEffects.Add(
     .WithType("")                                                                   //Sets its type to one with no SFX/VFX. 
     .FreeModify<StatusEffectMeldXandY>(delegate(StatusEffectMeldXandY data)         //To edit variables from StatusEffectMeldXandY, FreeModify is used.
     {
-        data.statusType1 = "snow";                                                  //Must be lowercase
-        data.statusType2 = "frost";                                                 //Must be lowercase
-        data.effectToApply = Get<StatusEffectData>("Snow").InstantiateKeepName();   //This is one of the effect that this will apply
-        data.effectToApply2 = Get<StatusEffectData>("Frost").InstantiateKeepName(); //This is the other effect that our new effect will apply
-        data.eventPriority = 1;                                                     //This effect activates before most things.
+        data.statusType1 = "snow";                                                     //Must be lowercase
+        data.statusType2 = "frost";                                                    //Must be lowercase
+        data.effectToApply = TryGet<StatusEffectData>("Snow").InstantiateKeepName();   //This is one of the effect that this will apply
+        data.effectToApply2 = TryGet<StatusEffectData>("Frost").InstantiateKeepName(); //This is the other effect that our new effect will apply
+        data.eventPriority = 1;                                                        //This effect activates before most things.
     })
     );
 ```
