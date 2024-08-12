@@ -157,14 +157,15 @@ private CardData.StatusEffectStacks SStack(string name, int amount) => new CardD
 //See above
 
 //Note: you need to add the reference DeadExtensions.dll in order to use InstantiateKeepName(). 
- private StatusEffectDataBuilder StatusCopy(string oldName, string newName)
- {
-     StatusEffectData data = TryGet<StatusEffectData>(oldName).InstantiateKeepName();            //Copies the status effect
-     data.name = newName;                                                                     //Changes its name
-     StatusEffectDataBuilder builder = data.Edit<StatusEffectData,StatusEffectDataBuilder>(); //Wraps the status effect in a builder
-     builder.Mod = this;                                                                      //Gives the builder context.
-     return builder;
- }
+private StatusEffectDataBuilder StatusCopy(string oldName, string newName)
+{
+    StatusEffectData data = TryGet<StatusEffectData>(oldName).InstantiateKeepName();        //Copy the old status effect
+    data.name = newName;                                                                    //Change the name
+    data.ModAdded = this;
+    StatusEffectDataBuilder builder = data.Edit<StatusEffectData,StatusEffectDataBuilder>() //Surround the new effect with a builder
+        .FreeModify((_data) => { _data.ModAdded = null; });                                
+    return builder;                                                                         //Return the builder
+}
 ```
 
 ## Existing Status Effects
