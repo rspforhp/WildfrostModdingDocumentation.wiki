@@ -5,13 +5,14 @@
 Welcome welcome! This tutorial will teach you how to create a custom tribe in the game.
 Making a custom tribe is a large undertaking, typically involving ~12 companions, ~20 items/clunkers, ~6 charms.
 This tutorial will not go into detail about creating such objects, so it is recommended to have a good grasp on tutorials 0-3.
+There are also some patching class used here so reading Tutorial 4 would be nice.
 In addition, **we will assume you have publicized the assembly by now**.
 There are some parts about cards and card upgrades that will be covered here as it pertains to tribes (i.e. leaders and reward pools).
 In general, the hardest part of creating a tribe is the card design and the status effects.
 So, the goal for this tutorial is to have a more comprehensive overview of `ClassData` and `ClassDataBuilder`.
 Well, let's get started!
 
-This tribe will be a mix of the three base tribes. 
+This tribe will be a mix of the "best parts" of the other three base tribes. 
 There will be a focus on drawing cards.
 
 ---
@@ -21,7 +22,7 @@ There will be a focus on drawing cards.
 
 ## Setup
 
-We will follow a setup similar to Tutorial 2 and 3.
+We will follow a setup similar to Tutorials [2](https://github.com/rspforhp/WildfrostModdingDocumentation/wiki/Tutorial-2:-Making-Cards-and-Status-Effects) and [3](https://github.com/rspforhp/WildfrostModdingDocumentation/wiki/Tutorial-3:-Making-Charms-and-Keywords).
 The `Load` method will call a `CreateModAssets` method to make our builders.
 Then, all of the builders will load their respective data into the game using the `AddAssets` method.
 Our `AddAssets` method will load in five data files: `CardData`, `CardUpgradeData`, `StatusEffectData`, `GameModifierData`, and of course `ClassData`.
@@ -329,5 +330,240 @@ Inspecting the Snowdweller leader will show the Snowdweller flag instead because
 
 ---
 <a href="url"><img src=https://github.com/user-attachments/assets/e5217768-7bec-4e6f-8e61-d0a6e08c1a2f width="600" height="300"></a>
+
+---
+
+## Creating tribe-specific cards and charms
+
+Not much needs to be said here; the procedure is very similar to that in Tutorials [2](https://github.com/rspforhp/WildfrostModdingDocumentation/wiki/Tutorial-2:-Making-Cards-and-Status-Effects) and [3](https://github.com/rspforhp/WildfrostModdingDocumentation/wiki/Tutorial-3:-Making-Charms-and-Keywords).
+The only change is that you should not put tribe-specific cards and charms in other pools.
+For cards, this is as easy as excluding the usual `AddPool` method. 
+For charms, this requires excluding `AddPool` and `CreateCharm` methods because `CreateCharm` automatically adds the charm to the general charm pool.
+Example code is listed in the drop-down below.
+
+<details> <summary> <b> Example code for cards and charms </b> </summary>
+
+```C#
+//In the CreateModAssets method
+cards.Add(CardCopy("Wrenchy", "superMuncher")
+    .WithTitle("Super Muncher")
+    .FreeModify(
+    (data) =>
+    {
+        data.traits.Add(TStack("Draw", 2));                 //WithTraits is not being used here because it would overwrite the other traits.
+    })
+);
+
+cardUpgrades.Add(new CardUpgradeDataBuilder(this)
+    .Create("CardUpgradeSuperDraw")                          //CreateCharm adds the charm to the general charm pool.
+    .WithType(CardUpgradeData.Type.Charm)                    //These two lines are used instead of CreateCharm.
+    .WithTitle("Quickdraw Charm")                            
+    .WithText($"Gain <keyword=draw> and <keyword=zoomlin>") 
+    .WithImage("blueDraw.png")
+    .SetTraits(TStack("Draw",2), TStack("Consume",1))
+    .FreeModify(
+    (data) =>
+    {
+        TargetConstraintIsItem item = ScriptableObject.CreateInstance<TargetConstraintIsItem>();
+        item.name = "Is Item";
+        TargetConstraintHasTrait consume = ScriptableObject.CreateInstance<TargetConstraintHasTrait>();
+        consume.name = "Does Not Have Consume";
+        consume.trait = Get<TraitData>("Consume");
+        consume.not = true;
+        data.targetConstraints = new TargetConstraint[] {item, consume};
+    })
+);
+```
+
+</details>
+
+## Starting Inventory
+
+Each tribe has a unique starting deck.
+Ideally, that should be handled by `WithStartingInventory`, but when dealing with custom cards, you will have to use `SubscribeToAfterAllBuildEvent` instead.
+To accomplish this, we require making an instance of the `Inventory` class first.
+`Inventory` does not derive from the `ScriptableObject` or `GameObject` class, so we can instantiate one in the standard C# way.
+This class also contains a (usually empty) list of starting charms and a starting gold amount.
+Just to test this functionality, we will add a critical charm to this list.
+
+```C#
+//Place inside of the SubscribeToAfterAllEvent for you tribe.
+Inventory inventory = new Inventory();
+inventory.deck.list = DataList<CardData>("superMuncher", "SnowGlobe", "Sword", "Gearhammer", "Dart", "EnergyDart", "SunlightDrum", "Junkhead", "IceDice").ToList();
+inventory.upgrades.Add(TryGet<CardUpgradeData>("CardUpgradeCritical"));
+data.startingInventory = inventory;
+```
+ 
+---
+<a href="url"><img src=https://github.com/user-attachments/assets/d31727ce-ddc7-4841-9340-0d90c9a81fd3 width="600" height="300"></a>
+---
+
+## Reward Pools
+It is time to add our own reward pools. 
+Opening the `RewardPool` class, we see that there is not much auxiliary things here.
+The `list` field is the cards/charms/modifiers that are in the pool, `copies` denote how many of each card is in the pool, and `type` tells the game what type of pool this is (so that events take from the correct pool).
+There is a strange `enum` here that is never used anywhere (possibly a early implementation idea), so we will ignore it.
+We also see that `RewardPool` derives from `ScriptableObject`, just like scripts.
+Since we will make three reward pools, we will make a helper method to save some lines
+
+<a href="url"><img src=https://github.com/user-attachments/assets/4398b21b-afcd-44a1-a5e3-fa5d5cc694cf  width="600" height="300"></a>
+
+```C#
+//Helper Method
+private RewardPool CreateRewardPool(string name, string type, DataFile[] list)
+{
+    RewardPool pool = new RewardPool();
+    pool.name = name;
+    pool.type = type;
+    pool.list = list.ToList();
+    return pool;
+}
+```
+
+```C#
+//Place inside of the SubscribeToAfterAllEvent for you tribe.
+RewardPool unitPool = CreateRewardPool("DrawUnitPool", "Units", DataList<CardData>( //The 
+    "NakedGnome", "GuardianGnome", "Havok",
+    "Gearhead", "Bear", "TheBaker",
+    "Pimento", "Pootie", "Tusk",
+    "Ditto", "Flash", "TinyTyko"));
+
+RewardPool itemPool = CreateRewardPool("DrawItemPool", "Items", DataList<CardData>(
+    "ShellShield", "StormbearSpirit", "PepperFlag", "SporePack", "Woodhead",
+    "BeepopMask", "Dittostone", "Putty", "Dart", "SharkTooth",
+    "Bumblebee", "Badoo", "Juicepot", "PomDispenser", "LuminShard",
+    "Wrenchy", "Vimifier", "OhNo", "Madness", "Joob"));
+
+RewardPool charmPool = CreateRewardPool("DrawCharmPool", "Charms", DataList<CardUpgradeData>(
+    "CardUpgradeSuperDraw", "CardUpgradeTrash",
+    "CardUpgradeInk", "CardUpgradeOverload",
+    "CardUpgradeMime", "CardUpgradeShellBecomesSpice",
+    "CardUpgradeAimless"));
+
+data.rewardPools = new RewardPool[]
+{
+    unitPool,
+    itemPool,
+    charmPool,
+    Extensions.GetRewardPool("GeneralUnitPool"),
+    Extensions.GetRewardPool("GeneralItemPool"),
+    Extensions.GetRewardPool("GeneralCharmPool"),
+    Extensions.GetRewardPool("GeneralModifierPool"),
+    Extensions.GetRewardPool("SnowUnitPool"),
+    Extensions.GetRewardPool("SnowItemPool"),
+    Extensions.GetRewardPool("SnowCharmPool"),
+};
+```
+
+# Extras: Tribe Hut Display
+
+## Adding the flag to the tribe hut interior
+
+The tribe hut is not a place that people frequent too much, but it does have the functionality to hold other class flags and descriptions.
+Looking through the object browser suggests that the `TribeHutSequence` class is the function we want to modify.
+It contains a list of flags that the seuqence tries to unlock in `SetupFlags()`.
+We just want to apply a simple patch to the method that adds our tribe flag inside the hut.
+
+```C#
+[HarmonyPatch(typeof(TribeHutSequence), "SetupFlags")]
+class PatchTribeHut
+{
+    static string TribeName = "Draw";
+    static void Postfix(TribeHutSequence __instance)                                            //After it unlocks the base mods, it'll move on to ours.
+    {
+        GameObject gameObject = GameObject.Instantiate(__instance.flags[0].gameObject);         //Clone the Snowdweller flag
+        gameObject.transform.SetParent(__instance.flags[0].gameObject.transform.parent, false); //Place it in the same groupas the others
+        TribeFlagDisplay flagDisplay = gameObject.GetComponent<TribeFlagDisplay>();       
+        ClassData tribe = Tutorial5.instance.TryGet<ClassData>(TribeName);                      
+        flagDisplay.flagSprite = tribe.flag;                                                    //Replace the flag with our tribe flag
+        __instance.flags = __instance.flags.Append(flagDisplay).ToArray();                      //Add it the flag to the list to check
+        flagDisplay.SetAvailable();                                                             //Set it available
+        flagDisplay.SetUnlocked();                                                              //And unlocked
+
+//See the next code block for the rest of the code...
+```
+
+So far, this code will make a clone of the Snowdweller flag, replace it with our tribe flag, then place it in the right spot.
+However, there is still the issue that it will open up the Snowdweller display when we click on it.
+This can be solved by disabling the listener method attached to our flag's button component, and adding our own that shows our tribe display.
+
+## Creating its own display
+
+To make a new display, we need to first understand how one of these is set up.
+Using the Unity Explorer, we can see how the GameObjects are organized.
+
+---
+<a href="url"><img src=https://github.com/user-attachments/assets/bc05f9b3-a1c2-4109-86aa-27e7d627ec1c width="500" height="400"></a>
+<a href="url"><img src=https://github.com/user-attachments/assets/0ee07779-faf9-4fd8-a481-aca4bef29777  width="500" height="400"></a>
+
+---
+
+What to gather from the Unity Explorer is that
+- The `TribeDisplaySequence` holds a reference to each tribe display, which it activates them using its `Run` method.
+- A display is composed of several images, handled separately by the child objects: Flag, Left, Right, Textbox, and Title Ribbon.
+- Each object has a Unity component that we want to edit
+  - SfxOneShot for the main object.
+  - ImageSprite for the Flag, Left, and Right child object.
+  - Image for the Textbox child object, and LocalizeStringEvent for its Text (TMP) child.
+  - Image for the Title Ribbon child object, and LocalizeStringEvent for its Text (TMP) child.
+
+This next code block will be long, but each individual line is simple.
+Each line either tries to find an object we want to edit/clone or edits a field.
+
+```C#
+//Continuation of the previous code block
+
+        TribeDisplaySequence sequence2 = GameObject.FindObjectOfType<TribeDisplaySequence>(true);   //TribeDisplaySequence sequence should be unique, so Find should find the right one.
+        GameObject gameObject2 = GameObject.Instantiate(sequence2.displays[1].gameObject);          //Copy one of them (Shademancers)
+        gameObject2.transform.SetParent(sequence2.displays[2].gameObject.transform.parent, false);  //Place the copy in the right place in the hieracrhy
+        sequence2.tribeNames = sequence2.tribeNames.Append(TribeName).ToArray();                    //Add the name to the list
+        sequence2.displays = sequence2.displays.Append(gameObject2).ToArray();                      //Add the display itself to the list
+
+        Button button = flagDisplay.GetComponentInChildren<Button>();                               //Find the button component on our flagDisplay
+        button.onClick.SetPersistentListenerState(0, UnityEngine.Events.UnityEventCallState.Off);   //Deactivate the cloned listener (which opens the Snowdweller display)
+        button.onClick.AddListener(() => { sequence2.Run(TribeName); });                            //Add our own listener that opens our display
+
+        //(SfxOneShot)
+        gameObject2.GetComponent<SfxOneshot>().eventRef = FMODUnity.RuntimeManager.PathToEventReference("event:/sfx/card/draw_multi"); //Shuffling noises
+
+        //0: Flag (ImageSprite)
+        gameObject2.transform.GetChild(0).GetComponent<ImageSprite>().SetSprite(tribe.flag);        //Set the sprite of the ImageSprite component to our tribe flag
+
+        //1: Left (ImageSprite)
+        Sprite needle = Tutorial5.instance.TryGet<CardData>("needleLeader").mainSprite;             //Find needle's sprite
+        gameObject2.transform.GetChild(1).GetComponent<ImageSprite>().SetSprite(needle);            //and set it as the left image
+
+        //2: Right (ImageSprite)
+        Sprite muncher = Tutorial5.instance.TryGet<CardData>("muncherLeader").mainSprite;           //Find Frost Muncher's sprite
+        gameObject2.transform.GetChild(2).GetComponent<ImageSprite>().SetSprite(muncher);           //and set it as the right image
+        gameObject2.transform.GetChild(2).localScale *= 1.2f;                                       //and make it 20% bigger
+
+        //3: Textbox (Image)
+        gameObject2.transform.GetChild(3).GetComponent<Image>().color = new Color(0.12f, 0.47f, 0.57f); //Change the color of the textbox background
+
+        //3-0: Text (LocalizeStringEvent)
+        StringTable collection = LocalizationHelper.GetCollection("UI Text", SystemLanguage.English);   //Find a string table (in the desired language)
+        collection.SetString("DrawTribeDesc", "Needle and the Frost Muncher realized they both held a strong desire of consuming cards. " +
+            "They banded together to form a new clan over this hobby. " +
+            "\n\n" +
+            "The tribe is an assortment of odds and ends that Needle found \"useful\". " +
+            "There is a strange fixation with drawing cards.");                                         //Create the description.
+        gameObject2.transform.GetChild(3).GetChild(0).GetComponent<LocalizeStringEvent>().StringReference = collection.GetString("DrawTribeDesc");
+                                                                                                        //Set the string in the LocaliseStringEvent
+
+        //4:Title Ribbon (Image)
+        //4-0: Text (LocalizeStringEvent)
+        collection.SetString("DrawTribeTitle", "The Collectors");                                       //Create the description
+        gameObject2.transform.GetChild(4).GetChild(0).GetComponent<LocalizeStringEvent>().StringReference = collection.GetString("DrawTribeTitle");
+                                                                                                        //Set the string in the LocaliseStringEvent
+
+    }
+}
+```
+
+And with that, we have a display!
+
+---
+<a href="url"><img src=https://github.com/user-attachments/assets/17b53d02-ed03-48b1-960d-c971dae8da8f width=600 height=500></a>
 
 ---
