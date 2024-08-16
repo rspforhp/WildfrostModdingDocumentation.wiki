@@ -10,6 +10,7 @@ In addition, **we will assume you have publicized the assembly by now**.
 There are some parts about cards and card upgrades that will be covered here as it pertains to tribes (i.e. leaders and reward pools).
 In general, the hardest part of creating a tribe is the card design and the status effects.
 So, the goal for this tutorial is to have a more comprehensive overview of `ClassData` and `ClassDataBuilder`.
+As always, the full code can be found [here](https://github.com/mhcdc9/WildfrostModTutorials/tree/master).
 Well, let's get started!
 
 This tribe will be a mix of the "best parts" of the other three base tribes. 
