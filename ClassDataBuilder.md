@@ -31,8 +31,8 @@ Some methods inherited from `DataFileBuilder` are not shown. They can be found i
 ### WithFlag
 `WithFlag(string flag)` OR `WithFlag(Sprite flag)`
 - Used to set the flag of your tribe.
-- `flag` is the sprite file's relative address or the sprite itself
-- Directory format for using this: referencing `.../Mods/ModName/images/test.png` would be WithFlag("testBell.png").
+- `flag` is the sprite file's relative address or the sprite itself.
+- Directory format for using this: referencing `.../Mods/ModName/Images/test.png` would be WithFlag("Images/test.png").
 - The sprite dimensions seem to scale depending on the context.
 - Regardless, the dimensions of the in-game sprites are 1116x1426 pixels.
 
