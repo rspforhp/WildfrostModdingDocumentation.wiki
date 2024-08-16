@@ -25,7 +25,8 @@ There will be a focus on drawing cards.
 We will follow a setup similar to Tutorials [2](https://github.com/rspforhp/WildfrostModdingDocumentation/wiki/Tutorial-2:-Making-Cards-and-Status-Effects) and [3](https://github.com/rspforhp/WildfrostModdingDocumentation/wiki/Tutorial-3:-Making-Charms-and-Keywords).
 The `Load` method will call a `CreateModAssets` method to make our builders.
 Then, all of the builders will load their respective data into the game using the `AddAssets` method.
-Our `AddAssets` method will load in five data files: `CardData`, `CardUpgradeData`, `StatusEffectData`, `GameModifierData`, and of course `ClassData`.
+A standard `AddAssets` method for this type of mod likely loads in these five data files: `CardData`, `CardUpgradeData`, `StatusEffectData`, `GameModifierData`, and `ClassData`.
+This tutorial will only use three of them.
 For your convenience, the method is provided below.
 ```C#
 //Don't forget to define cards, cardUpgrades, statusEffects, bells, and tribes as class fields.
@@ -42,7 +43,7 @@ public override List<T> AddAssets<T, Y>()
             return statusEffects.Cast<T>().ToList();
         case nameof(GameModifierData):                //Game Modifiers take the form of bells, both sun and gloom.
             return bells.Cast<T>().ToList();
-        case nameof(ClassData):                       //To avoid confusion with C# classes, tribes will be used to talk about an instance of ClassData.
+        case nameof(ClassData):                       //To avoid confusion with C# classes, the word "tribe" will be used to talk about an instance of ClassData.
             return tribes.Cast<T>().ToList();
         default:
             return null;
@@ -53,6 +54,7 @@ public override List<T> AddAssets<T, Y>()
 ### Helper Methods I
 The helper methods from [Tutorial 2](https://github.com/rspforhp/WildfrostModdingDocumentation/wiki/Tutorial-2:-Making-Cards-and-Status-Effects) will be used again (`TryGet`, `TStack`, `SStack` and `StatusCopy`).
 To keep this tutorial from taking *ages* to make, we will define a copy method for cards and tribes, shown below.
+`TribeCopy` is used to quickly get to a workable tribe, but by the end of this tutorial, we will replace almost all of the assets from our copied tribe.
 
 ```C#
 private CardDataBuilder CardCopy(string oldName, string newName)
@@ -118,10 +120,10 @@ private void CreateModAssets()
 }
 ```
 
-**Sprite Info:** Flag sprites in the base game are 1115x1470. The game scales the flags automatically, so the dimension ratio is what's important. Tribe flag sprites are available on the [Wildfrost Wiki](https://wildfrostwiki.com/Tribes)
+**Sprite Info:** Flag sprites in the base game are 1115x1470. The game scales the flags automatically, so the dimension ratio is what's important. Tribe flag sprites are available on the [Wildfrost Wiki](https://wildfrostwiki.com/Tribes).
   
-`WithFlag` and `WithSelectSfxEvent` will be the only method specific to `ClassDataBuilder` that we will use.
-This is because most of the content of a tribe has to be built or takes several lines to construct.
+`WithFlag` and `WithSelectSfxEvent` will be the only methods specific to `ClassDataBuilder` that we will use.
+This is because most of the content of a tribe has to be built in `AddAssets` or takes several lines to construct.
 So, most of the tribe code will happen in a `SubscribeAfterAllBuildEvent`.
 `WithFlag` determines the flag of the tribe.
 Unlike the similar sprite methods in `CardDataBuilder` and `CardUpgradeDataBuilder`, `WithFlag` does not start in the Images subfolder, which is why the string argument includes it.
@@ -185,22 +187,22 @@ tribes.Add(TribeCopy("Clunk", "Draw")
 );
 ```
 
-An interesting note is that `Character` extends the `MonoBehaviour` class.
+An important note is that `Character` extends the `MonoBehaviour` class.
 This means that `Character` is a component and cannot exist without being attached to a Unity game object.
 So, if you plan on making a `Character` from scratch, make sure you make a gameObject first and attach a `Character` component with `AddComponent<Character>()`.
 
 ## Leaders
 
 Making leaders for a tribe works similarly with other cards: use `CardDataBuilder` and set the card type to "Leader".
-They do have 
+They do come with slight nuances: 
 - leaders come with slightly randomized stats (createScripts)
-- leaders are assumed to have randomized appearances (ScriptableImages)
+- leaders are assumed to have randomized appearances (ScriptableCardImages)
 
 The first is just a matter of figuring out what are the usual scripts found on leader and mimicking them.
-Inspecting their data with Another Console Mod / Unity Explorer Mod, we can get an idea of what is required.
+Inspecting their data with Another Console Mod / Unity Explorer Mod (use the command `inspect ClassData Clunk`), we can get an idea of what is required.
 All leaders have a script that gives a crown, a script to determine their appearance, and three other scripts affecting stat randomization.
-This tutorial will not delve into randomized appearances and presets, so we are want the four other scripts.
-As these will be placed on every leader we make, we should make some helper methods to save some lines
+This tutorial will not delve into randomized appearances and presets, so we want the four other scripts.
+As these will be placed on every leader we make, we will save  lines by making them helper methods.
 
 ### Helper Methods II
 ```C#
@@ -274,17 +276,18 @@ cards.Add(CardCopy("TrueFinalBoss6", "muncherLeader")
 );
 ```
 
-The next issue is that these leaders do not use a `ScriptableCardImage`. 
+The next issue is that our newly created leaders lack a `ScriptableCardImage`. 
 This is usually not a problem as most cards do not have this (only leaders, Yuki, Bolgo, and Lil' Berry use this feature).
 The issue is that the first three cards made have their scriptable image visible and their static image invisible.
-This results in the pictures like the one below on tribe selection (Why the rightmost Needle has its main image is somewhat of a mystery).
+This results in the picture below on tribe selection (Why the rightmost Needle has its main image is somewhat of a mystery).
 
 ---
 <a href="url"><img src=https://github.com/user-attachments/assets/57360f00-87a7-4ebf-b1c4-2a8ac24a32c8 width="600" height="300"></a>
 
 ---
 
-This is not a major issue and the problem is resolved once you start the run, but it would b best to fix that.
+This is not a major issue, and the problem is resolved once you start the run.
+The lack of card images is definitely unideal, so we will fix that.
 A simple solution is to attach the following method to `Events.OnEntityCreated`.
 
 ```C#
@@ -307,7 +310,7 @@ The fix is simply patch `References.Classes` (note the uppercase) to use the Add
 [HarmonyPatch(typeof(References), nameof(References.Classes), MethodType.Getter)]
 static class FixClassesGetter
 {
-    static ClassData[] Postfix() => AddressableLoader.GetGroup<ClassData>("ClassData").ToArray();
+    static void Postfix(ref ClassData[] __result) => __result = AddressableLoader.GetGroup<ClassData>("ClassData").ToArray();
 }
 ```
 
@@ -315,7 +318,7 @@ See [Tutorial 4](https://github.com/rspforhp/WildfrostModdingDocumentation/wiki/
 
 ## 2nd Practice Test
 
-Now to set the draw tribe's leaders to the ones we have.
+Now to set the draw tribe's leaders to the cards we just created.
 Since we only have two leaders, we will add a random 3rd leader in order to not see duplicates.
 Somewhere in the `SubscribeToAfterAllBuilder` of the `ClassDataBuilder`, add the following line
 
@@ -358,7 +361,7 @@ cardUpgrades.Add(new CardUpgradeDataBuilder(this)
     .Create("CardUpgradeSuperDraw")                          //CreateCharm adds the charm to the general charm pool.
     .WithType(CardUpgradeData.Type.Charm)                    //These two lines are used instead of CreateCharm.
     .WithTitle("Quickdraw Charm")                            
-    .WithText($"Gain <keyword=draw> and <keyword=zoomlin>") 
+    .WithText($"Gain <keyword=draw> <2> and <keyword=zoomlin>") 
     .WithImage("blueDraw.png")
     .SetTraits(TStack("Draw",2), TStack("Consume",1))
     .FreeModify(
@@ -389,7 +392,7 @@ Just to test this functionality, we will add a critical charm to this list.
 ```C#
 //Place inside of the SubscribeToAfterAllEvent for you tribe.
 Inventory inventory = new Inventory();
-inventory.deck.list = DataList<CardData>("superMuncher", "SnowGlobe", "Sword", "Gearhammer", "Dart", "EnergyDart", "SunlightDrum", "Junkhead", "IceDice").ToList();
+inventory.deck.list = DataList<CardData>("superMuncher", "SnowGlobe", "Sword", "Gearhammer", "Dart", "EnergyDart", "SunlightDrum", "Junkhead", "IceDice").ToList(); //Some odds and ends
 inventory.upgrades.Add(TryGet<CardUpgradeData>("CardUpgradeCritical"));
 data.startingInventory = inventory;
 ```
@@ -414,7 +417,7 @@ private RewardPool CreateRewardPool(string name, string type, DataFile[] list)
 {
     RewardPool pool = new RewardPool();
     pool.name = name;
-    pool.type = type;
+    pool.type = type;            //The usual types are Units, Items, Charms, and Modifiers.
     pool.list = list.ToList();
     return pool;
 }
@@ -449,9 +452,9 @@ data.rewardPools = new RewardPool[]
     Extensions.GetRewardPool("GeneralItemPool"),
     Extensions.GetRewardPool("GeneralCharmPool"),
     Extensions.GetRewardPool("GeneralModifierPool"),
-    Extensions.GetRewardPool("SnowUnitPool"),
-    Extensions.GetRewardPool("SnowItemPool"),
-    Extensions.GetRewardPool("SnowCharmPool"),
+    Extensions.GetRewardPool("SnowUnitPool"),         //
+    Extensions.GetRewardPool("SnowItemPool"),         //The snow pools are not Snowdwellers, there are general snow units/cards/charms.
+    Extensions.GetRewardPool("SnowCharmPool"),        //
 };
 ```
 
@@ -567,3 +570,12 @@ And with that, we have a display!
 <a href="url"><img src=https://github.com/user-attachments/assets/17b53d02-ed03-48b1-960d-c971dae8da8f width=600 height=500></a>
 
 ---
+
+# Conclusion
+We have gone through a detailed outline of how to make a tribe.
+Though the process of making a tribe is long, everything should seem familiar by now, with the exception of the last two code blocks.
+A thing to remember is that the builders do not define everything that you can do in modding; they are simply a starting point.
+There are definitely gaps in the ClassDataBuilder that were not properly addressed (`ScriptableCardImages`, sprite randomization, `Character`).
+These topics start to leave the scope of the builders and enter the world of Unity (from the wrong direction).
+Feel free to tackle these topics on your own, but don't feel disheartened if they pose a challenge (they are left out for a reason).
+The most important thing is that you feel that modding is a fun/rewarding experience!
