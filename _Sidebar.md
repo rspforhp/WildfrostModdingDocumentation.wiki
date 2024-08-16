@@ -10,6 +10,8 @@
 
 - ### [CardUpgradeDataBuilder](https://github.com/rspforhp/WildfrostModdingDocumentation/wiki/CardUpgradeDataBuilder)
 
+- ### [ClassDataBuilder](https://github.com/rspforhp/WildfrostModdingDocumentation/wiki/ClassDataBuilder)
+
 - ### [KeywordDataBuilder](https://github.com/rspforhp/WildfrostModdingDocumentation/wiki/KeywordDataBuilder)
 
 - ### [StatusEffectDataBuilder](https://github.com/rspforhp/WildfrostModdingDocumentation/wiki/StatusEffectDataBuilder)
@@ -30,6 +32,8 @@
 
 - ### [4: Harmony Patching](https://github.com/rspforhp/WildfrostModdingDocumentation/wiki/Tutorial-4:-Patching-Methods)
 
+- ### [5: Making a Tribe](https://github.com/rspforhp/WildfrostModdingDocumentation/wiki/Tutorial-5:-Creating-a-Tribe)
+
 ---
 
 ### Video Tutorials
@@ -40,5 +44,6 @@
 
 ### External Links
 
-- ### [Wildfrost Data References](https://github.com/rspforhp/WildfrostModdingDocumentation/wiki/Vanilla-References)
+- ### [Data References](https://github.com/rspforhp/WildfrostModdingDocumentation/wiki/Vanilla-References)
 - ### [Harmony Patching API](https://harmony.pardeike.net/articles/patching.html)
+- ### [Wildfrost Wiki](https://wildfrostwiki.com/Wildfrost_Wiki)
