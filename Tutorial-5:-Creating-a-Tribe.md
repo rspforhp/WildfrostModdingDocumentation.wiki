@@ -131,15 +131,19 @@ Unlike the similar sprite methods in `CardDataBuilder` and `CardUpgradeDataBuild
 `WithSelectSfxEvent` determines the sound made when selecting the tribe. 
 A list of the possible sfx options can be found in the [references](https://wildfrost.jakobt.dev/#sfx).
 
-Although the `ClassDataBuilder` builds our tribe and `AddAssets` loads it into the game, nothing in the game would bother finding it.
-This is why we need to manually add (and remove) our tribe to the tribe selection. 
-The code will be a part of the `Load` and `Unload` methods, shown below.
-
 ## Adding Tribes to Tribe Selection
 
+Although the `ClassDataBuilder` builds our tribe and `AddAssets` loads it into the game, nothing in the game would bother finding it.
+This is why we need to manually add (and remove) our tribe to the tribe selection. 
+In addition, create a static class field named `instance` that tracks of the instance of your mod (this will be useful for calling `TryGet` or finding the `ModDirectory` in other classes you make).
+The code will be a part of the `Load` and `Unload` methods, shown below.
+
 ```C#
+public static WildfrostMod instance; //Instead of Wildfrost, you should put the name of the class that derives from WildfrostMod.
+
 public override void Load()
 {
+        instance = this;
         if (!preLoaded) { CreateModAssets(); }
         base.Load();
         GameMode gameMode = Get<GameMode>("GameModeNormal"); //GameModeNormal is the standard game mode. 
