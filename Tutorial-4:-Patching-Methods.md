@@ -11,6 +11,7 @@ Instead, we show some applicable scenarios to use some of the techniques from th
 The only prerequisites to this tutorial is the [Basic Project Setup](https://github.com/rspforhp/WildfrostModdingDocumentation/wiki/Basic-project-setup) and [Tutorial 0](https://github.com/rspforhp/WildfrostModdingDocumentation/wiki/Tutorials).
 It is highly recommended to publicize your assembly at this point as there will modify some private variables.
 This tutorial does not publicize the assembly, but it requires `Traverse`-ing some hoops.
+If you ever get really stuck, the link to the completed code can be found [here](https://github.com/mhcdc9/WildfrostModTutorials).
 
 ---
 ![Tutorial 4-0 Harmony Schematic](https://github.com/rspforhp/WildfrostModdingDocumentation/assets/160648273/7cc3f640-a75b-4172-a69a-4c6075778022)
