@@ -10,7 +10,7 @@ Welcome prospective modders! This first part is intended for those who know the 
 - **Unity Explorer Mod**: Used to explore Unity scenes while in-game, including implementation of cards, events, etc.
 - **Another Console Mod**: Allows access to the command prompt for quick testing and searching.
 
-**All three are essential to modding the game well**.
+**All three are essential to modding the game well**. There are a few others that are important to acquire but not explained in detail. They can be found in this [Steam collection](https://steamcommunity.com/sharedfiles/filedetails/?id=3316481950).
 
 ## Object Browser (Visual Studio)
 
@@ -35,7 +35,7 @@ CardData is the raw information, Entity is the logic of CardData, and Card is th
 ### StatusEffectData and its variants
 Implementation of status effects. Quite complex and varied. More on this in a future tutorial.
 
-## Unity Explorer Mod (credits to Kopie/Miya)
+## Unity Explorer Mod (credits to Kopie/Miya) [[Link]](https://steamcommunity.com/sharedfiles/filedetails/?id=3145754526&searchtext=unity+explorer)
 Go to the workshop and subscribe to the Unity explorer mod. (~~Note that the home page may not show anything.~~ Go to Browse -> Items to find all of the mods).
 
 ![image](https://github.com/rspforhp/WildfrostModdingDocumentation/assets/160648273/653bd036-871f-4f1c-a1dd-4d1e5494fe36)
@@ -68,7 +68,7 @@ In the middle of a battle, you can inspect the cards on the field (Scene: Battle
 
 **Important**: The Another Console mod also streamlined this action: Simply hover over the card you want to inspect and type the command `Inspect this`. More on this in the next section.
 
-## Another Console Mod (credits to Hopeless/Hopeful)
+## Another Console Mod (credits to Hopeless/Hopeful) [[Link]](https://steamcommunity.com/sharedfiles/filedetails/?id=3154932293&searchtext=another+console)
 
 If you have not already, go back to the workshop and subscribe to the Another Console mod. It is an invaluable tool for testing stuff in-game.
 
@@ -76,13 +76,15 @@ This mod gives you access to the command line by pressing "~". There are various
 
 A partial list of useful commands:
 
-- `Gain Card <name>`: places that card into you deckpack. If you are in a battle, it will also place the card into your hand.
-- `Gain Upgrade <name>`: places that crown/charm into your deckpack.
-- `Add Effect <name> <amount>`, `Add Status <name> <amount>`, `Add Trait <name> <amount>`, `Add Upgrade <name> <amount>`: if you are hovering over a card in battle, these commands will give the card the desired effect/status/trait/upgrade.
-- `Kill`/`Kill All`: kills the hovered card or all enemy cards.
+- `Add Effect <name> <amount>`, `Add Status <name> <amount>`, `Add Trait <name> <amount>`, `Add Upgrade <name> <amount>`: If you are hovering over a card in battle, these commands will give the card the desired effect/status/trait/upgrade.
+- `Battle Win`: Wins the battle.
+- `Gain Card <name>`: Places that card into you deckpack. If you are in a battle, it will also place the card into your hand.
+- `Gain Upgrade <name>`: Places that crown/charm into your deckpack.
+- `Inspect <DataFile> <name>`, `Inspect this`: Opens the Unity Explorer onto the data file in the master list or the Entity component of the hovered card.
+- `Kill`/`Kill All`: Kills the hovered card or all enemy cards.
 - `Map Jump`: Jump to a node on the map, skipping everything in between.
 - `Reroll`: In an event, this command rerolls the current card choices in front of you.
-- `Inspect <DataFile> <name>`, `Inspect this`: Opens the Unity Explorer onto the data file in the master list or the Entity component of the hovered card.
+- `Spawn <name>`: If you are hovering over an empty spot on the board, creates that card and places it into that empty spot.
 
 ## Other noteworthy stuff
 
@@ -90,6 +92,10 @@ A partial list of useful commands:
 
 There is a reference spreadsheet with as much data about the base game as can be fit. It can be found [here](https://docs.google.com/spreadsheets/d/1YGf_4x-XcwxzF31fXmWUjwjb-sCV7G5s_ues02ruWo0/edit#gid=0) or on the [Vanilla References](https://github.com/rspforhp/WildfrostModdingDocumentation/wiki/Vanilla-References) page.
 
-### Console Mod (credits to Kopie/Miya)
+### Console Mod (credits to Kopie/Miya) [[Link]](https://steamcommunity.com/sharedfiles/filedetails/?id=3151218291)
 
 The console mod opens the console. Any code along the lines of Debug.Log() will output messages in the console. This is useful for debugging your own mod, but it can also clue you in on what else is happening internally (can you spot when the campaign battles are determined?). Recent logs are saved somewhere in the AppData/LocalLow/Deadpan Games/Wildfrost folder.
+
+### Mod Uploader (credits to Hopeless/Hopeful) [[Link]](https://steamcommunity.com/sharedfiles/filedetails/?id=3296429767)
+
+The Mod Uploader allows you to add tags to your mod when you publish it. Using some of the standard tags makes your mod more easily discoverable. See [the next tutorial](https://github.com/rspforhp/WildfrostModdingDocumentation/wiki/Tutorial-1:-Making-a-Basic-Mod-(Gameplay-Modifier)) for how to publish a mod.
