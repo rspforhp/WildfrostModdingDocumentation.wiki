@@ -137,7 +137,7 @@ Ask in the #mod-development channel on the Wildfrost discord.
 
 ## Publishing your mod
 
-On your mod in the mod page, there is a Steam button to the right, that button will publish the game (after a confirmation). Do that only when you're ready. _It probably won't be this mod._ Clicking the button also allows you to update your mod.
+On your mod in the mod page, there is a Steam button to the right, that button will publish the game (after a confirmation). Do that only when you're ready. _It probably won't be this mod._ Clicking the button also allows you to update your mod. **Important**: It is highly recommended that you subscribe and load the [Mod Uploader](https://steamcommunity.com/sharedfiles/filedetails/?id=3296429767) first. This would allow you to place tags on your mod.
 
 The Steam workshop uses GUID to distinguish mods. The difference between publishing a new mod and updating an old one is whether the GUID has stored in the workshop. So, once you publish, do not change the GUID.
 
