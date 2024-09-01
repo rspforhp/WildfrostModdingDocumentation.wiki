@@ -44,7 +44,7 @@ CardDataBuilder wort = new CardDataBuilder(this)
 
 
 ## Methods
-Some methods inherited from `DataFileBuilder` are not shown. They can be found on the [Builders](https://github.com/rspforhp/WildfrostModdingDocumentation/wiki/Builders) page.
+Some methods inherited from `DataFileBuilder` are not shown. They can be found on the [Builders](https://github.com/rspforhp/WildfrostModdingDocumentation/wiki/Builders) page. In addition, intermediate methods such as `AsUnit`, `AsItem`, `SetHealth`, `SetAttack`, and `SetCounter` are not listed here.
 
 ### AddPool
 `AddPool(string pool)` or `AddPool(RewardPool pool)`
@@ -52,39 +52,56 @@ Some methods inherited from `DataFileBuilder` are not shown. They can be found o
 - `pool` is equal to "GeneralUnitPool" by default. General format is "[classname][datatype]Pool".
 - Available classname's are "General", "Snow", "Basic", "Magic", and "Clunk". (Snowdwellers is "Basic"!).
 - Available datatype's are "Unit", "Item", and "Charm" .
-- There is a variant that uses RewardPool as its first argument.
+- There is a variant that uses RewardPool as its first parameter.
 
+<!---
 ### AsUnit
-`AsUnit()`
-- Used to set your card as a Unit.
+`AsUnit(string targetMode = "TargetModeBasic", string idleAnim = "SwayAnimationProfile", string bloodProfile = "Blood Profile Normal")`
+- Used to set your card as a Unit with 0 hp, 0 attack, and no counter.
+- `targetMode` sets the target mode of the card (barrage, aimless, etc.). [DO NOT USE]
+- `idleAnim` sets the animation profile of the card.
+- `bloodProfile` sets the blood profile of the card.
+- The strings used for all of these parameters can be found in the [references](https://docs.google.com/spreadsheets/d/1YGf_4x-XcwxzF31fXmWUjwjb-sCV7G5s_ues02ruWo0/edit?gid=0#gid=0).
+- It is recommended to use `CreateUnit` as it combines `Create` and `AsUnit`.
+
+
+### AsItem
+`AsItem(string targetMode = "TargetModeBasic", string idleAnim = "SwayAnimationProfile")`
+- Used to set your card as a Item that needs a target and can be played on anyone on the board.
+- By default, items cannot be played on cards in hand.
+- `targetMode` sets the target mode of the card (barrage, aimless, etc.). [DO NOT USE]
+- `idleAnim` sets the animation profile of the card.
+- The strings used for all of these parameters can be found in the [references](https://docs.google.com/spreadsheets/d/1YGf_4x-XcwxzF31fXmWUjwjb-sCV7G5s_ues02ruWo0/edit?gid=0#gid=0).
+- It is recommended to use `CreateItem` as it combines `Create` and `AsItem`.
+--->
 
 ### CanBeHit
-`CanBeHit(bool value)`
+`CanBeHit(bool value = true)`
 - Used to set whether or not your card can be hit.
 - `value` is equal to true by default (`CreateItem` changes this to false).
 
-### CanBePlayedOnBoard
-`CanBePlayedOnBoard(bool value)`
+### CanPlayOnBoard
+`CanBePlayedOnBoard(bool value = true)`
 - Used to set whether or not your card can be played on empty board spaces.
-- `value` is equal to true by default.
+- `value` is equal to true by default for items (`CreateItem` changes this to false).
 
-### CanBePlayedOnEnemy
-`CanBePlayedOnEnemy(bool value)`
+### CanPlayOnEnemy
+`CanPlayOnEnemy(bool value = true)`
 - Used to set whether or not your card can be played on enemies.
-- `value` is equal to true by default.
+- `value` is equal to true by default for items.
 
-### CanBePlayedOnFriendly
-`CanBePlayedOnFriendly(bool value)`
+### CanPlayOnFriendly
+`CanBePlayedOnFriendly(bool value = true)`
 - Used to set whether or not your card can be played on friendly units (Companions, Leaders, Pets).
-- `value` is equal to true by default.
+- `value` is equal to true by default for items.
 
-### CanBePlayedOnHand
-`CanBePlayedOnHand(bool value)`
+### CanPlayOnHand
+`CanBePlayedOnHand(bool value = true)`
 - Used to set whether or not your card can be played on cards in your hand.
-- `value` is equal to true by default.
+- `value` is equal to *false* by default for items.
 
 ### CanShoveToOtherRow
-`CanShoveToOtherRow(bool value)`
+`CanShoveToOtherRow(bool value = true)`
 - Used to set whether or not your card can push other cards to a different row when being played.
 - `value` is equal to true by default.
 
@@ -96,10 +113,12 @@ Some methods inherited from `DataFileBuilder` are not shown. They can be found o
 `Create(string name)`
 - Used to create an empty CardData
 - `name` is the internal name for your card the game uses.
+- It is recommended to use `CreateUnit` or `CreateItem` instead.
 
 ### CreateItem
 `CreateItem(string name,string englishTitle, string targetMode="TargetModeBasic",string idleAnim="SwayAnimationProfile")`
 - Generates a simple item card that you can edit.
+- By default, this item can be played on cards on the board but not in hand. 
 - `name` is the internal name for your card the game uses.
 - `englishTitle` is the in-game display title for your card in the english localization.
 - `targetMode` is the Target Mode that your card will use. Is "TargetModeBasic" by default, meaning the item will target the unit it's played on.
@@ -130,8 +149,9 @@ Some methods inherited from `DataFileBuilder` are not shown. They can be found o
 `IsPet(string challenge, bool value)` or `IsPet(ChallengeData challenge, bool value)`
 - Used to set your card as an unlockable pet.
 - `challenge` is the name of the ChallengeData of the challenge the player must complete to unlock the pet.
-- There is a version of this method that uses the ChallengeData instead of its name as the first argument.
+- There is a version of this method that uses the ChallengeData instead of its name as the first parameter.
 - `value` is set to true by default and determines whether the pet is unlocked from the beginning or not.
+- Setting the `challenge` to null will make the card a pet (a cast may be necessary to avoid ambiguity).
 
 ### SetAttackEffects and SetStartWithEffect
 `SetAttackEffect(params CardData.StatusEffectStacks[] stacks)` or `SetStartWithEffect(params CardData.StatusEffectStacks[] stacks)`
@@ -158,6 +178,7 @@ Some methods inherited from `DataFileBuilder` are not shown. They can be found o
 - Used to set your card's stats (health, damage, counter).
 - `health` and `damage` correspond to the Health and Attack stats of your card. They are set to null by default. Null Health means the card will have no Health stat (Useful for adding Scrap Health), Null Damage means the card will have no Attack stat (Useful for adding Teeth allies).
 - `counter` is the Counter stat of your card. It is set to 0 by default. 0 Counter means the card will not trigger on a turn timer (Useful for adding event triggers).
+- The methods `SetHealth`, `SetAttack`, and `SetCounter` are used as intermediate methods (not listed).
 
 ### SetTraits
 `SetTraits(params CardData.TraitStacks[] stacks)`
@@ -175,7 +196,7 @@ Some methods inherited from `DataFileBuilder` are not shown. They can be found o
 `WithBloodProfile(string bp = "Blood Profile Normal")` or `WithBloodProfile(BloodProfile bp)`
 - Used to set your card's Blood Profile.
 - `bp` is the Blood Profile your card will use, and is equal to "Blood Profile Normal" by default.
-- There is a variant that uses BloodProfile as its argument.
+- There is a variant that uses BloodProfile as its parameter.
 - A list of blood profiles can be found in [references](https://wildfrost.jakobt.dev/#blood_profiles).
 
 ### WithCardType
@@ -198,7 +219,7 @@ Some methods inherited from `DataFileBuilder` are not shown. They can be found o
 `WithIdleAnimationProfile(string bp = "SwayAnimationProfile)` or `WithIdleAnimationProfile(CardAnimationProfile bp)`
 - Used to set your card's animation profile.
 - `bp` is equal to "SwayAnimationProfile" by default.
-- There is a variant that uses CardAnimationProfile as its argument.
+- There is a variant that uses CardAnimationProfile as its parameter.
 - A list of blood profiles can be found in [references](https://wildfrost.jakobt.dev/#animation_profiles).
 
 ### WithPlayType
@@ -211,13 +232,13 @@ Some methods inherited from `DataFileBuilder` are not shown. They can be found o
 `WithPools(string[] pools)` or `WithPools(RewardPool[] pools)`
 - Used to add your card to a reward pool.
 - You can input more than one pool, separated by a comma ",".
-- There is a variant that uses RewardPool[] as its argument.
+- There is a variant that uses RewardPool[] as its parameter.
 
 ### WithTargetMode [Do not use]
 `WithTargetMode(string mode)`
 - Used to set your card's target mode.
 - `mode` is set to "TargetModeBasic" by default.
-- There is a variant that uses TargetMode as it's argument.
+- There is a variant that uses TargetMode as it's parameter.
 - You should not be using this, apply the corresponding trait instead.
 
 ### WithTitle
