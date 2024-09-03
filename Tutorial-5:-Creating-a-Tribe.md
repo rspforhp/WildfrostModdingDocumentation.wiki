@@ -485,6 +485,7 @@ It contains a list of flags that the seuqence tries to unlock in `SetupFlags()`.
 We just want to apply a simple patch to the method that adds our tribe flag inside the hut.
 
 ```C#
+//Tribe Hut Patch Part 1
 [HarmonyPatch(typeof(TribeHutSequence), "SetupFlags")]
 class PatchTribeHut
 {
@@ -500,7 +501,7 @@ class PatchTribeHut
         flagDisplay.SetAvailable();                                                             //Set it available
         flagDisplay.SetUnlocked();                                                              //And unlocked
 
-//See the next code block for the rest of the code...
+//See a future code block for the rest of the code...
 ```
 
 So far, this code will make a clone of the Snowdweller flag, replace it with our tribe flag, then place it in the right spot.
@@ -554,7 +555,7 @@ This next code block will be long, but each individual line is simple.
 Each line either tries to find an object we want to edit/clone or edits a field.
 
 ```C#
-//Continuation of the previous code block
+//Tribe Hut Patch Part 2
 
         TribeDisplaySequence sequence2 = GameObject.FindObjectOfType<TribeDisplaySequence>(true);   //TribeDisplaySequence sequence should be unique, so Find should find the right one.
         GameObject gameObject2 = GameObject.Instantiate(sequence2.displays[1].gameObject);          //Copy one of them (Shademancers)
