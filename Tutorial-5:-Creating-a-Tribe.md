@@ -29,6 +29,7 @@ Then, all of the builders will load their respective data into the game using th
 A standard `AddAssets` method for this type of mod likely loads in these five data files: `CardData`, `CardUpgradeData`, `StatusEffectData`, `GameModifierData`, and `ClassData`.
 This tutorial will only use three of them.
 For your convenience, the method is provided below.
+Feel free to comment out the lists you are not using.
 ```C#
 //Don't forget to define cards, cardUpgrades, statusEffects, bells, and tribes as class fields.
 public override List<T> AddAssets<T, Y>()
@@ -79,7 +80,7 @@ private ClassDataBuilder TribeCopy(string oldName, string newName)
 
 Since there are a lot of overlapping lines in these copy methods, you may be wondering why not just make a generic `DataCopy<T,Y>` method.
 The answer is that `Edit` is also a generic method, and that will make the compiler confused (at least in my version).
-Since we are making only one tribe, the method `TribeCopy` is a bit overkill, but it not harmful.
+Since we are making only one tribe, the method `TribeCopy` is a bit overkill, but it is not harmful.
 
 The next method is one used for unloading.
 Whenever a mod unloads, all `DataFile` instances are erased from the game; however, their spot in arrays and lists are never scrubbed.
@@ -139,7 +140,7 @@ In addition, create a static class field named `instance` that tracks of the ins
 The code will be a part of the `Load` and `Unload` methods, shown below.
 
 ```C#
-public static WildfrostMod instance; //Instead of Wildfrost, you should put the name of the class that derives from WildfrostMod.
+public static Tutorial5 instance; //Instead of Wildfrost, you should put the name of the class that derives from WildfrostMod.
 
 public override void Load()
 {
@@ -337,11 +338,22 @@ Inspecting Needle and Frost Muncher will show the draw flag in the top-left corn
 Inspecting the Snowdweller leader will show the Snowdweller flag instead because tribes-specific cards in two or more tribes will default to the first tribe found (in this case, Snowdwellers).
 
 ---
+<details><summary>Troubleshooting (possible errors)</summary>
+
+<u>Crashes when clicking on the flag. Null reference error.</u><br>
+Check the usual cases of null errors when creating a card. 
+If you copied a vanilla leader to make your own, it will come with a ScriptableCardImage.
+Since we overridden the `createScripts`, the leader no longer runs the script necessary for its ScriptableCardImage.
+The fix is either to set the card's `scriptableImagePrefab` to `null` or rewrite the code so that we add to `createScripts` instead of replacing them.
+
+</details>
+
+---
 <a href="url"><img src=https://github.com/user-attachments/assets/e5217768-7bec-4e6f-8e61-d0a6e08c1a2f width="600" height="300"></a>
 
 ---
 
-## Creating tribe-specific cards and charms
+## Creating Tribe-specific Cards and Charms
 
 Not much needs to be said here; the procedure is very similar to that in Tutorials [2](https://github.com/rspforhp/WildfrostModdingDocumentation/wiki/Tutorial-2:-Making-Cards-and-Status-Effects) and [3](https://github.com/rspforhp/WildfrostModdingDocumentation/wiki/Tutorial-3:-Making-Charms-and-Keywords).
 The only change is that you should not put tribe-specific cards and charms in other pools.
@@ -390,13 +402,13 @@ cardUpgrades.Add(new CardUpgradeDataBuilder(this)
 Each tribe has a unique starting deck.
 Ideally, that should be handled by `WithStartingInventory`, but when dealing with custom cards, you will have to use `SubscribeToAfterAllBuildEvent` instead.
 To accomplish this, we require making an instance of the `Inventory` class first.
-`Inventory` does not derive from the `ScriptableObject` or `GameObject` class, so we can instantiate one in the standard C# way.
+`Inventory` does derive from the `ScriptableObject` class, so we should use `ScriptableObject.CreateInstance` (else we bloat the debug log).
 This class also contains a (usually empty) list of starting charms and a starting gold amount.
 Just to test this functionality, we will add a critical charm to this list.
 
 ```C#
 //Place inside of the SubscribeToAfterAllEvent for you tribe.
-Inventory inventory = new Inventory();
+Inventory inventory = ScriptableObject.CreateInstance<Inventory>();
 inventory.deck.list = DataList<CardData>("superMuncher", "SnowGlobe", "Sword", "Gearhammer", "Dart", "EnergyDart", "SunlightDrum", "Junkhead", "IceDice").ToList(); //Some odds and ends
 inventory.upgrades.Add(TryGet<CardUpgradeData>("CardUpgradeCritical"));
 data.startingInventory = inventory;
@@ -412,7 +424,7 @@ Opening the `RewardPool` class, we see that there is not much auxiliary things h
 The `list` field is the cards/charms/modifiers that are in the pool, `copies` denote how many of each card is in the pool, and `type` tells the game what type of pool this is (so that events take from the correct pool).
 There is a strange `enum` here that is never used anywhere (possibly a early implementation idea), so we will ignore it.
 We also see that `RewardPool` derives from `ScriptableObject`, just like scripts.
-Since we will make three reward pools, we will make a helper method to save some lines
+Since we will make three reward pools, we will make a helper method to save some lines.
 
 <a href="url"><img src=https://github.com/user-attachments/assets/4398b21b-afcd-44a1-a5e3-fa5d5cc694cf  width="600" height="300"></a>
 
@@ -420,7 +432,7 @@ Since we will make three reward pools, we will make a helper method to save some
 //Helper Method
 private RewardPool CreateRewardPool(string name, string type, DataFile[] list)
 {
-    RewardPool pool = new RewardPool();
+    RewardPool pool = ScriptableObject.CreateInstance<RewardPool>();
     pool.name = name;
     pool.type = type;            //The usual types are Units, Items, Charms, and Modifiers.
     pool.list = list.ToList();
@@ -465,7 +477,7 @@ data.rewardPools = new RewardPool[]
 
 # Extras: Tribe Hut Display
 
-## Adding the flag to the tribe hut interior
+## Adding Your Flag to the Tribe Hut Interior
 
 The tribe hut is not a place that people frequent too much, but it does have the functionality to hold other class flags and descriptions.
 Looking through the object browser suggests that the `TribeHutSequence` class is the function we want to modify.
@@ -495,7 +507,7 @@ So far, this code will make a clone of the Snowdweller flag, replace it with our
 However, there is still the issue that it will open up the Snowdweller display when we click on it.
 This can be solved by disabling the listener method attached to our flag's button component, and adding our own that shows our tribe display.
 
-## Creating its own display
+## Creating a Tribe Hut Display
 
 To make a new display, we need to first understand how one of these is set up.
 Using the Unity Explorer, we can see how the GameObjects are organized.
@@ -512,8 +524,31 @@ What to gather from the Unity Explorer is that
 - Each object has a Unity component that we want to edit
   - SfxOneShot for the main object.
   - ImageSprite for the Flag, Left, and Right child object.
-  - Image for the Textbox child object, and LocalizeStringEvent for its Text (TMP) child.
-  - Image for the Title Ribbon child object, and LocalizeStringEvent for its Text (TMP) child.
+  - Image for the Textbox child object, and LocalizeStringEvent* for its Text (TMP) child.
+  - Image for the Title Ribbon child object, and LocalizeStringEvent* for its Text (TMP) child.
+
+* Most of the text in wildfrost uses localized strings. 
+This allows the game to seamlessly change between languages with a few clicks in the settings.
+To help ease the process of translations, these localized strings should be made during Load and not in a patch.
+So, make the following method to hold any localized strings you may have.
+
+```C#
+public static string TribeTitleKey => GUID + ".TribeTitle";
+public static string TribeDescKey => GUID + ".TribeDesc";
+
+//Call this method in Load()
+private void CreateLocalizedStrings()
+{
+    StringTable uiText = LocalizationHelper.GetCollection("UI Text", SystemLanguage.English);
+    collection.SetString(TribeTitleKey, "The Collectors");                                       //Create the title
+    collection.SetString(TribeDescKey, "Needle and the Frost Muncher realized they both held a strong desire of consuming cards. " +
+        "They banded together to form a new clan over this hobby. " +
+        "\n\n" +
+        "The tribe is an assortment of odds and ends that Needle found \"useful\". " +
+        "There is a strange fixation with drawing cards.");                                         //Create the description.
+
+}
+```
 
 This next code block will be long, but each individual line is simple.
 Each line either tries to find an object we want to edit/clone or edits a field.
@@ -551,18 +586,12 @@ Each line either tries to find an object we want to edit/clone or edits a field.
 
         //3-0: Text (LocalizeStringEvent)
         StringTable collection = LocalizationHelper.GetCollection("UI Text", SystemLanguage.English);   //Find a string table (in the desired language)
-        collection.SetString("DrawTribeDesc", "Needle and the Frost Muncher realized they both held a strong desire of consuming cards. " +
-            "They banded together to form a new clan over this hobby. " +
-            "\n\n" +
-            "The tribe is an assortment of odds and ends that Needle found \"useful\". " +
-            "There is a strange fixation with drawing cards.");                                         //Create the description.
-        gameObject2.transform.GetChild(3).GetChild(0).GetComponent<LocalizeStringEvent>().StringReference = collection.GetString("DrawTribeDesc");
+        gameObject2.transform.GetChild(3).GetChild(0).GetComponent<LocalizeStringEvent>().StringReference = collection.GetString(Tutorial5.TribeDescKey);
                                                                                                         //Set the string in the LocaliseStringEvent
 
         //4:Title Ribbon (Image)
         //4-0: Text (LocalizeStringEvent)
-        collection.SetString("DrawTribeTitle", "The Collectors");                                       //Create the description
-        gameObject2.transform.GetChild(4).GetChild(0).GetComponent<LocalizeStringEvent>().StringReference = collection.GetString("DrawTribeTitle");
+        gameObject2.transform.GetChild(4).GetChild(0).GetComponent<LocalizeStringEvent>().StringReference = collection.GetString(Tutorial5.TribeTitleKey);
                                                                                                         //Set the string in the LocaliseStringEvent
 
     }
