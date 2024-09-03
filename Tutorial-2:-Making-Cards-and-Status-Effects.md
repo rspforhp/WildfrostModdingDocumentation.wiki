@@ -1,6 +1,6 @@
 <sup>By Michael Coopman</sup>
 # Overview
-Hello modders! In this tutorial, we will finally make a card. Actually, we will make two (shown below). We will make a Companion that summons a card on deploy, and a card that triggers whenever its summoner attacks. Note that the two status effects do not quite exist in the game, so we will have to improvise. Like last time, the complete code can be found [here](https://github.com/mhcdc9/WildfrostModTutorials/tree/master) So, let's get started.
+Hello modders! In this tutorial, we will finally make a card. Actually, we will make two (shown below). The first card is a Companion that summons a card on deploy, and the second card that triggers whenever its summoner attacks. Note that the two status effects do not quite exist in the game, so we will have to improvise. Like last time, the complete code can be found [here](https://github.com/mhcdc9/WildfrostModTutorials/tree/master) So, let's get started.
 
 ***
 ![image](https://github.com/rspforhp/WildfrostModdingDocumentation/assets/160648273/a6aab89e-a499-42f0-93d1-31f6a4ba4350)
@@ -12,17 +12,13 @@ Hello modders! In this tutorial, we will finally make a card. Actually, we will 
 Instead of continuing from the previous tutorial, I will start with a project similar to the end of the [basic project setup](https://github.com/rspforhp/WildfrostModdingDocumentation/wiki/Basic-project-setup). Then, add the following lines:
 
 ```C#
-private List<CardDataBuilder> cards;                 //The list of custom CardData(Builder)
-private List<StatusEffectDataBuilder> statusEffects; //The list of custom StatusEffectData(Builder)
-private bool preLoaded = false;                      //Used to prevent redundantly reconstructing our data. Not truly necessary.
+public static List<object> assets = new List<object>();    //The list of builders that will build your CardData/StatusEffectData
+
+private bool preLoaded = false;                            //Used to prevent redundantly reconstructing our data. Not truly necessary.
 
 private void CreateModAssets()
 {
-    statusEffects = new List<StatusEffectDataBuilder>();
-
     //Code for status effects
-
-    cards = new List<CardDataBuilder>();
 
     //Code for cards
 
@@ -30,7 +26,7 @@ private void CreateModAssets()
 }
 protected override void Load()
 {
-    if(!preLoaded) { CreateModAssets(); } //The if statement is a flourish really. It makes the 2nd load of Load-Unload-Load faster.
+    if(!preLoaded) { CreateModAssets(); } //preLoaded makes sure that the builders are not made again on the 2nd load.
     base.Load();                          //Actual loading
 }
 
@@ -39,22 +35,16 @@ protected override void Unload()
     base.Unload();
 }
 
-public override List<T> AddAssets<T, Y>()           //This method is called 6-7 times in base.Load() for each Builder. Can you name them all?
+//Credits to Hopeful for this AddAssets code.
+public override List<T> AddAssets<T, Y>()   //AddAssets is called somewhere inside base.Load(). It is called multiple times, and each time T and Y are different DataFile and DataFileBuilders
 {
-    var typeName = typeof(Y).Name;
-    switch(typeName)                                //Checks what the current builder is
-    {
-        case nameof(CardData): 
-            return cards.Cast<T>().ToList();         //Loads our cards
-        case nameof(StatusEffectData):
-            return statusEffects.Cast<T>().ToList(); //Loads our status effects
-        default:
-            return null;
-    }
+    if (assets.OfType<T>().Any())           //Checks if assets has any builders of the corresponding type. 
+        Debug.LogWarning($"[{Title}] adding {typeof(Y).Name}s: {assets.OfType<T>().Select(a => a._data.name).Join()}"); //Debug statement
+    return assets.OfType<T>().ToList();     //Return the correct builders.
 }
 ```
 
-These lines will not change too much from mod to mod, so it's a good template. You may ask why I am using this `preLoaded` nonsense when I could just put all of the code of `CreateModAssets()` into the constructor. Well, an instance of the class is created when the game boots up, regardless of whether the mod is turned on or not. For a large mod, it would be rather rude to initialize a large amount of data that goes unused for the current session. (Also, errors in the constructor turn off all other mods).
+These lines will not change from mod to mod, so it's a good template. You may ask why I am using this `preLoaded` nonsense when I could just put all of the code of `CreateModAssets()` into the constructor. Well, an instance of the class is created when the game boots up, regardless of whether the mod is turned on or not. For a large mod, it would be rather rude to initialize a large amount of data that goes unused for the current session. (Also, errors in the constructor turn off all other mods).
 
 Anyway, we will use the CardDataBuilder and the StatusEffectBuilder in this tutorial. The [Builder](https://github.com/rspforhp/WildfrostModdingDocumentation/wiki/Builders) page contains info on them if you want to familiarize yourself with their methods.
 
@@ -64,7 +54,7 @@ We will ignore the fact that these two cards have status effects. For now, we wa
 
 ```C#
 //Code for cards
-cards.Add(
+assets.Add(
     new CardDataBuilder(this).CreateUnit("shadeSerpent", "Shade Serpent") //Internally the card's name will be "[GUID].shadeSerpent". In-game, it will be "Shade Serpent".
     .SetSprites("ShadeSerpent.png", "ShadeSerpent BG.png")                //See below.
     .SetStats(8,1,3)                                                      //Shade Serpent will have 8 health, 1 attack, and a 3-counter.
@@ -73,7 +63,7 @@ cards.Add(
     .AddPool("MagicUnitPool")                                             //This puts Shade Serpent in the Shademancer pools. Other choices were "GeneralUnitPool", "SnowUnitPool", "BasicUnitPool", and "ClunkUnitPool".
     );
 
-cards.Add(
+assets.Add(
     new CardDataBuilder(this).CreateUnit("shadeSnake", "Shade Snake")
     .SetSprites("ShadeSnake.png", "ShadeSnake BG.png")
     .SetStats(4, 3, 0)                                                   //Shade Snake has 4 health, 3 attack, and no timer.
@@ -93,7 +83,7 @@ Every card has a background image and a main sprite in front of that. The card f
 *** 
 
 ## Card Test
-Let's see if the cards work as is. Build your project, place the .dll and the images (check spelling!) in the right places, and run the game. With your mod loaded, you should see an undiscovered Shade Serpent at the bottom of your journal. (At the time of writing this, shades do not appear in the journal. Poor Shade Snake.) Go into a battle and use the command prompt (another console mod) to gain your cards immediately to see them.
+Let's see if both cards work as is. Build your project, place the .dll and the images (check spelling!) in the right places, and run the game. With your mod loaded, you should see an undiscovered Shade Serpent at the bottom of your journal. (At the time of writing this, shades do not appear in the journal. Poor Shade Snake.) Go into a battle and use the command prompt (another console mod) to gain your cards immediately to see them.
 
 ***
 
@@ -119,7 +109,7 @@ Your cards are not loaded. Check to see if you added your cards to the list of `
 
 ***
 
-Notice that the `GUID` has been prefixed on both names. So, internally Shade Serpent is `mhcdc9.wildfrost.tutorial.shadeSerpent` instead of `shadeSerpent`. Not remembering this may cause null reference errors down the line.
+Notice that the `GUID` has been prefixed on both names. So, internally Shade Serpent is `mhcdc9.wildfrost.tutorial.shadeSerpent` instead of `shadeSerpent`. `Get`/`TryGet` (see helper methods below) will auto-prepend the GUID for you, but still be careful. Not remembering the GUID in other places (such as how we made Booshu big in [Tutorial 1](https://github.com/rspforhp/WildfrostModdingDocumentation/wiki/Tutorial-1:-Making-a-Basic-Mod-(Gameplay-Modifier))) may cause errors down the line. 
 
 Once you had your fun, close the game and return to Visual Studio. It's time to make status effects.
 
@@ -129,14 +119,14 @@ Status effects can be placed on cards in two ways: `attackEffects` (the status e
 
 ## Helper Methods
 Before we make the effects, we should make useful helper methods. The following lines are useful for shortening the code and making it look nice. 
-`TryGet<T>` is a more modified version of the `Get<T>`, a method from the modding API that lets you pull cards, status effect, etc. 
+`TryGet<T>` is a modified version of `Get<T>`, a method from the modding API that lets you pull cards, status effect, etc. 
 There are two major distinction from `Get<T>`.
 The first is that any StatusEffectData class can used as `T` and it will work and automatically cast the status effect to that class.
 This is a nice quality of life imporvement.
 The second distinction is that if you misspell the name in `TryGet<T>`, the game would throw an error that blocks the screen.
 This is great for debugging, and in almost all cases, better than simply returning null (there will not be a case in these tutorials where `Get` would be better).
 For `Get<T>`, you will run into problems if you place , but for `TryGet<T>` 
-`SStack` makes a `StatusEffectStack` with significantly less characters. The `StatusCopy` does all the set-up for a `StatusEffectBuilder` of an existing class. These two functions are unrelated to each other.
+The other two methods are easier to explain. `SStack` makes a `StatusEffectStack` using significantly less characters (You should do the same with `TStack` and `TraitData` eventually). The `StatusCopy` method does all the set-up for copying an existing effect and making the `StatusEffectBuilder` of an existing class.
 
 ```C#
 private T TryGet<T>(string name) where T : DataFile
@@ -188,7 +178,7 @@ Starting with "Summon Fallow", we create "Summon Shade Snake":
 ```C#
 //Code for status effects
 //Status 0: Summon Shade Snake
-statusEffects.Add(
+assets.Add(
     StatusCopy("Summon Fallow", "Summon Shade Snake")                        //Makes a copy of the Summon Fallow effect
     .SubscribeToAfterAllBuildEvent(delegate (StatusEffectData data)          //Changes the summoned card to Shade Snake, but not immediately. Once Shade Snake is properly loaded, the delegate is called.
     {
@@ -236,7 +226,7 @@ The effect is an instance of the class `StatusEffectApplyXOnKill`. The class its
 ```C#
 //Status 1: Instant Summon Shade Snake
 //This status effect is an instant effect (inherits from StatusEffectInstant). These effects are placed then immediately removed.
-statusEffects.Add(
+assets.Add(
     StatusCopy("Instant Summon Fallow", "Instant Summon Shade Snake") //Copying Instant Summon Fallow and changing the name.
     .SubscribeToAfterAllBuildEvent(delegate (StatusEffectData data)   //Replacing the targetSummon with our StatusEffectSummon, once the time is right. 
     {
@@ -247,7 +237,7 @@ Debug.Log("[Tutorial] Instant Summon Shade Snake Added.");
 
 //Status 2: Summon Snake On Deploy
 //This status effect is an StatusEffectApplyXWhenDeployed. It applies its effectToApply when something (typically itself) is deployed.
-statusEffects.Add(
+assets.Add(
     StatusCopy("When Deployed Summon Wowee", "When Deployed Summon Shade Snake") //Another copy
     .WithText("When deployed, summon {0}")                                       //Since this effect is on Shade Serpent, we modify the description shown.
     .WithTextInsert("<card=mhcdc9.wildfrost.tutorial.shadeSnake>")               //Any {0} in the line above is replaced with the text insert. The html tag must be of the form <card=[GUID name].[card name]>. No spaces around the equal sign. This creates the card pop-up.
@@ -278,6 +268,8 @@ new CardDataBuilder(this).CreateUnit("shadeSerpent", "Shade Serpent")
 })
 ```
 
+It is important that you spell the names of these status effects correctly, both yours and the base game's. A helpful tip is to follow a convention, especially if the base game does it. The base game uses spaces and each word starts capitalized. It is recommended you do the same for status effects. Alternatively, for your own effects, you can make string variables that hold the status effect name and use that variable instead. This way, your IDE will correct you if you misspell your variable name.
+
 ***
 
 <details> <summary> Troubleshooting (possible errors) </summary>
@@ -302,7 +294,7 @@ Check the spelling. `<card=[GUID name].[card name]>` with no spaces around the e
 
 Sometimes, it is necessary to make a new `StatusEffect` class. Even in this case, it is useful to know what came before. No doubt you have seen the similarity between Mimik's effect and Shade Snake's. The only differences is that we want our card to ignore the row condition but require a specific ally instead. We should look at what makes Mimik's effect work then.
 
-Through the [references](https://wildfrost.jakobt.dev/#effects), Mimik's effect is an instance of the `StatusEffectTriggerWhenAllyAttacks` class. Peeking at the code in the object browser gives us some understanding of it. Whenever a hit (`RunHitEvent`) is performed, the effect checks if the hit represents an ally attacking. Then, the target (Mimik) triggers during the `OnCardPlayed` event. The bool `allyInRow` adds the condition that the attacking ally is in the row. The bool `againstTarget` makes it so the target attacks whatever the ally attacks (note that Puffball also uses this class). If we make a subclass of this one, all we need to do is change `allyInRow` to `false` and override `HasRunEvent`. Unfortunately, `allyInRow` is a private variable, so, we cannot change it from the outside without doing some assembly stripping (see the advanced part of Basic Project Setup). Though we could make a carbon copy of the entire class but set that variable to public, that generally sounds like bad practice. In order to keep the tutorial basic Shade Snake to only trigger when a Shade Serpent attacks in the row. The code then becomes rather simple:
+Through the [references](https://wildfrost.jakobt.dev/#effects), Mimik's effect is an instance of the `StatusEffectTriggerWhenAllyAttacks` class. Peeking at the code in the object browser gives us some understanding of it. Whenever a hit (`RunHitEvent`) is performed, the effect checks if the hit represents an ally attacking. Then, the target (Mimik) triggers during the `OnCardPlayed` event. The bool `allyInRow` adds the condition that the attacking ally is in the row. The bool `againstTarget` makes it so the target attacks whatever the ally attacks (note that Puffball also uses this class). If we make a subclass of this one, all we need to do is change `allyInRow` to `false` and override `HasRunEvent`. Unfortunately, `allyInRow` is a private variable, so, we cannot change it from the outside without doing some assembly stripping (see the advanced part of Basic Project Setup). Though we could make a carbon copy of the entire class but set that variable to public, that generally sounds like bad practice. In order to keep the tutorial basic, Shade Snake to only trigger when a Shade Serpent attacks in the row. The code then becomes rather simple:
 
 ```C#
 public class StatusEffectTriggerWhenCertainAllyAttacks : StatusEffectTriggerWhenAllyAttacks
@@ -328,7 +320,7 @@ The `Hit` class is used to describe most interactions between units (e.g. healin
 
 ```C#
 //Status 3: Trigger When Shade Serpent In Row Attacks
-statusEffects.Add(
+assets.Add(
     new StatusEffectDataBuilder(this)
     .Create<StatusEffectTriggerWhenCertainAllyAttacks>("Trigger When Shade Serpent In Row Attacks")
     .WithCanBeBoosted(false)                                         //Not a Lumin Vase target
@@ -353,7 +345,7 @@ Debug.Log("[Tutorial] Trigger When Shade Serpent In Row Added.");
 cards = new List<CardDataBuilder>();
 
 //Card 0: Shade Snake
-cards.Add(
+assets.Add(
     new CardDataBuilder(this).CreateUnit("shadeSnake", "Shade Snake")
     .SetSprites("ShadeSnake.png", "ShadeSnake BG.png")
     .SetStats(4, 3, 0)
@@ -376,8 +368,11 @@ Rebuilding and playing should get us the working cards. Errors encountered are t
 <details><summary>Troubleshooting (possible errors)</summary>
 
 <u>Null Reference Error </u><br>
-Check the spelling for every `Get` method added since the last build.
-Use `Debug.Log()` and the Unity Explorer from [Tutorial 0](https://github.com/rspforhp/WildfrostModdingDocumentation/wiki/Tutorials) for debugging. If the error does not happen on load, use the methods listed in the error message to help narrow down the possible culprits.
+~~Check the spelling for every `Get` method added since the last build.
+Use `Debug.Log()` and the Unity Explorer from [Tutorial 0](https://github.com/rspforhp/WildfrostModdingDocumentation/wiki/Tutorials) for debugging. If the error does not happen on load, use the methods listed in the error message to help narrow down the possible culprits.~~
+
+<u>TryGet Error</u><br>
+Check your spelling and possibly the class name.
 
 <u>Hovering over Shade Snake does not give a pop-up of Shade Serpent. Instead, the html tag is shown on the card description</u><br>
 Check the spelling. `<card=[GUID name].[card name]>` with no spaces around the equal sign.
@@ -392,6 +387,38 @@ Use the unity explorer to make sure that the `ally` in Shade Snake's effect is s
 ![Tutorial2-8 Snakemancer](https://github.com/rspforhp/WildfrostModdingDocumentation/assets/160648273/2049847a-24eb-4bb4-8761-1596c089fe0f)
 
 ***
+
+# Unloading
+
+Now that the cards work as intended, there is still an issue remaining: unloading the mod may crash the game when starting a new run if you do not exit the application in between. This is because unloading removes cards from the reward pools, but there is still a gap in the pools of where they once were. To fix this, call this method in your `Unload` method.
+
+```C#
+//Call this method in Unload.
+public void UnloadFromClasses()
+{
+    List<ClassData> tribes = AddressableLoader.GetGroup<ClassData>("ClassData");
+    foreach(ClassData tribe in tribes)
+    {
+        if (tribe == null || tribe.rewardPools == null) { continue; } //This isn't even a tribe; skip it.
+
+        foreach(RewardPool pool in tribe.rewardPools)
+        {
+            if (pool == null) { continue; }; //This isn't even a reward pool; skip it.
+
+            pool.list.RemoveAllWhere((item) => item == null || item.ModAdded == this); //Find and remove everything that needs to be removed.
+        }
+    }
+}
+```
+
+To ensure it worked, build the solution, open the game. Then use the command `Inspect ClassData Magic` to view the Shademancer class. Check its reward pools and find the Shade Serpent. Now, unload the mod, and click the green "Update displayed values" button to update that list. The Shade Serpent should be gone and there should be no `null` in the list. If that is correct, good job! You have successfully unloaded your mod. (Be sure to remember that changing vanilla status effects/cards may need to be reverted when unloading).
+
+---
+
+![image](https://github.com/user-attachments/assets/db95cb67-e227-425f-b81a-cec4e8aee9bb)
+
+
+---
 
 ### Addendum 2: Debugging 
 
