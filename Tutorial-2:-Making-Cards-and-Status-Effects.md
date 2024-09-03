@@ -39,7 +39,7 @@ protected override void Unload()
 public override List<T> AddAssets<T, Y>()   //AddAssets is called somewhere inside base.Load(). It is called multiple times, and each time T and Y are different DataFile and DataFileBuilders
 {
     if (assets.OfType<T>().Any())           //Checks if assets has any builders of the corresponding type. 
-        Debug.LogWarning($"[{Title}] adding {typeof(Y).Name}s: {assets.OfType<T>().Select(a => a._data.name).Join()}"); //Debug statement
+        Debug.LogWarning($"[{Title}] adding {typeof(Y).Name}s: {assets.OfType<T>().Count()}"); //Debug statement
     return assets.OfType<T>().ToList();     //Return the correct builders.
 }
 ```
