@@ -6,29 +6,21 @@ Welcome back modders! The goal of this tutorial is to create a charm and keyword
 
 ## Setup
 
-The set-up will be very similar to the previous tutorial: override `Load()` and `Unload()`, create lists for each used builder class (even if this case only requires one of each), and load them all in an overridden `AddAssets` (see below). The data types being loaded here are `KeywordData`, `CardUpgradeData`, and `StatusEffectData`, and we will use their corresponding builder.
+The set-up will be very similar to the previous tutorial: override `Load()` and `Unload()`, and load them all in an overridden `AddAssets` (see below). The data types being loaded in this tutorial are `KeywordData`, `CardUpgradeData`, and `StatusEffectData`.
 
 ```C#
+//Credits to Hopeful for this method
 public override List<T> AddAssets<T, Y>()
 {
-    var typeName = typeof(Y).Name;
-    switch (typeName)
-    {
-        case nameof(CardUpgradeData):
-            return cardUpgrades.Cast<T>().ToList();  //Loads crowns and charms
-        case nameof(KeywordData):
-            return keywords.Cast<T>().ToList();      //Loads keywords
-        case nameof(StatusEffectData):
-            return statusEffects.Cast<T>().ToList(); //Loads status effects
-        default:
-            return null;
-    }
+    if (assets.OfType<T>().Any())
+        Debug.LogWarning($"[{Title}] adding {typeof(Y).Name}s: {assets.OfType<T>().Count()}");
+    return assets.OfType<T>().ToList();
 }
 ```
 
 ## Helper Methods
 
-This tutorial will use two helper methods: `TryGet` and `SStack`. Both have been defined and explained in [Tutorial 2](https://github.com/rspforhp/WildfrostModdingDocumentation/wiki/Tutorial-2:-Making-Cards-and-Status-Effects). They are written below for your convenience. In addition, a third helper method is included, `TStack`, but not used.
+This tutorial will use two helper methods: `TryGet` and `SStack`. Both have been defined and explained in [Tutorial 2](https://github.com/rspforhp/WildfrostModdingDocumentation/wiki/Tutorial-2:-Making-Cards-and-Status-Effects). They are written below for your convenience. In addition, a third helper method is included, `TStack`, but not used. 
 
 ```C#
 private T TryGet<T>(string name) where T : DataFile
@@ -53,13 +45,12 @@ private CardData.TraitStacks TStack(string name, int amount) => new CardData.Tra
 
 # Keywords
 
-The `KeywordData` only holds the name, description, and how to display those things. We will be able to see this keyword in action once we make the charm. So, the implementation is straightforward. Define the list `keywords` as a `List<KeywordDataBuilder>` outside of any methods (just like how `cards` and `statusEffects` were defined in the prior tutorial, not shown). Then, write some code that builds your keyword. **IMPORTANT**: keyword names are forced to be lowercase, so our name will be `glacial` instead of `Glacial`.
+The `KeywordData` only holds the name, description, and how to display those things. We will be able to see this keyword in action once we make the charm. So, the implementation is straightforward. Then, write some code that builds your keyword. **IMPORTANT**: keyword names are forced to be lowercase, so our name will be `glacial` instead of `Glacial`.
 
 ```C#
 //Code is part of the CreateModAssets() or similar. This code must run before base.Load() in Load().
-keywords = new List<KeywordDataBuilder>();
 
-keywords.Add(
+assets.Add(
     new KeywordDataBuilder(this)
     .Create("glacial")                               //The internal name for the upgrade.
     .WithTitle("Glacial")                            //The in-game name for the upgrade.
@@ -76,10 +67,10 @@ For extra flair, you can also add something like `PanelSprite("Images/picture.pn
 
 # Card Upgrades (Charms)
 
-The `CardUpgradeData` contains information on changing simple attributes (hp, damage, counter) as well as adding new ones (traits, status effects, attack effects). We will settle for just adding a starting effect, but might as well test a few properties to make sure everything is working here. (We could make glacial as a trait. Traits are best used for attaching multiple effects and/or dealing with contradictory effects like aimless and barrage. In this scenario, the choice is irrelevant, so... path of least resistance.)
+The `CardUpgradeData` contains information on changing simple attributes (hp, damage, counter) as well as adding new ones (traits, status effects, attack effects). We will settle for just adding a starting effect, but might as well test a few properties to make sure everything is working here. (We could make glacial as a trait. Traits are best used for attaching multiple effects and/or dealing with contradictory effects like aimless and barrage. In this scenario, the choice is irrelevant, so... path of least resistance. See the [TraitDataBuilder page](https://github.com/rspforhp/WildfrostModdingDocumentation/wiki/TraitDataBuilder) for more details on making traits).
 
 ```C#
-cardUpgrades.Add(
+assets.Add(
     new CardUpgradeDataBuilder(this)                                     
     .CreateCharm("CardUpgradeGlacial")                    //Internally named as CardUpgradeGlacial, sets its type to charm, and adds it to the general pool
     .WithType(CardUpgradeData.Type.Charm)                 //Not needed since we used CreateCharm (why did I put this here :/). If we do not want the charm in the general pool, you would have to use this method to make the upgrade a charm.
@@ -165,12 +156,10 @@ public class StatusEffectMeldXandY : StatusEffectData
 We will extend the class `StatusEffectData`. In a past draft of this tutorial, `StatusEffectApplyX` was used as the base class, but it turns out we are not using any characteristics of that class. Generally, `StatusEffectApplyX` or its derived classes are great to extend because of their helper methods/variables `applyToFlags` and the established framework.
 <!---We make a new class that extends `StatusEffectApplyX`. The reasoning behind this is that this class was made to be as general as possible. So unless the effect is a status, it will almost always derive from `StatusEffectApplyX` or its subclasses.-->
 
-Our class behaves similarly to `StatusEffectApplyXWhenYAppliedTo` except we have two X's (the snow and frost statuses) and two Y's (the types "snow" and "frost"). Before any status is applied any target, our glacial status will check: (1) whether the applier is this card, (2) whether the effect is what we care about, (3) the effect is not marked. If all of this is satisfied, `RunApplyStatusEvent` gives the green light to invoke `OnApplyStatus`, which activates the `Run` method. Great. So, what does the implementation look like?
+Our class behaves similarly to `StatusEffectApplyXWhenYAppliedTo` except we have two X's (the snow and frost statuses) and two Y's (the types "snow" and "frost"). Before any status is applied any target, our glacial status will check: (1) whether the applier is this card, (2) whether the effect is what we care about, and (3) the effect is not marked. If all of this is satisfied, `RunApplyStatusEvent` gives the green light to invoke `OnApplyStatus`, which activates the `Run` method. Great. So, what does the implementation look like?
 
 ```C#
-statusEffects = new List<StatusEffectDataBuilder>();
-
-statusEffects.Add(
+assets.Add(
     new StatusEffectDataBuilder(this)
     .Create<StatusEffectMeldXandY>("Apply Equal Snow And Frost")                    //Internal name
     .WithCanBeBoosted(false)                                                        //Lumin Vase will not double this.
@@ -251,4 +240,32 @@ The image path given to the card script does not lead anywhere. Either the image
 ![Tutorial 3-5 Party](https://github.com/rspforhp/WildfrostModdingDocumentation/assets/160648273/27e69768-f7cf-4eb4-a1bb-e3d0102b2094)
 ***
 
-If you want to do more complicated stuff than just adding content, just ask it in the #Mod-development channel on the Wildfrost Discord and see what happens!
+# Unloading
+
+Like the previous tutorial, have the `UnloadFromClasses()` on hand to clean out the charm reward pool.
+```C#
+//Call this method in your Unload method.
+public void UnloadFromClasses()
+{
+    List<ClassData> tribes = AddressableLoader.GetGroup<ClassData>("ClassData");
+    foreach (ClassData tribe in tribes)
+    {
+        if (tribe == null || tribe.rewardPools == null) { continue; } //This isn't even a tribe; skip it.
+
+        foreach (RewardPool pool in tribe.rewardPools)
+        {
+            if (pool == null) { continue; }; //This isn't even a reward pool; skip it.
+
+            pool.list.RemoveAllWhere((item) => item == null || item.ModAdded == this); //Find and remove everything that needs to be removed.
+        }
+    }
+}
+```
+
+To test this method is running correctly. Build the solution, run the game, and find your way to the GeneralCharmPool via `inspect ClassData Magic`. You should see the glacial charm there. Unload your mod, "Update displayed values", and verify that the charm has disappeared and was **not** replaced with a `null` or `destroyed`.
+
+# Final Remarks
+
+With this tutorial complete, you should be ready to make your own cards, if you have not done so already. It may also be time to go back to [Basic Project Setup](https://github.com/rspforhp/WildfrostModdingDocumentation/wiki/Basic-project-setup) and publicize your assembly. 
+
+These tutorials are meant to be a solid starting point. Feel free to start trying out stuff beyond what's written here. If you have an idea that you are not sure where to start, just ask it in the #Mod-development channel on the Wildfrost Discord and see what happens!
