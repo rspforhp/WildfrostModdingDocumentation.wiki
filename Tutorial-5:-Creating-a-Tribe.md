@@ -24,34 +24,21 @@ There will be a focus on drawing cards.
 ## Setup
 
 We will follow a setup similar to Tutorials [2](https://github.com/rspforhp/WildfrostModdingDocumentation/wiki/Tutorial-2:-Making-Cards-and-Status-Effects) and [3](https://github.com/rspforhp/WildfrostModdingDocumentation/wiki/Tutorial-3:-Making-Charms-and-Keywords).
-The `Load` method will call a `CreateModAssets` method to make our builders.
-Then, all of the builders will load their respective data into the game using the `AddAssets` method.
-A standard `AddAssets` method for this type of mod likely loads in these five data files: `CardData`, `CardUpgradeData`, `StatusEffectData`, `GameModifierData`, and `ClassData`.
-This tutorial will only use three of them.
-For your convenience, the method is provided below.
-Feel free to comment out the lists you are not using.
+The `Load` method will call the `CreateModAssets` method for each unique asset type.
+This tutorial will only use three of them: `CardData`, `CardUpgradeData`, and `ClassData`.
+Assuming you have publicized your assembly, a better version of `AddAssets` is provided below.
+
 ```C#
-//Don't forget to define cards, cardUpgrades, statusEffects, bells, and tribes as class fields.
+//Credits to Hopeful for this method
 public override List<T> AddAssets<T, Y>()
 {
-    var typeName = typeof(Y).Name;
-    switch (typeName)
-    {
-        case nameof(CardData):
-            return cards.Cast<T>().ToList();
-        case nameof(CardUpgradeData):
-            return cardUpgrades.Cast<T>().ToList();
-        case nameof(StatusEffectData):
-            return statusEffects.Cast<T>().ToList();
-        case nameof(GameModifierData):                //Game Modifiers take the form of bells, both sun and gloom.
-            return bells.Cast<T>().ToList();
-        case nameof(ClassData):                       //To avoid confusion with C# classes, the word "tribe" will be used to talk about an instance of ClassData.
-            return tribes.Cast<T>().ToList();
-        default:
-            return null;
-    }
+    if (assets.OfType<T>().Any())
+        Debug.LogWarning($"[{Title}] adding {typeof(Y).Name}s: {assets.OfType<T>().Select(a => a._data.name).Join()}");
+    return assets.OfType<T>().ToList();
 }
 ```
+This version of `AddAssets` prints the card/charm/tribe name into the debug log rather than the count, providing more detailed information than the prior one.
+
 
 ### Helper Methods I
 The helper methods from [Tutorial 2](https://github.com/rspforhp/WildfrostModdingDocumentation/wiki/Tutorial-2:-Making-Cards-and-Status-Effects) will be used again (`TryGet`, `TStack`, `SStack` and `StatusCopy`).
@@ -84,8 +71,10 @@ Since we are making only one tribe, the method `TribeCopy` is a bit overkill, bu
 
 The next method is one used for unloading.
 Whenever a mod unloads, all `DataFile` instances are erased from the game; however, their spot in arrays and lists are never scrubbed.
-This leaves many `null` references in a couple places, so we will use `RemoveNulls` to clean arrays whenever we unload.
-If we were adding cards/charms to base game reward pools, it is recommended to remove the nulls in those reward pools after unloading.
+This leaves many `null` references in a couple places.
+For reward pools, we have `UnloadFromClasses` from prior tutorials.
+For more specific spots, we can use `RemoveNulls` to clean arrays whenever we unload.
+Use `UnloadFromClasses` to remove `null`s from all the reward pools, and `RemoveNulls` for things like trait overrides and the tribe list for the standard game mode.
 
 ```C#
 internal T[] RemoveNulls<T>(T[] data) where T : DataFile
@@ -96,7 +85,7 @@ internal T[] RemoveNulls<T>(T[] data) where T : DataFile
 }
 ```
 
-Finally, a tribe involves making many lists of `DataFile`'s with each one using `Get`/`TryGet` multiple times.
+Finally, a tribe involves making many lists of `DataFile`'s with each one using `TryGet` multiple times.
 So, `DataList` is made to make the code look as clean and readable as possible.
 
 ```C#
@@ -109,10 +98,9 @@ Since we have `TribeCopy`, we can make a barebones tribe very quickly.
 Something like this will give us a clunkmaster tribe with a unique flag.
 
 ```C#
-//cards, cardUpgrades, statusEffects, bells, and tribes are initialized and declared somewhere outside of this method.
 private void CreateModAssets()
 {
-    tribes.Add(TribeCopy("Clunk", "Draw")                   //Snowdweller = "Basic", Shadmancer = "Magic"
+    assets.Add(TribeCopy("Clunk", "Draw")                   //Snowdweller = "Basic", Shadmancer = "Magic"
         .WithFlag("Images/DrawFlag.png")                    //Loads your DrawFlag.png in your Images subfolder of your mod folder
         .WithSelectSfxEvent(FMODUnity.RuntimeManager.PathToEventReference("event:/sfx/card/draw_multi"))    //Shuffling sound
                                                             //The above line may need one of the FMOD references
@@ -140,7 +128,7 @@ In addition, create a static class field named `instance` that tracks of the ins
 The code will be a part of the `Load` and `Unload` methods, shown below.
 
 ```C#
-public static Tutorial5 instance; //Instead of Wildfrost, you should put the name of the class that derives from WildfrostMod.
+public static Tutorial5 instance; //Instead of Tutorial5, you should put the name of your main class.
 
 public override void Load()
 {
@@ -157,6 +145,7 @@ public override void Unload()
 
         GameMode gameMode = Get<GameMode>("GameModeNormal");
         gameMode.classes = RemoveNulls(gameMode.classes); //Without this, a non-restarted game would crash on tribe selection
+        UnloadFromClasses()                               //This tutorial doesn't need it, but it doesn't hurt to clean the pools
 }
 ```
 
@@ -179,7 +168,7 @@ This ends up being `References.Player` when the game begins.
 There are things that could be changed here, such as hand size and companion limit, but we will settle on just changing the name.
 
 ```C#
-tribes.Add(TribeCopy("Clunk", "Draw")
+assets.Add(TribeCopy("Clunk", "Draw")
     .WithFlag("Images/DrawFlag.png")
     .WithSelectSfxEvent(FMODUnity.RuntimeManager.PathToEventReference("event:/sfx/card/draw_multi"))
     .SubscribeToAfterAllBuildEvent(   //New lines start here
@@ -248,7 +237,7 @@ private CardScript AddRandomCounter(int min, int max) //Increase counter by a ra
 With all of this in mind, we will clone Needle and the Frost Muncher and edit their copies into leaders. The code should be short work given knowledge above and from past tutorials.
 
 ```C#
-cards.Add(CardCopy("Ruckus", "needleLeader")
+assets.Add(CardCopy("Ruckus", "needleLeader")
     .WithCardType("Leader")
     .FreeModify(                               //Depending on what you are making, FreeModify might be replaced with SubscribeToAfterAllBuildEvent
     (data) =>                                  //data is assumed to be CradData
@@ -263,7 +252,7 @@ cards.Add(CardCopy("Ruckus", "needleLeader")
     })
 );
 
-cards.Add(CardCopy("TrueFinalBoss6", "muncherLeader")
+assets.Add(CardCopy("TrueFinalBoss6", "muncherLeader")
     .WithCardType("Leader")
     .SetStats(8,5,5)
     .FreeModify(
@@ -365,7 +354,7 @@ Example code is listed in the drop-down below.
 
 ```C#
 //In the CreateModAssets method
-cards.Add(CardCopy("Wrenchy", "superMuncher")
+assets.Add(CardCopy("Wrenchy", "superMuncher")
     .WithTitle("Super Muncher")
     .FreeModify(
     (data) =>
@@ -374,7 +363,7 @@ cards.Add(CardCopy("Wrenchy", "superMuncher")
     })
 );
 
-cardUpgrades.Add(new CardUpgradeDataBuilder(this)
+assets.Add(new CardUpgradeDataBuilder(this)
     .Create("CardUpgradeSuperDraw")                          //CreateCharm adds the charm to the general charm pool.
     .WithType(CardUpgradeData.Type.Charm)                    //These two lines are used instead of CreateCharm.
     .WithTitle("Quickdraw Charm")                            
@@ -420,10 +409,10 @@ data.startingInventory = inventory;
 
 ## Reward Pools
 It is time to add our own reward pools. 
-Opening the `RewardPool` class, we see that there is not much auxiliary things here.
+Opening the `RewardPool` class, we see that there is not too much things here.
 The `list` field is the cards/charms/modifiers that are in the pool, `copies` denote how many of each card is in the pool, and `type` tells the game what type of pool this is (so that events take from the correct pool).
 There is a strange `enum` here that is never used anywhere (possibly a early implementation idea), so we will ignore it.
-We also see that `RewardPool` derives from `ScriptableObject`, just like scripts.
+We also see that `RewardPool` derives from `ScriptableObject`, just like scripts and inventories.
 Since we will make three reward pools, we will make a helper method to save some lines.
 
 <a href="url"><img src=https://github.com/user-attachments/assets/4398b21b-afcd-44a1-a5e3-fa5d5cc694cf  width="600" height="300"></a>
