@@ -1,11 +1,14 @@
-By: @Hopeless_phan 
+By
+: @Hopeless_phan (
+<img width="20" alt="Fury" vertical-align: bottom src="https://github.com/user-attachments/assets/3834682d-31f4-47ea-9dce-6cb0b539f54b">
+)
 
 For the best experience, see the original pdf here: 
 [Tutorial - Using Addressables.pdf](https://github.com/user-attachments/files/16923411/Tutorial.-.Using.Addressables.pdf)
 
 
 # 0. Why use Addressables?
-It can initialise assets asynchronously in the background, and stores Unity-type objects like Sprites and CardData. This means multiple mods can initialise at the same time without stealing 10 seconds (or minutes if you don't have the Harmony Suppressor subscribed. See section [[#4.2 Harmony Suppressor's code]]). However, this comes with the downside that they can get a bit large.
+It can initialise assets asynchronously in the background, and stores Unity-type objects like Sprites and CardData. This means multiple mods can initialise at the same time without stealing 10 seconds (or minutes if you don't have the Harmony Suppressor subscribed. See section [Section 4.2](https://github.com/rspforhp/WildfrostModdingDocumentation/wiki/Tutorial-6:-Using-Addressables#42-harmony-suppressors-code)). However, this comes with the downside that they can get a bit large.
 
 In this tutorial, we won't be exploring ways to use Addressables asynchronously. You will still be able to see the difference, especially if your mod has many image files.
 
@@ -37,7 +40,11 @@ Run the installer and you will be asked which components to include. Be sure **
 
 
 ## 1.2 Download Unity Hub
-If you tried to open Unity before this step, you'd come across an error stating you don't have a valid Unity Editor license. ![[Pasted image 20240903184313.png|300]]
+If you tried to open Unity before this step, you'd come across an error stating you don't have a valid Unity Editor license. 
+
+<img width="300" alt="Pasted image 20240903185703" src="https://github.com/user-attachments/assets/b3a8b133-0ef9-4c52-8c39-79d550cb4d8a">
+
+
 Not to worry, as you can get a personal license for free just by creating a Unity account and signing into it via the [Unity Hub](https://unity.com/download). When you reach this point in setting up Unity Hub, select **Locate existing installation** and find the Unity executable from the previous step.
 
 <img width="400" alt="Pasted image 20240903185703" src="https://github.com/user-attachments/assets/2dbf2d79-acf4-4ba7-9811-2cbc2d73efa3">
@@ -217,7 +224,7 @@ If you did it correctly, you'll see an arrow next to the files indicating they e
 
 
 ## 3.2 Create Sprite Atlases
-If you installed the **2D Sprite** package from the previous [[#2.2 Required Unity Packages|Section 2.2]], you'll be able to find new **Create Assets Menus**, specifically for Sprite Atlases.
+If you installed the **2D Sprite** package from the previous [Section 2.2](https://github.com/rspforhp/WildfrostModdingDocumentation/wiki/Tutorial-6:-Using-Addressables#22-required-unity-packages), you'll be able to find new **Create Assets Menus**, specifically for Sprite Atlases.
 
 <img width="500" alt="Pasted image 20240908220447" src="https://github.com/user-attachments/assets/59a71299-6d30-4da3-aad9-e13fecc59af4">
 
@@ -297,7 +304,7 @@ public override void Load()
 > <u>"Failed to read data for the AssetBundle ...":</u>
 > If you get this error, what most likely happened is it couldn't find the bundle file. This happens if its path in the catalog points to the wrong place.
 > 
-> Check that you set it right from Unity Explorer. Search for the **Addressables** class and find the `ResourceLocationMap` that corresponds to yours. Check the value of one of its bundle's Locations - if it's wrong, fix the `Load Path` as in [[#2.4 Create Addressables Profile for your Mod|Section 2.4]] 
+> Check that you set it right from Unity Explorer. Search for the **Addressables** class and find the `ResourceLocationMap` that corresponds to yours. Check the value of one of its bundle's Locations - if it's wrong, fix the `Load Path` as in [Section 2.4](https://github.com/rspforhp/WildfrostModdingDocumentation/wiki/Tutorial-6:-Using-Addressables#24-create-addressables-profile-for-your-mod)
 
 <img width="888" alt="Pasted image 20240909005552" src="https://github.com/user-attachments/assets/8e6a68cf-4ce3-409d-8f9a-cbc9e10d58a9">
 
