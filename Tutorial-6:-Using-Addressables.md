@@ -31,9 +31,9 @@ For the best experience, see the original pdf here:
 > </details>
 
 # 0. Why use Addressables? <a name=0></a>
-It can initialise assets asynchronously in the background, and stores Unity-type objects like Sprites and CardData. This means multiple mods can initialise at the same time without stealing 10 seconds (or minutes if you don't have the Harmony Suppressor subscribed. See [Section 4.2](#4.2)). However, this comes with the downside that they can get a bit large.
+It can initialise assets asynchronously in the background, and stores Unity-type objects like Sprites and CardData. This means multiple mods can initialise at the same time without stealing 10 seconds (or minutes if you don't have the Harmony Suppressor subscribed. See [Section 4.2](#4.2)). However, this comes with the downside that the process of first building addressables can be slow.
 
-In this tutorial, we won't be exploring ways to use Addressables asynchronously. You will still be able to see the difference, especially if your mod has many image files.
+In this tutorial, we won't be exploring ways to use Addressables asynchronously. You will still be able to see the difference, especially if your mod has many image files. We _will_ look at using Sprite Atlases (or spritesheets) to compress 70MB of images to 8MB.
 
 <!--
 > [!Summary]- Table of contents
@@ -249,7 +249,7 @@ If you did it correctly, you'll see an arrow next to the files indicating they e
 
 
 ## 3.2 Create Sprite Atlases <a name=3.2></a>
-If you installed the **2D Sprite** package from the previous [Section 2.2](#2.2), you'll be able to find new **Create Assets Menus**, specifically for Sprite Atlases.
+If you installed the **2D Sprite** package from the previous [Section 2.2](#2.2), you'll be able to find new **Create Assets Menus**, specifically for Sprite Atlases. These are important for reducing the number of image files you're storing, hence total size, by packaging them into a few sheets.
 
 <img width="500" alt="Pasted image 20240908220447" src="https://github.com/user-attachments/assets/59a71299-6d30-4da3-aad9-e13fecc59af4">
 
@@ -261,9 +261,11 @@ Preview it with **Pack Preview** to make sure it's good. If so, select the **Add
 
 > [!Note] 
 > <u>Transparent padding is preserved</u>
-> Even without tight packing, the transparent padding of your sprites will still be cut out. They'll be readded when you retrieve them from the atlas, so no changes should be necessary assuming they normally fit ingame.
+> Even with the **tight packing** option disabled, the transparent padding of your sprites will still be cut out. They'll be readded when you retrieve them from the atlas, so no changes should be necessary assuming they normally fit ingame.
 
-
+> [!Warning]
+> <u>Don't include the original image/sprites with sprite atlases</u>:
+> Once you've set a sprite atlas addressable, remember to remove the original sprites/textures from the addressable group. Forgetting this can cause the bundle size to grow from 8MB up to 100MB!
 
 
 <div style='page-break-after: always;'></div>
