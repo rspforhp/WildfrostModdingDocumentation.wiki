@@ -2,6 +2,8 @@
 
 ### [Basic Project Setup](https://github.com/rspforhp/WildfrostModdingDocumentation/wiki/Basic-project-setup)
 
+### [Advanced Project Setup](https://github.com/rspforhp/WildfrostModdingDocumentation/wiki/Advanced-Project-Setup)
+
 ---
 
 ### [Builders](https://github.com/rspforhp/WildfrostModdingDocumentation/wiki/Builders)
