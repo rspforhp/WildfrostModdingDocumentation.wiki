@@ -1,0 +1,1 @@
+If you want to contribute or need support, join the [Wildfrost Discord](https://discord.gg/wildfrost)
