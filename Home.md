@@ -7,7 +7,8 @@
     <tr>
         <td>
           
-**Getting Started**</td>
+**Getting Started**
+	</td>
         <td colspan=2>
             <li/> [Basic Project Setup](https://github.com/rspforhp/WildfrostModdingDocumentation/wiki/Basic-project-setup)
             <li/> [Advanced Project Setup](https://github.com/rspforhp/WildfrostModdingDocumentation/wiki/Advanced-Project-Setup)
@@ -16,7 +17,8 @@
     <tr>
         <td>
         
-[**Builders**](https://github.com/rspforhp/WildfrostModdingDocumentation/wiki/Build)</td>
+[**Builders**](https://github.com/rspforhp/WildfrostModdingDocumentation/wiki/Build)
+	</td>
         <td>
             <li/> BattleDataBuilder
             <li/> BossRewardDataBuilder
@@ -41,25 +43,28 @@
     <tr>
         <td>
     
-**Tutorials**</td>
+**Tutorials**
+	</td>
         <td colspan=2>
-            <b/> Written Tutorials
+            <b> Written Tutorials </b>
             <li/> [0: Inspecting the Game Data [Mandatory]](https://github.com/rspforhp/WildfrostModdingDocumentation/wiki/Tutorial-0:-Inspecting-In-and-Out-of-the-Game)
             <li/> [1: Making a Basic Mod](https://github.com/rspforhp/WildfrostModdingDocumentation/wiki/Tutorial-1:-Making-a-Basic-Mod-(Gameplay-Modifier))
+	    <li/> [2: Making Cards and Effects](https://github.com/rspforhp/WildfrostModdingDocumentation/wiki/Tutorial-2:-Making-Cards-and-Status-Effects)
             <li/> [3: Making Charms and Keywords](https://github.com/rspforhp/WildfrostModdingDocumentation/wiki/Tutorial-3:-Making-Charms-and-Keywords)
             <li/> [4: Harmony Patching](https://github.com/rspforhp/WildfrostModdingDocumentation/wiki/Tutorial-4:-Patching-Methods)
             <li/> [5: Making a Tribe](https://github.com/rspforhp/WildfrostModdingDocumentation/wiki/Tutorial-5:-Creating-a-Tribe)
             <li/> [6: Using Addressables <img width="20" alt="Fury" vertical-align: bottom src="https://github.com/user-attachments/assets/3834682d-31f4-47ea-9dce-6cb0b539f54b">](https://github.com/rspforhp/WildfrostModdingDocumentation/wiki/Tutorial-6:-Using-Addressables)
             <br>
             <br>
-            <b/> Video Tutorials
+            <b> Video Tutorials </b>
             <li/>[How to Make a Translation Mod for Wildfrost (by @Herebin / Henrique Sabino)](https://www.youtube.com/watch?v=UVjIZxRRExg&ab_channel=HenriqueSabino)
         </td>
     </tr>
     <tr>
         <td>
 
-**External Links**</td>
+**External Links**
+	</td>
         <td colspan=2>
             <li/> [Data References](https://github.com/rspforhp/WildfrostModdingDocumentation/wiki/Vanilla-References)
             <li/> [Harmony Patching API](https://harmony.pardeike.net/articles/patching.html)
@@ -68,4 +73,3 @@
     </tr>
 </table>
 </div>
-
