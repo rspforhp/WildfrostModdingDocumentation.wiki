@@ -115,7 +115,43 @@ Once you had your fun, close the game and return to Visual Studio. It's time to 
 
 # StatusEffectData and StatusEffectDataBuilder
 
-Status effects can be placed on cards in two ways: `attackEffects` (the status effect will be applied to the target) or `startWithEffects` (the status effect is on your card already). For units, the overwhelming majority of unit effects are `startWithEffects`, even ones that clearly apply status effects to targets (e.g. Snobble uses a `startWithEffect`). `attackEffects` are commonly used for item cards or for applying simple statuses like snow, shroom, etc. For our purposes, both of our cards clearly have a `startWithEffect`, so that's what we will be focusing on. The act of creating status effects changes based on what is available in the vanilla game. 
+Status effects can be placed on cards in two ways: 
+* `attackEffects`: the status effect will be applied onto the card's target; OR 
+* `startWithEffects`: the status effect starts applied on the card, and [may apply another effect to some specified targets](#StatusEffectApplyX).
+
+Most classes of StatusEffects derive from one of **three** main classes: `StatusEffectApplyX`, `StatusEffectInstant`, and `StatusEffectData`. (Less used are `StatusEffectOngoing` for temporary stat changes, `StatusEffectReaction` for conditional triggers, `StatusEffectWhileActiveX` for temporary effects)
+
+## StatusEffectApplyX
+When these effects are applied on a card, _and_ some condition is met, it will apply an effect to another card. If your effect sounds like _"When X happens, this card applies Y to Z"_, it'll usually derive from `StatusEffectApplyX`.
+
+99% of the time, these should be used as `startWithEffects` <br>
+Example: [Blunky](https://docs.google.com/spreadsheets/d/1YGf_4x-XcwxzF31fXmWUjwjb-sCV7G5s_ues02ruWo0/edit?gid=974113426#gid=974113426&range=33:33) uses the `startWithEffect` [When Deployed Apply Block To Self](https://docs.google.com/spreadsheets/d/1YGf_4x-XcwxzF31fXmWUjwjb-sCV7G5s_ues02ruWo0/edit?gid=0#gid=0&range=435:435), which has the class `StatusEffectApplyXWhenDeployed`
+
+> [!tip]
+> Effects that happen when a card attacks are still `startWithEffects` (and are usually `StatusEffectApplyXOnCardPlayed`)<br>
+> Unless they're meant to apply to the whatever it attacks. In that case directly use the `effectToApply` as an `attackEffect`.
+
+## StatusEffectInstant
+When these effects are applied on a card, it will immediately do something to the card, then remove itself. These are useful for when you run specific code once instead of over multiple turns.
+
+**100%** of the time, these should be used as `attackEffects`, _OR_ the `effectToApply` of a `StatusEffectApplyX`<br>
+Example 1: [Flamewater](https://docs.google.com/spreadsheets/d/1YGf_4x-XcwxzF31fXmWUjwjb-sCV7G5s_ues02ruWo0/edit?gid=974113426#gid=974113426&range=76:76) uses the `attackEffect` [Increase Attack](https://docs.google.com/spreadsheets/d/1YGf_4x-XcwxzF31fXmWUjwjb-sCV7G5s_ues02ruWo0/edit?gid=0#gid=0&range=89:89), which has the class `StatusEffectInstantIncreaseAttack`.
+
+
+Example 2: [Lil' Berry](https://docs.google.com/spreadsheets/d/1YGf_4x-XcwxzF31fXmWUjwjb-sCV7G5s_ues02ruWo0/edit?gid=974113426#gid=974113426&range=231:231) uses the `startWithEffect` [When Healed Apply Attack To Self](https://docs.google.com/spreadsheets/d/1YGf_4x-XcwxzF31fXmWUjwjb-sCV7G5s_ues02ruWo0/edit?gid=0#gid=0&range=480:480), which when healed applies the **Increase Attack** effect from Example 1.
+
+
+> [!tip]
+> Even though Flamewater (and most items) has no attack, the act of _playing them against a card (target)_ is enough to apply their `attackEffect` on the target.
+
+
+## StatusEffectData
+When these effects are applied on a card, it will change the card's behaviour in some way as long as it stays on the card. This the parent class of statuses like Snow, Spice, Shroom, or non-statuses like Noomlin's `StatusEffectFreeAction`. If your effect can read like "Apply X", then use this as an `attackEffect`. But usually if you want these to do something on your card, you'd set them as a `startWithEffect`.
+
+*** 
+
+For units, the overwhelming majority of unit effects are `startWithEffects`, even ones that clearly apply status effects to targets (e.g. Snobble uses a `startWithEffect`). `attackEffects` are commonly used for item cards or for applying simple statuses like snow, shroom, increase attack, etc. For our purposes, both of our cards clearly have a `startWithEffect`, so that's what we will be focusing on. The act of creating status effects changes based on what is available in the vanilla game. 
+
 
 ## Helper Methods
 Before we make the effects, we should make useful helper methods. The following lines are useful for shortening the code and making it look nice. 
@@ -151,6 +187,7 @@ private StatusEffectDataBuilder StatusCopy(string oldName, string newName)
 {
     StatusEffectData data = TryGet<StatusEffectData>(oldName).InstantiateKeepName();
     data.name = GUID + "." + newName;
+    data.targetConstraints = new TargetConstraint[0];
     StatusEffectDataBuilder builder = data.Edit<StatusEffectData, StatusEffectDataBuilder>();
     builder.Mod = this;
     return builder;
