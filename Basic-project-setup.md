@@ -21,11 +21,18 @@ Optionally, you would also want to install "Game Development with Unity" though 
 ---
 
 ## New Project/Solution
-In your prefered IDE(Visual Studio/Jetbrains Rider) create a project with such settings
-
-
+In your prefered IDE(Visual Studio/Jetbrains Rider) create a solution with such settings
 
 ![image](https://github.com/rspforhp/WildfrostModdingDocumentation/assets/39800618/99c01f35-c701-4ae0-8fd8-8f63c29e1a77) 
+
+or a project from this template
+
+<img width="700" src="https://github.com/user-attachments/assets/f2e05abf-7d3c-4cd0-8d3e-7ca379a1b7dc">
+
+
+> [!warning]
+> The project has to have these **exact** settings. It must be a **Class Library** that targets **.NET Framework 4.7.2**, not .NET or .NET Standard
+
 
 ***
 
@@ -33,6 +40,10 @@ Your IDE should look something like this
 
 
 ![image](https://github.com/rspforhp/WildfrostModdingDocumentation/assets/39800618/78ddfc01-6917-4a25-8911-110bb6d83d6c)
+
+
+> [!tip]
+> For most cases, all your code should stay within the boundaries of this main class. That is, everything between the highlighted curly brackets `{ }`.
 
 ***
 
@@ -50,11 +61,30 @@ Trying to add those references will typically throw an error.
 
 ***
 
-Next we have to derive our main class from WildfrostMod. After deriving and implementing needed properties and a constructor we should be having something like this
+Next we have to _derive_ (or _extend_) our main class from the WildfrostMod class, by adding ` : WildfrostMod` after the name of the class. This allows us our class to _override_ (or _inherit_) properties that are needed for a WildfrostMod. For now, you'll immediately be hit with 4 errors:
+
+<img width="600" alt="Errors: OurMod doesn't implement inherited WildfrostMod properties" src="https://github.com/user-attachments/assets/9a5d537e-047c-4c99-85cf-92d8faacbab8">
 
 
+The way we implement these is by overriding those properties (by literally writing `override <name>` to override the `<name>` property). While it doesn't error, you'll also need to implement a special _constructor_. No need to worry what this means, other than that any code put here will always run when the game starts.
 
-![image](https://github.com/rspforhp/WildfrostModdingDocumentation/assets/39800618/c45c46e5-f88d-42bb-8256-aafccdfe7b1e)
+```cs
+public namespace ProjectName
+{
+   public class OurMod : WildfrostMod
+   {
+      // Our mod's constructor
+      public OurMod(string modDirectory) : base(modDirectory)
+      {
+      }
+      
+      public override string GUID => "yourName.wildfrost.projectName"; //[creator name].[game name].[mod name] is standard convention. LOWERCASE!
+      public override string[] Depends => new string[0]; //The GUID of other mods that must load before yours. Usually empty
+      public override string Title => "Mod title";
+      public override string Description => "Mod description";
+   }
+}
+```
 
 ***
 The `Title` and `Description` variables are the title and description of your mod respectively. As titles are not unique, the `GUID` (Globally Unique IDentifier) serves as the unique identifier for your mod. All builders will automatically prefix names with the `GUID`. The typical convention is [name].[game name].[mod name], so a card that you add in the game via CardDataBuilder is named [name].[game name].[mod name].[card name] internally. The `Depends` variable is used to list the other mods (by GUID) that your mod depends on. The game will ensure all mods listed in depends are loaded before yours.
