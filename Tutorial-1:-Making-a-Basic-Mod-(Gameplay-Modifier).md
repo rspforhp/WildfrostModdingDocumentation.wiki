@@ -64,6 +64,15 @@ Now, it's time to see if it works. Press Ctrl+B to build the project. This creat
 
 ![Tutorial1-4 BooshuMod](https://github.com/rspforhp/WildfrostModdingDocumentation/assets/160648273/20756af2-34d9-4a94-b791-48245abfbbcd)
 
+
+> [!Caution]
+> __"[Error] Couldn't extract exception string from exception of type TypeLoadException (another exception of class 'TypeLoadException' was thrown while processing the stack trace)"__
+> <br>
+> If an empty **Error** screen shows up ingame, or you get the above message in the console (from [Miya/Kopie's Console Mod](https://steamcommunity.com/sharedfiles/filedetails/?id=3151218291)), then you've used the wrong project settings. Go back to [the Basic Project Setup](https://github.com/rspforhp/WildfrostModdingDocumentation/wiki/Basic-project-setup#new-projectsolution) for the correct setup. Make sure to use **Class Library (.NET Framework)**!
+
+
+
+
 ***
 
 Yay! Let's turn it on and see if Booshu is big. If you go to the Pet House, we see its stats are unchanged. Looking at the log (see Console mod in [Tutorial 0](https://github.com/rspforhp/WildfrostModdingDocumentation/wiki/Tutorial-0:-Inspecting-In-and-Out-of-the-Game)), this is because the OnCardDataCreated was never called, otherwise you would see your debug statements. These card copies are never used in the game, so no one bothered to invoke OnCardDataCreated here.
