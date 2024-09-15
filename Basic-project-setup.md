@@ -2,8 +2,8 @@
 Table of Contents:
 - [Basic Setup](#basic-setup)
   * [Installing an IDE](#installing-an-ide)
-  * [New Project/Solution](#new-project-solution)
-  * [Add & Use References](#add---use-references)
+  * [New Project/Solution](#new-projectsolution)
+  * [Add & Use References](#add--use-references)
   * [Overriding the WildfrostMod](#overriding-the-wildfrostmod)
 - [Advanced Setup - Assembly Stripping](#advanced-setup---assembly-stripping)
 
@@ -105,7 +105,7 @@ public namespace ProjectName
       }
       
       public override string GUID => "yourName.wildfrost.projectName"; //[creator name].[game name].[mod name] is standard convention. LOWERCASE!
-      public override string[] Depends => new string[0]; //The GUID of other mods that must load before yours. Usually empty
+      public override string[] Depends => new string[] { }; //The GUIDs of other mods that must load before yours. Usually empty
       public override string Title => "Mod title";
       public override string Description => "Mod description";
    }
@@ -113,7 +113,9 @@ public namespace ProjectName
 ```
 
 ***
-The `Title` and `Description` variables are the title and description of your mod respectively. As titles are not unique, the `GUID` (Globally Unique IDentifier) serves as the unique identifier for your mod. All builders will automatically prefix names with the `GUID`. The typical convention is [name].[game name].[mod name], so a card that you add in the game via CardDataBuilder is named [name].[game name].[mod name].[card name] internally. The `Depends` variable is used to list the other mods (by GUID) that your mod depends on. The game will ensure all mods listed in depends are loaded before yours.
+The `Title` and `Description` variables are the title and description of your mod respectively. 
+As titles are not unique, the `GUID` (Globally Unique IDentifier) serves as the unique identifier for your mod. All builders will automatically prefix names with the `GUID`. The typical convention is [name].[game name].[mod name], so a card that you add in the game via CardDataBuilder is named [name].[game name].[mod name].[card name] internally. 
+The `Depends` variable is used to list the other mods (by GUID) that your mod depends on. The game will ensure all mods listed in depends are loaded before yours.
 
 Now we have a basic mod project all set up!
 Look at other pages for more tutorials.
