@@ -50,14 +50,26 @@ Your IDE should look something like this
 Firstly we have to add references to game dlls, press the "add reference..." button and locate them in `[GameRoot]/Modded/Wildfrost_Data/Managed` folder. 
 ([GameRoot] is usually `C:/Program Files (X86)/Steam/steamapps/common/Wildfrost`. 
 If not, you can figure out where [GameRoot] is by right-clicking Wildfrost on Steam and going to Properties > Installed Files > Browse.).
+
 The essential references are Assembly-CSharp.dll, 0Harmony.dll, DeadExtensions.dll, and the dlls starting with "Unity". You are recommended to add all of them EXCEPT mscorlib.dll and the dlls starting with "System".
 Trying to add those references will typically throw an error.
 
-
-
-
 ![image](https://github.com/rspforhp/WildfrostModdingDocumentation/assets/160648273/20d8225a-5e8c-4b40-8024-fd39b7ecc876)
 
+Now, we have to tell the code that we are `using` parts of the dlls we just referenced, usually their _type_ or _namespace_. Add these lines at the top of your code:
+```cs
+using Deadpan.Enums.Engine.Components.Modding; // this allows us to make WildfrostMod's
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
+using UnityEngine;
+```
+
+> [!tip]
+> Error CS0246: "The type or namespace name 'WildfrostMod' could not be found"<br>
+> Errors like this usually show up when you're missing a `using` statement. If you come across this despite adding all references, Visual Studio can suggest a fix: Right-click the part underlined in red, and select "Quick Actions". Some options will drop down, one of should be a `using` statement.
+> <img width="751" alt="{B39A5253-BD92-4A67-87F6-EE304C72B8EB}" src="https://github.com/user-attachments/assets/49b47923-518a-4835-aad7-e2d9366e6afc">
 
 ***
 
