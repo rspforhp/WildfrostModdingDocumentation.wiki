@@ -1,4 +1,14 @@
 # Basic Setup
+Table of Contents:
+- [Basic Setup](#basic-setup)
+  * [Installing an IDE](#installing-an-ide)
+  * [New Project/Solution](#new-project-solution)
+  * [Add & Use References](#add---use-references)
+  * [Overriding the WildfrostMod](#overriding-the-wildfrostmod)
+- [Advanced Setup - Assembly Stripping](#advanced-setup---assembly-stripping)
+
+<!--<small><i><a href='http://ecotrust-canada.github.io/markdown-toc/'>Table of contents generated with markdown-toc</a></i></small>-->
+
 ## Installing an IDE
 If you already have an IDE for C#, skip this section. Otherwise, here are the steps to install Visual Studios:
 
@@ -47,6 +57,8 @@ Your IDE should look something like this
 
 ***
 
+## Add & Use References
+
 Firstly we have to add references to game dlls, press the "add reference..." button and locate them in `[GameRoot]/Modded/Wildfrost_Data/Managed` folder. 
 ([GameRoot] is usually `C:/Program Files (X86)/Steam/steamapps/common/Wildfrost`. 
 If not, you can figure out where [GameRoot] is by right-clicking Wildfrost on Steam and going to Properties > Installed Files > Browse.).
@@ -72,6 +84,8 @@ using UnityEngine;
 > <img width="751" alt="{B39A5253-BD92-4A67-87F6-EE304C72B8EB}" src="https://github.com/user-attachments/assets/49b47923-518a-4835-aad7-e2d9366e6afc">
 
 ***
+
+## Overriding the WildfrostMod
 
 Next we have to _derive_ (or _extend_) our main class from the WildfrostMod class, by adding ` : WildfrostMod` after the name of the class. This allows us our class to _override_ (or _inherit_) properties that are needed for a WildfrostMod. For now, you'll immediately be hit with 4 errors:
 
