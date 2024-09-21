@@ -198,6 +198,13 @@ Some methods inherited from `DataFileBuilder` are not shown. They can be found o
 - `bp` is the Blood Profile your card will use, and is equal to "Blood Profile Normal" by default.
 - There is a variant that uses BloodProfile as its parameter.
 - A list of blood profiles can be found in [references](https://wildfrost.jakobt.dev/#blood_profiles).
+- You can also create custom blood profiles, below is example code for creating a blood profile.
+```C#
+BloodProfile bloodProfileExample = ScriptableObject.CreateInstance<BloodProfile>();
+bloodProfilePlant.color = new Color(0.4f, 0.8f, 0.3f) #Put in whatever color you desire;
+bloodProfilePlant.splatterParticlePrefab = GetAsset<BloodProfile>("Blood Profile Normal").splatterParticlePrefab; #Copy from an existing Blood Profile
+#Example code by semmiesem9
+```
 
 ### WithCardType
 `WithCardType(string type = "Friendly")` or `WithCardType(CardType type)`
