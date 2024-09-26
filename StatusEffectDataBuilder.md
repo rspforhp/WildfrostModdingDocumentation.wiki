@@ -91,6 +91,22 @@ OR
 - Used to set your status effect's `isReaction` property.
 - If a status effect is a reaction, the card that has it will gain the reaction icon in the counter icon group.
 - `isReaction` is false by default.
+- Note: This doesn't set the text colors. You must manually do this by setting the data's `.descColorHex = "F99C61"`. e.g.
+```cs
+//'this' refers to an instance of a WildfrostMod class
+
+StatusEffectDataBuilder triggerEffect = new StatusEffectDataBuilder(this)
+    .Create<StatusEffectTriggerWhenAllyAttacks>("Trigger When Ally Attacks") // internal name
+    .WithText("Trigger when an ally attacks") // text shown to the player
+    .SubscribeToAfterAllBuildEvent(delegate (StatusEffectData d)
+    {
+        StatusEffectTriggerWhenAllyAttacks data = (StatusEffectTriggerWhenAllyAttacks)d;
+        data.descColorHex = "F99C61"; // the color hex of reaction effect text (brown)
+    });
+
+//Note: making the builder is not the same as loading the StatusEffectData into the game. There is an additional step. 
+//See Tutorial 2.
+```
 
 ### WithIsStatus
 `WithIsStatus(bool value)`
