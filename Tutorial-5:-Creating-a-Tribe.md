@@ -4,7 +4,7 @@
 
 Welcome welcome! This tutorial will teach you how to create a custom tribe in the game.
 Making a custom tribe is a large undertaking, typically involving ~12 companions, ~20 items/clunkers, ~6 charms.
-This tutorial will not go into detail about creating such objects, so it is recommended to have a good grasp on tutorials 0-3.
+This tutorial will not go into detail about creating such objects, so it is recommended to have a good grasp on Tutorials 0-3.
 There are also some patching class used here so reading Tutorial 4 would be nice.
 In addition, **we will assume you have publicized the assembly by now**.
 There are some parts about cards and card upgrades that will be covered here as it pertains to tribes (i.e. leaders and reward pools).
@@ -135,15 +135,15 @@ public override void Load()
         instance = this;
         if (!preLoaded) { CreateModAssets(); }
         base.Load();
-        GameMode gameMode = Get<GameMode>("GameModeNormal"); //GameModeNormal is the standard game mode. 
-        gameMode.classes = gameMode.classes.Append(Get<ClassData>("Draw")).ToArray();
+        GameMode gameMode = TryGet<GameMode>("GameModeNormal"); //GameModeNormal is the standard game mode. 
+        gameMode.classes = gameMode.classes.Append(TryGet<ClassData>("Draw")).ToArray();
 }
 
 public override void Unload()
 {
         base.Unload();
 
-        GameMode gameMode = Get<GameMode>("GameModeNormal");
+        GameMode gameMode = TryGet<GameMode>("GameModeNormal");
         gameMode.classes = RemoveNulls(gameMode.classes); //Without this, a non-restarted game would crash on tribe selection
         UnloadFromClasses()                               //This tutorial doesn't need it, but it doesn't hurt to clean the pools
 }
@@ -205,7 +205,7 @@ private CardScript GiveUpgrade(string name = "Crown") //Give a crown
 {
     CardScriptGiveUpgrade script = ScriptableObject.CreateInstance<CardScriptGiveUpgrade>(); //This is the standard way of creating a ScriptableObject
     script.name = $"Give {name}";                               //Name only appears in the Unity Inspector. It has no other relevance beyond that.
-    script.upgradeData = Get<CardUpgradeData>(name);
+    script.upgradeData = TryGet<CardUpgradeData>(name);
     return script;
 }
 
@@ -482,7 +482,7 @@ class PatchTribeHut
     static void Postfix(TribeHutSequence __instance)                                            //After it unlocks the base mods, it'll move on to ours.
     {
         GameObject gameObject = GameObject.Instantiate(__instance.flags[0].gameObject);         //Clone the Snowdweller flag
-        gameObject.transform.SetParent(__instance.flags[0].gameObject.transform.parent, false); //Place it in the same groupas the others
+        gameObject.transform.SetParent(__instance.flags[0].gameObject.transform.parent, false); //Place it in the same group as the others
         TribeFlagDisplay flagDisplay = gameObject.GetComponent<TribeFlagDisplay>();       
         ClassData tribe = Tutorial5.instance.TryGet<ClassData>(TribeName);                      
         flagDisplay.flagSprite = tribe.flag;                                                    //Replace the flag with our tribe flag
