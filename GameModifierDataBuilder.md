@@ -3,6 +3,93 @@
 - The builder for creating game modifiers: sun bells, storm bells, and daily bells.
 - All vanilla modifiers can be found in [references](https://wildfrost.jakobt.dev/).
 
+## Example
+
+Below is how the Sun Bell of Hands and the Sun Bell and Sun Bell of Recall could be coded with the builders.
+```C#
+//These builders are made in your main mod class (the one that extends the WildfrostMod class)
+GameModifierDataBuilder blessingHand = new GameModifierDataBuilder(this)
+        .Create("BlessingHand")
+        .WithTitle("Sun Bell of Hands")
+        .WithDescription("Card Draw <+1>")
+        .WithBellAndDinger(this, "handBell.png", "handDinger.png")      //Helper Method! See the "Extra Code" section.
+        .WithRingSfxEvent(FMODUnity.RuntimeManager.PathToEventReference("event:/sfx/modifiers/daily_bell_ringing"))
+        .FreeModify(
+        (data) =>
+        {
+            ScriptChangeHandSize handSize = ScriptableObject.CreateInstance<ScriptChangeHandSize>(); //The script to increase cards drawn.
+            handSize.name = "Increase Hand Size By 2";
+            handSize.set = false;
+            handSize.value = 1;
+            data.startScripts = new Script[] { handSize };
+        });
+
+GameModifierDataBuilder blessingRecall = new GameModifierDataBuilder(this)
+        .Create("BlessingRecall")
+        .WithTitle("Sun Bell of Recall")
+        .WithDescription("<Recalling> a <Companion> will count down the <Redraw Bell> by <2>")
+        .WithBellAndDinger(this, "recallBell.png", "recallDinger.png")      //Helper Method! See the "Extra Code" section.
+        .WithRingSfxEvent(FMODUnity.RuntimeManager.PathToEventReference("event:/sfx/modifiers/daily_bell_ringing"))
+        .WithSystemToAdd("RecallChargeRedrawBellModifierSystem");
+
+//Note: making the builder is not the same as loading the CardData into the game. There is an additional step. 
+//See Tutorial 2.
+```
+
+> [!warning]
+> The source code assumes modifier systems are classes in Assembly-CSharp.dll. 
+> For custom modifier systems, you need to add a Harmony Patch to have it run properly.
+> See the "Extra Code" section.
+
+## Extra Code
+
+### Bell Sprites and Dingers
+When a bell is picked up, they will appear in the top-left of the screen. The sprites are assumed to have their pivot at the top of the bell in order for the dinging animation to look nice. This conflicts with the builder's implementation for adding sprites. Below are methods that perform the necessary changes.
+
+```C#
+//This is an Extension method. If you haven't already, make a new *static* class named Extensions or Ext and add this method.
+//Visual Studio will pretend that this method actually belongs to GameModifierDataBuilder, so you can still perform the method chaining in the example above.
+public static GameModifierDataBuilder WithBellAndDinger(this GameModifierDataBuilder b, WildfrostMod mod, string bell = null, string dinger = null)
+{
+    //Bell Sprite: dimensions-252x352px
+    Texture2D bellTex = mod.ImagePath(bell).ToTex();
+    Sprite bellSprite = Sprite.Create(bellTex, new Rect(0, 0, tex.width, tex.height), new Vector2(0.5f, 0.9f), 327);
+    //Tune the numbers above (0.5, 0.9, 327) if your bell sprite is not of the right dimensions.
+    b.WithBellSprite(bellSprite);
+            
+    //Dinger Sprite: dimensions-90x160px
+    Texture2D dingerTex = mod.ImagePath(dinger).ToTex();
+    Sprite dingerSprite = Sprite.Create(dingerTex, new Rect(0, 0, tex2.width, tex2.height), new Vector2(0.5f, 1.5f), 327);
+    //Tune the numbers above (0.5, 1.5, 327) if your bell dinger is not of the right dimensions.
+    b.WithDingerSprite(dingerSprite);
+    return b;
+}
+```
+
+### Custom Modifier Systems
+In order to reference your own modifier systems in your dll, you need the patch below somewhere in the same namespace as your modifier system.
+```C#
+[HarmonyPatch(typeof(GameObjectExt), "AddComponentByName")]
+class PatchAddComponent
+{
+    static string assem => typeof(PatchAddComponent).Assembly.GetName().Name; //Find the proper assembly name
+    static string namesp => typeof(PatchAddComponent).Namespace;              //Find the proper namespace name
+
+    static Component Postfix(Component __result, GameObject gameObject, string componentName)
+    {
+        if (__result == null)
+        {
+            Type type = Type.GetType(namesp + "." + componentName + "," + assem); //Concat the pieces together
+            if (type != null)
+            {
+                return gameObject.AddComponent(type);
+            }
+        }
+        return __result;
+    }
+}
+```
+
 ## Methods
 Some methods inherited from `DataFileBuilder` are not shown. They can be found on the [Builders](https://github.com/rspforhp/WildfrostModdingDocumentation/wiki/Builders) page.
 
@@ -10,17 +97,17 @@ Some methods inherited from `DataFileBuilder` are not shown. They can be found o
 `Create(string name)` OR `Create<T>(string name)` where `T` is a class that inherits from GameModifierData 
 - Used to create a game modifier.
 - `name` is the internal name for your status effect.
-- `T` is a class that inherits from GameModifierData (there isn't any in the base game)
+- `T` is a class that inherits from GameModifierData (there isn't any special ones in the base game)
 - This is the first method to use after creating builder.
 
-### WithBellSprite
+### WithBellSprite [Not Recommended]
 `WithBellSprite(string bellSprite)` OR `WithBellSprite(Sprite bellSprite)`
 - Used to set the bell's dinger sprite.
 - `bellSprite` is the sprite file's relative address or the sprite itself.
-- Directory format for using this: Mods/ModName/images/test.png and Mods/ModName/images/testBell.png , WithBellSprite("testBell.png")
+- Directory format for using this: Mods/ModName/images/test.png and Mods/ModName/Images/testBell.png , WithBellSprite("Images/testBell.png")
 - The sprite dimensions vary from bell to bell.
-- Width is around 250 pixels.
-- Height is about 350 pixels.
+- Width is about 252 pixels.
+- Height is about 352 pixels.
 
 ### WithBlockedBy (Needs Verifying)
 `WithBlockedBy(params GameModifierData[] blockedBy)`
@@ -35,13 +122,13 @@ Some methods inherited from `DataFileBuilder` are not shown. They can be found o
 - `title` is the description displayed for the popup.
 - `lang` defines what localization your card's title is to be used in and is equal to SystemLanguage.English by default.
 
-### WithDingerSprite
+### WithDingerSprite [Not Recommended]
 `WithDingerSprite(string dingerSprite)` OR `WithDingerSprite(Sprite dingerSprite)`
 - Used to set the bell's dinger sprite.
 - `dingerSprite` is the sprite file's relative address or the sprite itself.
-- Directory format for using this: Mods/ModName/images/test.png and Mods/ModName/images/testDinger.png , WithDingerSprite("testDinger.png")
+- Directory format for using this: Mods/ModName/images/test.png and Mods/ModName/Images/testDinger.png , WithDingerSprite("Images/testDinger.png")
 - The sprite dimensions vary from bell to bell.
-- Width is around 90 pixels.
+- Width is around 87 pixels.
 - Height is about 160 pixels.
 
 ### WithLinkedStormBell
@@ -53,18 +140,19 @@ Some methods inherited from `DataFileBuilder` are not shown. They can be found o
 `WithSfxEvent(EventReference ringSfxEvent)`
 - Used to determine the sound effect for hovering/picking the bell.
 - `ringSfxEvent` is the reference to the sound effect file.
-- (I don't know how to define my own EventReference, so just copy the EventReference from a base game bell).
+- Use `FMODUnity.RuntimeManager.PathToEventReference(string path)` to make the sfx reference.
+- All path can be found in the [references](https://docs.google.com/spreadsheets/d/1YGf_4x-XcwxzF31fXmWUjwjb-sCV7G5s_ues02ruWo0/edit?gid=836755595#gid=836755595).
 
 ### WithSfxPitch
 `WithSfxPitch(Vector2 ringSfxPitch)` OR `WithSfxPitch()`
 - Modify the pitch range of the bell.
-- `ringSfxPitch` is the pitch range. By default, this is always [1,1].
-- The argument-less version resets the pitch range to [1,1].
+- `ringSfxPitch` is the pitch range. By default, this is always [1,1] (constant).
+- The argument-less version resets the pitch range to [1,1] (constant).
 
 ### WithScriptPriority
 `WithScriptPriority(int scriptPriority)`
 - Used to determine the order in which setup/start scripts execute in campaign generation.
-- `scriptPriority` is the script's priority. Scripts with higher priority execute first/
+- `scriptPriority` is the script's priority. Scripts with higher priority execute first.
 
 ### WithSetupScripts / WithStartScripts
 `WithSetupScripts(params Script[] setupScript)` OR `WithStartScripts(params Script[] startScripts)`
@@ -82,6 +170,7 @@ Some methods inherited from `DataFileBuilder` are not shown. They can be found o
 - Each name must be associated to a GameSystem-derived class of the same name.
 - GameSystem-derived classes must extend its OnEnable and OnDisable methods.
 - You can assign several system names by separating them with a comma (",").
+- For adding custom modifier systems, see the "Extra Code" section.
 
 ### WithTitle
 `WithTitle(string title, SystemLanguage lang = English)` OR `WithTitle(LocalizedString title)`
