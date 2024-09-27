@@ -179,7 +179,7 @@ private T TryGet<T>(string name) where T : DataFile
     return data;
 }
 
-private CardData.StatusEffectStacks SStack(string name, int amount) => new CardData.StatusEffectStacks(Get<StatusEffectData>(name), amount);
+private CardData.StatusEffectStacks SStack(string name, int amount) => new CardData.StatusEffectStacks(TryGet<StatusEffectData>(name), amount);
 //See above
 
 //Note: you need to add the reference DeadExtensions.dll in order to use InstantiateKeepName(). 
