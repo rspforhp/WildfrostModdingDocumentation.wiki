@@ -34,7 +34,7 @@
             <li/> [ClassDataBuilder](https://github.com/rspforhp/WildfrostModdingDocumentation/wiki/ClassDataBuilder)
             <li/> EyeDataBuilder
             <li/> GameModeBuilder
-            <li/> GameModifierDataBuilder
+            <li/> [GameModifierDataBuilder](https://github.com/rspforhp/WildfrostModdingDocumentation/wiki/GameModifierDataBuilder)
             <li/> [KeywordDataBuilder](https://github.com/rspforhp/WildfrostModdingDocumentation/wiki/KeywordDataBuilder)
             <li/> [StatusEffectDataBuilder](https://github.com/rspforhp/WildfrostModdingDocumentation/wiki/StatusEffectDataBuilder)
             <li/> [TraitDataBuilder](https://github.com/rspforhp/WildfrostModdingDocumentation/wiki/TraitDataBuilder)
