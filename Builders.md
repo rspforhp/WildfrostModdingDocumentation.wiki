@@ -40,10 +40,10 @@ In total, there are 18 data types (all derived classes of `DataFile`) can use bu
 - [CardUpgradeData](https://github.com/rspforhp/WildfrostModdingDocumentation/wiki/CardUpgradeDataBuilder)
 - ChallengeListener
 - ChallengeData
-- ClassData
+- [ClassData](https://github.com/rspforhp/WildfrostModdingDocumentation/wiki/ClassDataBuilder)
 - EyeData
 - GameMode
-- GameModifierData
+- [GameModifierData](https://github.com/rspforhp/WildfrostModdingDocumentation/wiki/GameModifierDataBuilder)
 - [KeywordData](https://github.com/rspforhp/WildfrostModdingDocumentation/wiki/KeywordDataBuilder)
 - [StatusEffectData](https://github.com/rspforhp/WildfrostModdingDocumentation/wiki/StatusEffectDataBuilder)
 - BuildingPlotType
@@ -51,7 +51,7 @@ In total, there are 18 data types (all derived classes of `DataFile`) can use bu
 - TraitData
 - UnlockData
 
-All of these data types have an associated builder. These builders provide a nice base of methods for editing data files. Builders can also be extended if you desire to buid your own helper methods. <sub> Using builders is recommended, but not required. Not using builders means having to load/unload things manually. </sub>
+All of these data types have an associated builder. These builders provide a nice base of methods for editing data files. Builders can also be extended if you desire to build your own helper methods. Using builders is highly recommended. Although creating these data files can be done in alternate ways, it is a worse experience. Getting help when things go awry is slim when you try to reinvent the wheel. 
 
 For more info on the undocumented builders take a look at the insides of the builder using inspection tool of your IDE.
 
@@ -88,11 +88,4 @@ For more info on the undocumented builders take a look at the insides of the bui
 `Edit<T, Y>(this T data)`
 - This is not a `DataFileBuilder` method; this is a `DataFile` method.
 - Used to create a `DataFileBuilder` Y with the `DataFile` T as its data.
-- When used in conjuction with `Clone()` or `InstantiateKeepName()`, this method allows you to make a modified version of an existing card, status effect, etc.
-
-***
-
-TO-DO FOR ANYONE WHO WANTS TO CONTRIBUTE: all the modding api classes i haven't yet written down, 
-updating vanilla references,
-correcting some stuff,
-ADD IMAGES PLEASE will make wiki much easier to look at :thumbsup:
+- When used in conjunction with `Clone()` or `InstantiateKeepName()`, this method allows you to make a modified version of an existing card, status effect, etc.
