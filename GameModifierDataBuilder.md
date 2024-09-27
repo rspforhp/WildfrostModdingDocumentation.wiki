@@ -32,7 +32,7 @@ GameModifierDataBuilder blessingRecall = new GameModifierDataBuilder(this)
         .WithRingSfxEvent(FMODUnity.RuntimeManager.PathToEventReference("event:/sfx/modifiers/daily_bell_ringing"))
         .WithSystemToAdd("RecallChargeRedrawBellModifierSystem");
 
-//Note: making the builder is not the same as loading the CardData into the game. There is an additional step. 
+//Note: making the builder is not the same as loading the GameModifierData into the game. There is an additional step involving AddAssets. 
 //See Tutorial 2.
 ```
 
@@ -109,7 +109,7 @@ Some methods inherited from `DataFileBuilder` are not shown. They can be found o
 - Width is about 252 pixels.
 - Height is about 352 pixels.
 
-### WithBlockedBy (Needs Verifying)
+### WithBlockedBy [Verification Needed]
 `WithBlockedBy(params GameModifierData[] blockedBy)`
 - (Theory) Used to block the bell from appearing in rewards if other bells are present in inventory/choices.
 - `blockedBy` determines which bells are blocked by/block this bell. 
@@ -184,7 +184,7 @@ Some methods inherited from `DataFileBuilder` are not shown. They can be found o
 - Used in calculating starting bells in dailies.
 - `value` is the value of the bell. By default, `value` is 100 without using this method.
 
-### WithVisible
+### WithVisible [Verification Needed]
 `WithVisible(bool visible = true)`
 - Affects the chance of appearing in dailies. Although the bell has to be manually added to the daily bell pool anyway.
 - Possibly affects actual visibility?
