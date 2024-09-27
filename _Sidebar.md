@@ -14,6 +14,8 @@
 
 - ### [ClassDataBuilder](https://github.com/rspforhp/WildfrostModdingDocumentation/wiki/ClassDataBuilder)
 
+- ### [GameModifierDataBuilder](https://github.com/rspforhp/WildfrostModdingDocumentation/wiki/GameModifierDataBuilder)
+
 - ### [KeywordDataBuilder](https://github.com/rspforhp/WildfrostModdingDocumentation/wiki/KeywordDataBuilder)
 
 - ### [StatusEffectDataBuilder](https://github.com/rspforhp/WildfrostModdingDocumentation/wiki/StatusEffectDataBuilder)
