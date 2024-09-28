@@ -95,7 +95,9 @@ Next we have to _derive_ (or _extend_) our main class from the WildfrostMod clas
 The way we implement these is by overriding those properties (by literally writing `override <name>` to override the `<name>` property). While it doesn't error, you'll also need to implement a special _constructor_. No need to worry what this means, other than that any code put here will always run when the game starts.
 
 ```cs
-public namespace ProjectName
+// ... usings
+
+namespace ProjectName
 {
    public class OurMod : WildfrostMod
    {
