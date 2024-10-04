@@ -61,7 +61,7 @@ Unsafe code ignores access modifiers. So, your code can now read and write to pr
 > [!Note]
 > If the game gets updated, you would want to make a new version of the publicized assembly. All you have to do is repeat [step 2](#rebuild)
 
-# Using Addressables
+# Using Addressables (Very Advanced)
 
 Once you've gotten used to using DataBuilders, you might wonder how to publish your mod with mod assets already created. The base game achieves this by using **addressables** created in Unity. You can explore these by opening the `.bundle` files from `Wildfrost_Data/StreamingAssets/aa/StandaloneWindows64/` using the program [Asset Studio](https://github.com/Perfare/AssetStudio).
 
