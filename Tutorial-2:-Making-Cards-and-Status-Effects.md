@@ -41,7 +41,7 @@ protected override void Unload()
 public override List<T> AddAssets<T, Y>()   //AddAssets is called somewhere inside base.Load(). It is called multiple times, and each time T and Y are different DataFile and DataFileBuilders
 {
     if (assets.OfType<T>().Any())           //Checks if assets has any builders of the corresponding type. 
-        Debug.Warning($"[{Title}] adding {typeof(Y).Name}s: {assets.OfType<T>().Count()}"); //Debug statement
+        Debug.LogWarning($"[{Title}] adding {typeof(Y).Name}s: {assets.OfType<T>().Count()}"); //Debug statement
     return assets.OfType<T>().ToList();     //Return the correct builders.
 }
 ```
@@ -236,7 +236,8 @@ assets.Add(
                                                                              //If that fails, then it uses no GUID-prefixing.
     })
     );
-WriteLine("Summon Shade Snake Added.");
+Debug.Log("[Tutorial] Summon Shade Snake Added."); //Debug
+//Alternatively, WriteLine("Summon Shade Snake Added");
 ```
 
 Interestingly, the two cards and four effects each reference each other, which makes fully defining cards/effects one at a time difficult. The `SubscribeToAfterAllBuildEvent` is for situations like this. The event occurs after all of your mod assets are loaded in, so it would be the best time to perform references of other modded pieces. We do the same with the next two effects.
@@ -283,7 +284,8 @@ assets.Add(
         ((StatusEffectInstantSummon)data).targetSummon = TryGet<StatusEffectSummon>("Summon Shade Snake");
     })
     );
-WriteLine("Instant Summon Shade Snake Added.");
+Debug.Log("[Tutorial] Instant Summon Shade Snake Added."); //Debug
+//WriteLine("Instant Summon Shade Snake Added.");
 
 //Status 2: Summon Snake On Deploy
 //This status effect is an StatusEffectApplyXWhenDeployed. It applies its effectToApply when something (typically itself) is deployed.
@@ -296,7 +298,8 @@ assets.Add(
         ((StatusEffectApplyXWhenDeployed)data).effectToApply = TryGet<StatusEffectData>("Instant Summon Shade Snake");
     })
     );
-WriteLine("Summon Shade Snake When Deployed Added.");
+Debug.Log("[Tutorial] Summon Shade Snake When Deployed Added."); //Debug
+//WriteLine("Summon Shade Snake When Deployed Added.");
 ```
 
 Finally, let's update Shade Serpent with its effect. This is effectively replacing `WithFlavor` with the `SubscribeToAfterAllBuildEvent` method. Afterwards, rebuild and run to see what happens. By this point, the Shade Serpent should be fully implemented and you can test its effects in-game (if you are currently in a battle with a Shade Serpent, the change will not affect the current card. So either gain a new serpent or start a new run). 
@@ -357,7 +360,7 @@ public class StatusEffectTriggerWhenCertainAllyAttacks : StatusEffectTriggerWhen
 
     public override bool RunHitEvent(Hit hit)
     {
-        WriteLine(hit.attacker?.name);       //Debug
+        Debug.Log($"[Tutorial] {hit.attacker?.name}");       //Debug
         if (hit.attacker?.name == ally.name) //Checks if the ally attacker is Shade Serpent.
         {
             return base.RunHitEvent(hit);    //Most of the actual logic is done through the StatusEffectTriggerWhenAllyAttacks class, which is called here.
@@ -390,7 +393,8 @@ assets.Add(
             ((StatusEffectTriggerWhenCertainAllyAttacks)data).ally = TryGet<CardData>("shadeSerpent");
         })
     );
-WriteLine("Trigger When Shade Serpent In Row Added.");
+Debug.Log("[Tutorial] Trigger When Shade Serpent In Row Added."); //Debug
+//WriteLine("Trigger When Shade Serpent In Row Added.");
 
 
 cards = new List<CardDataBuilder>();
