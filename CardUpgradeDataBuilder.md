@@ -44,7 +44,7 @@
 `ChangeUses(int val)`
 - Used to increase a card's uses [Depreciated] by the given value.
 - Can be negative.
-- Using `WithSetUses(true)` will cause this method to set a card's counter instead.
+- Using `WithSetUses(true)` will cause this method to set a card's uses instead.
 
 ### Create (Inherited from `DataFileBuilder`)
 `Create(string name)`
