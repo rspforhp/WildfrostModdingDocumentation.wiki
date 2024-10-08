@@ -52,22 +52,24 @@ Now, to make the method `BigBooshu`. Usually, I hover over the word `BigBooshu`,
 ```C#
 private void BigBooshu(CardData cardData) //cardData is the CardData that was created/duplicated
 {
-    UnityEngine.Debug.Log("[Tutorial1] New CardData Created: " + cardData.name);
+    Debug.Log("[Tutorial1] New CardData Created: " + cardData.name); //If the method is unrecognized, try UnityEngine.Debug.Log instead.
     if (cardData.name == "BerryPet")     //Booshu's internal name is BerryPet 
     {
         cardData.hp = 99;                //Setting hp
         cardData.damage = 99;            //Setting damage
-        WriteLine("Booshu!"); //This writes a line in the debug window (if you loaded the Console mod).
-        //Alternatively, you can manually write the tag with Debug.Log: UnityEngine.Debug.Log("[Tutorial1] Booshu!");
+        Debug.Log("[Tutorial1] Booshu!");
+        //Alternatively, WriteLine("Booshu!"); works too. See below.
     }
 }
 ```
+### Debug.Log / WriteLine
 
-Note that underneath setting the damage is a debug line. It will only be seen if you have the Console mod, so players of your mod will typically not see it. 
-`WriteLine`, `WriteWarn`, and `WriteError` will print lines to the console windowwith increasing levels of importance.
-It even appends your GUID so that your message are more easily seen.
-If you want a message shorter than your GUID to be sent, you can manually print a line with UnityEngine's `Debug.Log`, `Debug.Warning`, and `Debug.Error`.
-
+You may notice there are two `Debug.Log` lines that do not seem necessary to the method. It will only be seen if you have the Console mod, so players of your mod will typically not see it. 
+`Debug.Log`, `Debug.LogWarning`, and `Debug.LogError` will print lines to the console window with increasing levels of importance.
+It is important to put a unique [tag] in the front to easily find your debug lines (using the Colored Console Mod makes this even easier). 
+Note that if there are streamlined methods for logging with your GUID already: 
+`WriteLine`, `WriteWarn`, and `WriteError`.
+As I prefer the title/keyword over the entire GUID, the tutorials will use `Debug.Log`, but code blocks will typically write the alternate way in a nearby comment.
 
 ## Building/Testing the Mod
 
@@ -111,7 +113,7 @@ If you try to start a new run, you can see the result:
 
 ![Tutorial 1-6 BooshuDebug](https://github.com/rspforhp/WildfrostModdingDocumentation/assets/160648273/17c40ba5-4143-485d-9894-449628bf2661)
 
-(The picture of the debug menu was done using `Debug.Log`. The code written above should've outputted `[mhcdc9.wildfrost.tutorial]` instead of `[Tutorial1]`.)
+(Using `WriteLine` would have outputted `[mhcdc9.wildfrost.tutorial]` instead of `[Tutorial1]`.)
 ***
 
 ### Give All Enemies "Apply Haze"
