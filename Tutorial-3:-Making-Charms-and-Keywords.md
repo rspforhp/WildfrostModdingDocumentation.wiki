@@ -13,7 +13,7 @@ The set-up will be very similar to the previous tutorial: override `Load()` and 
 public override List<T> AddAssets<T, Y>()
 {
     if (assets.OfType<T>().Any())
-        Debug.LogWarning($"[{Title}] adding {typeof(Y).Name}s: {assets.OfType<T>().Count()}");
+        Debug.Warning($"[{Title}] adding {typeof(Y).Name}s: {assets.OfType<T>().Count()}");
     return assets.OfType<T>().ToList();
 }
 ```
@@ -23,7 +23,7 @@ public override List<T> AddAssets<T, Y>()
 This tutorial will use two helper methods: `TryGet` and `SStack`. Both have been defined and explained in [Tutorial 2](https://github.com/rspforhp/WildfrostModdingDocumentation/wiki/Tutorial-2:-Making-Cards-and-Status-Effects). They are written below for your convenience. In addition, a third helper method is included, `TStack`, but not used. 
 
 ```C#
-private T TryGet<T>(string name) where T : DataFile
+public T TryGet<T>(string name) where T : DataFile
 {
     T data;
     if (typeof(StatusEffectData).IsAssignableFrom(typeof(T)))
@@ -37,10 +37,10 @@ private T TryGet<T>(string name) where T : DataFile
     return data;
 }
 
-private CardData.StatusEffectStacks SStack(string name, int amount) => new CardData.StatusEffectStacks(TryGet<StatusEffectData>(name), amount);
+public CardData.StatusEffectStacks SStack(string name, int amount) => new CardData.StatusEffectStacks(TryGet<StatusEffectData>(name), amount);
 
 //TStack is not used in this tutorial, but may be useful for your own projects. Similar to SStack.
-private CardData.TraitStacks TStack(string name, int amount) => new CardData.TraitStacks(TryGet<TraitData>(name), amount); 
+public CardData.TraitStacks TStack(string name, int amount) => new CardData.TraitStacks(TryGet<TraitData>(name), amount); 
 ``` 
 
 # Keywords
@@ -90,15 +90,16 @@ assets.Add(
 For the sprite of the charm, the image should have a height of about 180 pixels, and a width of similar size (90-100%). The dimensions are important to get right because the game uses three different scalings for these charms (charms in journal scales to a box, charms in backpack scale based on width, charms as a boss reward do not scale at all). Now, let's build the code and see the results using via command line (Gain Upgrade [Charm Name]).
 ***
 
-<details><summary>Troubleshooting (possible errors)</summary>
-
-<u>Crashes when I hover over the charm.</u><br>
-This is probably a problem with the keywordData or the tag on the charm that makes the keyword. Verify that the tag on the charm is <keyword=[GUID name].[charm name]> (and must all be lowercased if anything is capitalized). There are also two tags on the keyword itself (referencing snow and frost). Make sure those are spelled correctly.
-
-<u>Crashes when I apply the charm. Null reference error.</u><br>
-The status effects is null. Check if the status effect names are misspelled.
-
-</details>
+> [!NOTE]
+> <details><summary>Troubleshooting & Possible Errors (Click Here)</summary>
+>
+> <u>Crashes when I hover over the charm.</u><br>
+> This is probably a problem with the keywordData or the tag on the charm that makes the keyword. Verify that the tag on the charm is <keyword=[GUID name].[charm name]> (and must all be lowercased if anything is capitalized). There are also two tags on the keyword itself (referencing snow and frost). Make sure those are spelled correctly.
+>
+> <u>Crashes when I apply the charm. Null reference error.</u><br>
+> The status effects is null. Check if the status effect names are misspelled.
+>
+> </details>
 
 ***
 ![Tutorial 3-1 GlacialCharm](https://github.com/rspforhp/WildfrostModdingDocumentation/assets/160648273/9a45f1a1-aa0b-4076-a8d0-9107b8822473)
@@ -137,7 +138,7 @@ public class StatusEffectMeldXandY : StatusEffectData
         {
             return StatusEffectSystem.Apply(apply.target, target, effectToApply, apply.count); //Apply equal snow
         }
-        Debug.Log("[Tutorial] Unreachable Code?");
+        WriteLine("Unreachable Code?");
         return null; 
     }
 
@@ -188,12 +189,13 @@ There are two important things here. The first is that we clone the snow and fro
 
 ***
 
-<details><summary>Troubleshooting (possible errors)</summary>
-
-<u>Crashes when I apply the charm. Null reference error.</u><br>
-The status effects is null (verify this in the Unity explorer). Either the new status effect is not loading properly (verify with Unity explorer), which means there is a problem with your `AddAssets` or the list `statusEffects`. Check if "Apply Equal Snow And Frost" is spelled correctly.
-
-</details>
+> [!NOTE]
+> <details><summary>Troubleshooting & Possible Errors (Check Here)</summary>
+>
+> <u>Crashes when I apply the charm. Null reference error.</u><br>
+> The status effects is null (verify this in the Unity explorer). Either the new status effect is not loading properly (verify with Unity explorer), which means there is a problem with your `AddAssets` or the list `statusEffects`. Check if "Apply Equal Snow And Frost" is spelled correctly.
+>
+> </details>
 
 ***
 ![Tutorial 3-3 GlacialSnowStick](https://github.com/rspforhp/WildfrostModdingDocumentation/assets/160648273/eeb632ce-3187-427b-819a-f1149731f60a)
@@ -229,12 +231,13 @@ public class CardScriptChangeBackground : CardScript
 We will change their background sprites to some purple. Ultimately, the thing to note is that writing card scripts is just writing code that executes once. And with that, we have our new charm!
 ***
 
-<details><summary>Troubleshooting (possible errors)</summary>
-
-<u>Applying the charm erases the background.</u><br>
-The image path given to the card script does not lead anywhere. Either the image is not in the images folder or the image path is pointing somewhere (check spelling).
-
-</details>
+> [!NOTE]
+> <details><summary>Troubleshooting & Possible Errors (Click Here)</summary>
+>
+><u>Applying the charm erases the background.</u><br>
+>The image path given to the card script does not lead anywhere. Either the image is not in the images folder or the image path is pointing somewhere (check spelling).
+>
+> </details>
 
 ***
 ![Tutorial 3-5 Party](https://github.com/rspforhp/WildfrostModdingDocumentation/assets/160648273/27e69768-f7cf-4eb4-a1bb-e3d0102b2094)
