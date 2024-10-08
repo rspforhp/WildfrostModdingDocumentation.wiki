@@ -1,6 +1,14 @@
 <sup>By Michael Coopman</sup>
 ## Overview
-This tutorial will show how to make a mod, test it, and publish it. The example mod will be a modifier system. You may ask, "Why not start with a mod for a unit, item, or a charm?" Well, that is because (1) modifier systems are easier to code, (2) it may not be obvious that these is easier to code, and (3) the effects of these systems are more apparent than a single unit, item, or mod can be. In effect, I want this tutorial to show how much power your mod has over the gameplay experience. If you just want the example code, the complete tutorial mod code will be available [here](https://github.com/mhcdc9/WildfrostModTutorials/tree/master). Well, let's get started.
+This tutorial will show how to make a mod, test it, and publish it. The example mod will be a modifier system. You may ask, "Why not start with a mod for a unit, item, or a charm?" Well, that is because: 
+
+(1) modifier systems are easier to code.
+
+(2) it may not be obvious that these is easier to code.
+
+(3) the effects of these systems are more apparent than a single unit, item, or mod can be. 
+
+In effect, I want this tutorial to show how much power your mod has over the gameplay experience. If you just want the example code, the complete tutorial mod code will be available [here](https://github.com/mhcdc9/WildfrostModTutorials/tree/master). Well, let's get started.
 
 From the [basic project setup](https://github.com/rspforhp/WildfrostModdingDocumentation/wiki/Basic-project-setup), your code should look like this, with minor variations:
 
@@ -49,10 +57,17 @@ private void BigBooshu(CardData cardData) //cardData is the CardData that was cr
     {
         cardData.hp = 99;                //Setting hp
         cardData.damage = 99;            //Setting damage
-        UnityEngine.Debug.Log("[Tutorial1] Booshu!");
+        WriteLine("Booshu!"); //This writes a line in the debug window (if you loaded the Console mod).
+        //Alternatively, you can manually write the tag with Debug.Log: UnityEngine.Debug.Log("[Tutorial1] Booshu!");
     }
 }
 ```
+
+Note that underneath setting the damage is a debug line. It will only be seen if you have the Console mod, so players of your mod will typically not see it. 
+`WriteLine`, `WriteWarning`, and `WriteError` will print lines to the console windowwith increasing levels of importance.
+It even appends your GUID so that your message are more easily seen.
+If you want a message shorter than your GUID to be sent, you can manually print a line with UnityEngine's `Debug.Log`, `Debug.Warning`, and `Debug.Error`.
+
 
 ## Building/Testing the Mod
 
@@ -79,15 +94,16 @@ Yay! Let's turn it on and see if Booshu is big. If you go to the Pet House, we s
 
 If you try to start a new run, you can see the result:
 ***
-<details> <summary> Troubleshooting (possible errors)</summary>
-<u>Booshu does not have the desired stats.</u>
-
-Look through the console and find the debug statements from the code (starts with [Debug][Tutorial1]). If none of those are showing up anywhere, `BigBooshu` was not hooked up properly. The problem is likely in your `Load()` code. 
-
-If some debug statements are there but not the "Booshu!" one, check the spelling of "BerryPet" in your `BigBooshu` code. 
-
-If all debug statmenets are showing up properly and there is still an error, verify the body of the if block in `BigBooshu`.
-</details>
+> [!NOTE]
+> <details> <summary> Troubleshooting & Possible Errors (Click Here)</summary>
+> <u>Booshu does not have the desired stats.</u>
+>
+>Look through the console and find the debug statements from the code (starts with [Debug][Tutorial1]). If none of those are showing up anywhere, `BigBooshu` was not hooked up properly. The problem is likely in your `Load()` code. 
+>
+> If some debug statements are there but not the "Booshu!" one, check the spelling of "BerryPet" in your `BigBooshu` code. 
+>
+> If all debug statmenets are showing up properly and there is still an error, verify the body of the if block in `BigBooshu`.
+> </details>
 
 ***
 
@@ -95,6 +111,7 @@ If all debug statmenets are showing up properly and there is still an error, ver
 
 ![Tutorial 1-6 BooshuDebug](https://github.com/rspforhp/WildfrostModdingDocumentation/assets/160648273/17c40ba5-4143-485d-9894-449628bf2661)
 
+(The picture of the debug menu was done using `Debug.Log`. The code written above should've outputted `[mhcdc9.wildfrost.tutorial]` instead of `[Tutorial1]`.)
 ***
 
 ### Give All Enemies "Apply Haze"
@@ -125,18 +142,19 @@ private void ScaryEnemies(CardData cardData)
 Run the game to see the nightmare we have created.
 
 ***
-<details> <summary>Troubleshooting (possible errors)</summary>
-
-<u> The enemies are unchanged.</u><br>
-If you loaded into the middle of a battle, the enemies of that battle will not be updated. Otherwise, `ScaryEnemies` is not hooked on properly (or the code was not written). Check the `Load` function.
-
-<u>The game crashes when entering a battle or when an enemy attacks. The error is a null reference.</u><br>
-Every time `Get` is used and the string is incorrectly typed, the function returns null and it will not throw an error until later (when it matters).
-Check if "Haze" is misspelled.
-
-<u>None of these suggestions helped.</u><br>
-Ask in the #mod-development channel on the Wildfrost discord.
-</details>
+> [!NOTE]
+> <details> <summary>Troubleshooting & Possible Errors (Click Here)</summary>
+>
+> <u> The enemies are unchanged.</u><br>
+> If you loaded into the middle of a battle, the enemies of that battle will not be updated. Otherwise, `ScaryEnemies` is not hooked on properly (or the code was not written). Check the `Load` function.
+> 
+> <u>The game crashes when entering a battle or when an enemy attacks. The error is a null reference.</u><br>
+> Every time `Get` is used and the string is incorrectly typed, the function returns null and it will not throw an error until later (when it matters).
+> Check if "Haze" is misspelled.
+>
+> <u>None of these suggestions helped.</u><br>
+> Ask in the #mod-development channel on the Wildfrost discord.
+> </details>
 
 ***
 
