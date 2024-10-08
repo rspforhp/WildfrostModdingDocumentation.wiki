@@ -13,7 +13,7 @@ The set-up will be very similar to the previous tutorial: override `Load()` and 
 public override List<T> AddAssets<T, Y>()
 {
     if (assets.OfType<T>().Any())
-        Debug.Warning($"[{Title}] adding {typeof(Y).Name}s: {assets.OfType<T>().Count()}");
+        Debug.LogWarning($"[{Title}] adding {typeof(Y).Name}s: {assets.OfType<T>().Count()}");
     return assets.OfType<T>().ToList();
 }
 ```
@@ -138,7 +138,7 @@ public class StatusEffectMeldXandY : StatusEffectData
         {
             return StatusEffectSystem.Apply(apply.target, target, effectToApply, apply.count); //Apply equal snow
         }
-        WriteLine("Unreachable Code?");
+        Debug.Log("[Tutorial] Unreachable Code?");
         return null; 
     }
 
