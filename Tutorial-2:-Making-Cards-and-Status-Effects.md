@@ -1,6 +1,6 @@
 <sup>By Michael Coopman</sup>
 # Overview
-Hello modders! In this tutorial, we will finally make a card. Actually, we will make two (shown below). The first card is a Companion that summons a card on deploy, and the second card that triggers whenever its summoner attacks. Note that the two status effects do not quite exist in the game, so we will have to improvise. Like last time, the complete code can be found [here](https://github.com/mhcdc9/WildfrostModTutorials/tree/master) So, let's get started.
+Hello modders! In this tutorial, we will finally make a card. Actually, we will make two (shown below). The first card is a Companion that summons a card on deploy, and the second card that triggers whenever its summoner attacks. Note that the two status effects do not exist in the game, so we will have to improvise. Don't worry, we will build up to it first. Like last time, the complete code can be found [here](https://github.com/mhcdc9/WildfrostModTutorials/tree/master). So, let's get started.
 
 ***
 ![image](https://github.com/rspforhp/WildfrostModdingDocumentation/assets/160648273/a6aab89e-a499-42f0-93d1-31f6a4ba4350)
@@ -12,6 +12,8 @@ Hello modders! In this tutorial, we will finally make a card. Actually, we will 
 Instead of continuing from the previous tutorial, I will start with a project similar to the end of the [basic project setup](https://github.com/rspforhp/WildfrostModdingDocumentation/wiki/Basic-project-setup). Then, add the following lines:
 
 ```C#
+public static Tutorial2 Instance; //Instead of Tutorial2, you should write the name of your class instead.
+
 public static List<object> assets = new List<object>();    //The list of builders that will build your CardData/StatusEffectData
 
 private bool preLoaded = false;                            //Used to prevent redundantly reconstructing our data. Not truly necessary.
@@ -39,12 +41,22 @@ protected override void Unload()
 public override List<T> AddAssets<T, Y>()   //AddAssets is called somewhere inside base.Load(). It is called multiple times, and each time T and Y are different DataFile and DataFileBuilders
 {
     if (assets.OfType<T>().Any())           //Checks if assets has any builders of the corresponding type. 
-        Debug.LogWarning($"[{Title}] adding {typeof(Y).Name}s: {assets.OfType<T>().Count()}"); //Debug statement
+        WriteWarn($"[{Title}] adding {typeof(Y).Name}s: {assets.OfType<T>().Count()}"); //Debug statement
     return assets.OfType<T>().ToList();     //Return the correct builders.
 }
 ```
 
+In addition, modify your constructor to this:
+```C#
+public Tutorial2(string modDirectory) : base(modDirectory) //Again, replace Tutorial2 with the name of your class.
+{
+    Instance = this;
+}
+```
+
 These lines will not change from mod to mod, so it's a good template. You may ask why I am using this `preLoaded` nonsense when I could just put all of the code of `CreateModAssets()` into the constructor. Well, an instance of the class is created when the game boots up, regardless of whether the mod is turned on or not. For a large mod, it would be rather rude to initialize a large amount of data that goes unused for the current session. (Also, errors in the constructor turn off all other mods).
+
+We will keep one line in the constructor `Instance = this`. It will not do anything in this tutorial, but it will be useful when using some of the helper methods we define in other classes (and the `WriteLine` method).
 
 Anyway, we will use the CardDataBuilder and the StatusEffectBuilder in this tutorial. The [Builder](https://github.com/rspforhp/WildfrostModdingDocumentation/wiki/Builders) page contains info on them if you want to familiarize yourself with their methods.
 
@@ -87,20 +99,20 @@ Let's see if both cards work as is. Build your project, place the .dll and the i
 
 ***
 
-<details><summary>Troubleshooting (possible errors)</summary>
-
-<u>The game crashes on load or whenever I load the mod. It is a null reference error</u><br>
-If the error message mentions `CreateModAssets()`, check your spelling for the arguments in `WithCardType(string cardType)` and `AddPool(string poolName)`. 
-
-<u>The sprite for the cards do not show up</u><br>
-Check your spelling for the arguments in `SetSprites(string mainSprite, string backgroundSprite)` and that the strings include the images' file extension. 
-Also make sure that your sprites are located in the correct folder (refer to the Sprite Stuff section above).
-
-<u>The cards do not appear on the console command auto-complete</u><br>
-Your cards are not loaded. Check to see if you added your cards to the list of `cards` defined in an earlier code block.
-
-
-</details>
+> [!NOTE]
+> <details><summary>Troubleshooting & Possible Errors (Click Here)</summary>
+>
+> <u>The game crashes on load or whenever I load the mod. It is a null reference error</u><br>
+> If the error message mentions `CreateModAssets()`, check your spelling for the arguments in `WithCardType(string cardType)` and `AddPool(string poolName)`. 
+>
+> <u>The sprite for the cards do not show up</u><br>
+> Check your spelling for the arguments in `SetSprites(string mainSprite, string backgroundSprite)` and that the strings include the images' file extension. 
+> Also make sure that your sprites are located in the correct folder (refer to the Sprite Stuff section above).
+>
+> <u>The cards do not appear on the console command auto-complete</u><br>
+> Your cards are not loaded. Check to see if you added your cards to the list of `cards` defined in an earlier code block.
+>
+> </details>
 
 ***
 
@@ -224,7 +236,7 @@ assets.Add(
                                                                              //If that fails, then it uses no GUID-prefixing.
     })
     );
-Debug.Log("[Tutorial] Summon Shade Snake Added.");
+WriteLine("Summon Shade Snake Added.");
 ```
 
 Interestingly, the two cards and four effects each reference each other, which makes fully defining cards/effects one at a time difficult. The `SubscribeToAfterAllBuildEvent` is for situations like this. The event occurs after all of your mod assets are loaded in, so it would be the best time to perform references of other modded pieces. We do the same with the next two effects.
@@ -232,31 +244,32 @@ Interestingly, the two cards and four effects each reference each other, which m
 ---
 
 ### Addendum 1: effectToApply and applyToFlags
-
-This above code is not the best example to showcase how to copy and modify status effects as most effects are not summons. In most cases, your effect would be an `StatusEffectApplyX` class. For this, you would modify the variables `effectToApply` and `applyToFlags`. See the drop-down for more details.
-
-<details> <summary> An example of using effectToApply and applyToFlags </summary>
-
-Below is an example of how it would look like coding the "On Kill Apply Attack To Self" effect.
-
-```C#
-StatusEffectDataBuilder gainAttackOnKill = new StatusEffectDataBuilder(this)
-    .Create<StatusEffectApplyXOnKill>("On Kill Apply Attack To Self")
-    .WithText("Gain {0} on kill")
-    .WithTextInsert("<+{a}><keyword=attack>") //TextInsert will replace the {0} in the line above. <keyword=blah> gives a keyword pop-up on hover. {a} is the current number of stacks.
-    .WithCanBeBoosted(true)
-    .WithType("")
-    .SubscribeToAfterAllBuildEvent(
-        delegate(StatusEffectData data)
-        {
-            ((StatusEffectApplyX)data).effectToApply = TryGet<StatusEffectData>("Increase Attack");
-            ((StatusEffectApplyX)data).applyToFlags = StatusEffectApplyX.ApplyToFlags.Self;
-        });
-```
-
-The effect is an instance of the class `StatusEffectApplyXOnKill`. The class itself knows that it must apply something on kill, but it does not know "what" effect and to "whom". The variable `effectToApply` tells what effect to apply (Increase Attack). The variable `applyToFlags` tells the target for the effect (Self). Usually, Visual Studio will give you options on what the flag in `StatusEffectApplyX.ApplyToFlags.[flag]` can be. In addition, multiple flags can be used by separating them with a vertical bar "|".
-
-</details>
+> [!NOTE]
+> This above code is not the best example to showcase how to copy and modify status effects as most effects are not summons. In most cases, your effect > would be an `StatusEffectApplyX` class. For this, you would modify the variables `effectToApply` and `applyToFlags`. See the drop-down for more details.
+>
+> <details> <summary> Example with effectToApply and applyToFlags (Click Here) </summary>
+>
+> Below is an example of how it would look like coding the "On Kill Apply Attack To Self" effect.
+>
+> ```C#
+> assets.Add( new StatusEffectDataBuilder(this)
+>     .Create<StatusEffectApplyXOnKill>("On Kill Apply Attack To Self")
+>     .WithText("Gain {0} on kill")
+>     .WithTextInsert("<+{a}><keyword=attack>") //TextInsert will replace the {0} in the line above. <keyword=blah> gives a keyword pop-up on hover. {a} is the current number of stacks.
+>     .WithCanBeBoosted(true)
+>     .WithType("")
+>     .SubscribeToAfterAllBuildEvent(
+>         delegate(StatusEffectData data)
+>         {
+>             ((StatusEffectApplyX)data).effectToApply = TryGet<StatusEffectData>("Increase Attack");
+>             ((StatusEffectApplyX)data).applyToFlags = StatusEffectApplyX.ApplyToFlags.Self;
+>         })
+>     );
+> ```
+>
+> The effect is an instance of the class `StatusEffectApplyXOnKill`. The class itself knows that it must apply something on kill, but it does not know "what" effect and to "whom". The variable `effectToApply` tells what effect to apply (Increase Attack). The variable `applyToFlags` tells the target for the effect (Self). Usually, Visual Studio will give you options on what the flag in `StatusEffectApplyX.ApplyToFlags.[flag]` can be. In addition, multiple flags can be used by separating them with a vertical bar "|".
+> 
+> </details>
 
 ---
  
@@ -270,7 +283,7 @@ assets.Add(
         ((StatusEffectInstantSummon)data).targetSummon = TryGet<StatusEffectSummon>("Summon Shade Snake");
     })
     );
-Debug.Log("[Tutorial] Instant Summon Shade Snake Added.");
+WriteLine("Instant Summon Shade Snake Added.");
 
 //Status 2: Summon Snake On Deploy
 //This status effect is an StatusEffectApplyXWhenDeployed. It applies its effectToApply when something (typically itself) is deployed.
@@ -283,7 +296,7 @@ assets.Add(
         ((StatusEffectApplyXWhenDeployed)data).effectToApply = TryGet<StatusEffectData>("Instant Summon Shade Snake");
     })
     );
-Debug.Log("[Tutorial] Summon Shade Snake When Deployed Added.");
+WriteLine("Summon Shade Snake When Deployed Added.");
 ```
 
 Finally, let's update Shade Serpent with its effect. This is effectively replacing `WithFlavor` with the `SubscribeToAfterAllBuildEvent` method. Afterwards, rebuild and run to see what happens. By this point, the Shade Serpent should be fully implemented and you can test its effects in-game (if you are currently in a battle with a Shade Serpent, the change will not affect the current card. So either gain a new serpent or start a new run). 
@@ -309,17 +322,18 @@ It is important that you spell the names of these status effects correctly, both
 
 ***
 
-<details> <summary> Troubleshooting (possible errors) </summary>
-
-<u> Null Reference Error </u><br>
-~~We used quite a bit of `Get`'s since our last build, and a misspelling in any of them will cause a null reference error. The error is likely a misspelling. Use `Debug.Log()` and the Unity Explorer from [Tutorial 0](https://github.com/rspforhp/WildfrostModdingDocumentation/wiki/Tutorials) for debugging. If the error does not happen on load, use the methods listed in the error message to help narrow down the possible culprits.~~
-
-If you get a `TryGet` error, check the spelling in the string.
-
-<u>Hovering over Shade Serpent does not give a pop-up of Shade Snake. Instead, the html tag is shown on the card description</u><br>
+> [!NOTE]
+> <details> <summary> Troubleshooting & Possible Errors (Click Here) </summary>
+> 
+> <u> Null Reference Error </u><br>
+> ~~We used quite a bit of `Get`'s since our last build, and a misspelling in any of them will cause a null reference error. The error is likely a misspelling. Use `Debug.Log()` and the Unity Explorer from [Tutorial 0](https://github.com/rspforhp/WildfrostModdingDocumentation/wiki/Tutorials) for debugging. If the error does not happen on load, use the methods listed in the error message to help narrow down the possible culprits.~~
+>
+> If you get a `TryGet` error, check the spelling in the string.
+>
+> <u>Hovering over Shade Serpent does not give a pop-up of Shade Snake. Instead, the html tag is shown on the card description</u><br>
 Check the spelling. `<card=[GUID name].[card name]>` with no spaces around the equal sign.
-
-</details>
+>
+> </details>
 
 ***
 
@@ -343,7 +357,7 @@ public class StatusEffectTriggerWhenCertainAllyAttacks : StatusEffectTriggerWhen
 
     public override bool RunHitEvent(Hit hit)
     {
-        Debug.Log(hit.attacker?.name);
+        WriteLine(hit.attacker?.name);       //Debug
         if (hit.attacker?.name == ally.name) //Checks if the ally attacker is Shade Serpent.
         {
             return base.RunHitEvent(hit);    //Most of the actual logic is done through the StatusEffectTriggerWhenAllyAttacks class, which is called here.
@@ -376,7 +390,7 @@ assets.Add(
             ((StatusEffectTriggerWhenCertainAllyAttacks)data).ally = TryGet<CardData>("shadeSerpent");
         })
     );
-Debug.Log("[Tutorial] Trigger When Shade Serpent In Row Added.");
+WriteLine("Trigger When Shade Serpent In Row Added.");
 
 
 cards = new List<CardDataBuilder>();
@@ -402,22 +416,22 @@ Rebuilding and playing should get us the working cards. Errors encountered are t
 
 ***
 
-<details><summary>Troubleshooting (possible errors)</summary>
-
-<u>Null Reference Error </u><br>
-~~Check the spelling for every `Get` method added since the last build.
-Use `Debug.Log()` and the Unity Explorer from [Tutorial 0](https://github.com/rspforhp/WildfrostModdingDocumentation/wiki/Tutorials) for debugging. If the error does not happen on load, use the methods listed in the error message to help narrow down the possible culprits.~~
-
-<u>TryGet Error</u><br>
-Check your spelling and possibly the class name.
-
-<u>Hovering over Shade Snake does not give a pop-up of Shade Serpent. Instead, the html tag is shown on the card description</u><br>
-Check the spelling. `<card=[GUID name].[card name]>` with no spaces around the equal sign.
-
-<u>Shade Snake does not attack when a Shade Serpent in row attacks</u><br>
-Use the unity explorer to make sure that the `ally` in Shade Snake's effect is set to Shade Serpent.
-
-</details>
+> [!NOTE]
+> <details><summary>Troubleshooting (possible errors)</summary>
+>
+> <u>Null Reference Error </u><br>
+> ~~Check the spelling for every `Get` method added since the last build.
+> Use `Debug.Log()` and the Unity Explorer from [Tutorial 0](https://github.com/rspforhp/WildfrostModdingDocumentation/wiki/Tutorials) for debugging. If the error does not happen on load, use the methods listed in the error message to help narrow down the possible culprits.~~
+> 
+> <u>TryGet Error</u><br>
+> Check your spelling and possibly the class name.
+>
+> <u>Hovering over Shade Snake does not give a pop-up of Shade Serpent. Instead, the html tag is shown on the card description</u><br> Check the spelling. `<card=[GUID name].[card name]>` with no spaces around the equal sign.
+>
+> <u>Shade Snake does not attack when a Shade Serpent in row attacks</u><br>
+> Use the unity explorer to make sure that the `ally` in Shade Snake's effect is set to Shade Serpent.
+>
+> </details>
 
 ***
 
