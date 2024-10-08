@@ -177,7 +177,7 @@ For `Get<T>`, you will run into problems if you place , but for `TryGet<T>`
 The other two methods are easier to explain. `SStack` makes a `StatusEffectStack` using significantly less characters (You should do the same with `TStack` and `TraitData` eventually). The `StatusCopy` method does all the set-up for copying an existing effect and making the `StatusEffectBuilder` of an existing class.
 
 ```C#
-private T TryGet<T>(string name) where T : DataFile
+public T TryGet<T>(string name) where T : DataFile
 {
     T data;
     if (typeof(StatusEffectData).IsAssignableFrom(typeof(T)))
@@ -191,11 +191,11 @@ private T TryGet<T>(string name) where T : DataFile
     return data;
 }
 
-private CardData.StatusEffectStacks SStack(string name, int amount) => new CardData.StatusEffectStacks(TryGet<StatusEffectData>(name), amount);
+public CardData.StatusEffectStacks SStack(string name, int amount) => new CardData.StatusEffectStacks(TryGet<StatusEffectData>(name), amount);
 //See above
 
 //Note: you need to add the reference DeadExtensions.dll in order to use InstantiateKeepName(). 
-private StatusEffectDataBuilder StatusCopy(string oldName, string newName)
+public StatusEffectDataBuilder StatusCopy(string oldName, string newName)
 {
     StatusEffectData data = TryGet<StatusEffectData>(oldName).InstantiateKeepName();
     data.name = GUID + "." + newName;
