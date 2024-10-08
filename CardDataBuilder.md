@@ -150,8 +150,8 @@ Some methods inherited from `DataFileBuilder` are not shown. They can be found o
 - Used to set your card as an unlockable pet.
 - `challenge` is the name of the ChallengeData of the challenge the player must complete to unlock the pet.
 - There is a version of this method that uses the ChallengeData instead of its name as the first parameter.
-- `value` is set to true by default and determines whether the pet is unlocked from the beginning or not.
-- Setting the `challenge` to null will make the card a pet (a cast may be necessary to avoid ambiguity).
+- Setting the `value` to true will make the card a pet.
+- Setting the `challenge` to null will automatically unlock the pet (a cast may be necessary to avoid ambiguity).
 
 ### SetAttackEffects and SetStartWithEffect
 `SetAttackEffect(params CardData.StatusEffectStacks[] stacks)` or `SetStartWithEffect(params CardData.StatusEffectStacks[] stacks)`
