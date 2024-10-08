@@ -64,7 +64,7 @@ private void BigBooshu(CardData cardData) //cardData is the CardData that was cr
 ```
 
 Note that underneath setting the damage is a debug line. It will only be seen if you have the Console mod, so players of your mod will typically not see it. 
-`WriteLine`, `WriteWarning`, and `WriteError` will print lines to the console windowwith increasing levels of importance.
+`WriteLine`, `WriteWarn`, and `WriteError` will print lines to the console windowwith increasing levels of importance.
 It even appends your GUID so that your message are more easily seen.
 If you want a message shorter than your GUID to be sent, you can manually print a line with UnityEngine's `Debug.Log`, `Debug.Warning`, and `Debug.Error`.
 
