@@ -42,7 +42,7 @@ public static EyeDataBuilder CreateEyeDataBuilder(this WildfrostMod mod, string 
             position = new Vector2(e.Item1, e.Item2),
             scale = new Vector2(e.Item3, e.Item4),
             rotation = e.Item5
-        }; ).ToArray();
+        } ).ToArray();
     return new EyeDataBuilder(mod)
         .Create("EyesOf" + trueName)
         .WithCardData(trueName)
