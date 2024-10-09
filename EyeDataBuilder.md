@@ -34,7 +34,7 @@ assets.Add( new EyeDataBuilder(this)
 
 The EyeDataBuilder is simple enough that it can be simplified to a single method. The method is written as an extension method, but can be rewritten however you want.
 ```C#
-public static EyeDataBuilder CreateEyeDataBuilder(this WildfrostMod mod, string cardName, params (float, float, float, float, float)[] eyes)
+public static EyeDataBuilder CreateEyeDataBuilder(WildfrostMod mod, string cardName, params (float, float, float, float, float)[] eyes)
 {
     string trueName = mod.GUID + "." + cardName;
     EyeData.Eye[] trueEyes = eyes.Select( e => new EyeData.Eye()
@@ -51,7 +51,7 @@ public static EyeDataBuilder CreateEyeDataBuilder(this WildfrostMod mod, string 
 ```
 This makes the earlier example into this:
 ```C#
-assets.Add( CreateEyeDataBuilder("Wort",
+assets.Add( CreateEyeDataBuilder(this, "Wort",
     ( 0.5f, 0.5f, 1.0f, 1.0f, 22.5f),
     (-0.5f, 0.5f, 1.0f, 1.0f, 22.5f)
     ));
