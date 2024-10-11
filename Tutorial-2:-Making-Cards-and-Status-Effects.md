@@ -66,6 +66,7 @@ We will ignore the fact that these two cards have status effects. For now, we wa
 
 ```C#
 //Code for cards
+//Card 0: Shade Snake
 assets.Add(
     new CardDataBuilder(this).CreateUnit("shadeSerpent", "Shade Serpent") //Internally the card's name will be "[GUID].shadeSerpent". In-game, it will be "Shade Serpent".
     .SetSprites("ShadeSerpent.png", "ShadeSerpent BG.png")                //See below.
@@ -107,10 +108,10 @@ Let's see if both cards work as is. Build your project, place the .dll and the i
 >
 > <u>The sprite for the cards do not show up</u><br>
 > Check your spelling for the arguments in `SetSprites(string mainSprite, string backgroundSprite)` and that the strings include the images' file extension. 
-> Also make sure that your sprites are located in the correct folder (refer to the Sprite Stuff section above).
+> Also make sure that your sprites are located in the correct folder (refer to the [Sprite Stuff](#Sprite-Stuff) section above).
 >
 > <u>The cards do not appear on the console command auto-complete</u><br>
-> Your cards are not loaded. Check to see if you added your cards to the list of `cards` defined in an earlier code block.
+> Your cards are not loaded. Check to see if you added your cards to the list of `assets` defined in [an earlier code block](#Initial-Setup).
 >
 > </details>
 
@@ -314,7 +315,7 @@ new CardDataBuilder(this).CreateUnit("shadeSerpent", "Shade Serpent")
 .AddPool("MagicUnitPool")
 .SubscribeToAfterAllBuildEvent(delegate (CardData data)        //New lines (replaces flavor text)
 {
-    data.startWithEffects = new CardData.StatusEffectStacks[1] //Manually set Shade Serpent's effects to the desired effect... when the time is right.
+    data.startWithEffects = new CardData.StatusEffectStacks[] //Manually set Shade Serpent's effects to the desired effect... when the time is right.
     {
         SStack("When Deployed Summon Shade Snake", 1)          //The effect we just made.
     };
@@ -396,9 +397,7 @@ assets.Add(
 Debug.Log("[Tutorial] Trigger When Shade Serpent In Row Added."); //Debug
 //WriteLine("Trigger When Shade Serpent In Row Added.");
 
-
-cards = new List<CardDataBuilder>();
-
+//Code for cards
 //Card 0: Shade Snake
 assets.Add(
     new CardDataBuilder(this).CreateUnit("shadeSnake", "Shade Snake")
@@ -408,7 +407,7 @@ assets.Add(
     .WithFlavour("Hissssssssss") //Should not show up anymore.
     .SubscribeToAfterAllBuildEvent(delegate (CardData data)          //New Line start here (replace the Mimic effect)
     {
-        data.startWithEffects = new CardData.StatusEffectStacks[1]
+        data.startWithEffects = new CardData.StatusEffectStacks[]
         {
             SStack("Trigger When Shade Serpent In Row Attacks",1)    
         };
