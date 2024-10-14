@@ -145,7 +145,7 @@ public override void Unload()
 
         GameMode gameMode = TryGet<GameMode>("GameModeNormal");
         gameMode.classes = RemoveNulls(gameMode.classes); //Without this, a non-restarted game would crash on tribe selection
-        UnloadFromClasses()                               //This tutorial doesn't need it, but it doesn't hurt to clean the pools
+        UnloadFromClasses();                               //This tutorial doesn't need it, but it doesn't hurt to clean the pools
 }
 ```
 
@@ -240,7 +240,7 @@ With all of this in mind, we will clone Needle and the Frost Muncher and edit th
 assets.Add(CardCopy("Ruckus", "needleLeader")
     .WithCardType("Leader")
     .FreeModify(                               //Depending on what you are making, FreeModify might be replaced with SubscribeToAfterAllBuildEvent
-    (data) =>                                  //data is assumed to be CradData
+    (data) =>                                  //data is assumed to be CardData
     {
         data.createScripts = new CardScript[]  //These scripts run when right before Events.OnCardDataCreated
         { 
@@ -283,9 +283,11 @@ This results in the picture below on tribe selection (Why the rightmost Needle h
 
 This is not a major issue, and the problem is resolved once you start the run.
 The lack of card images is definitely unideal, so we will fix that.
-A simple solution is to attach the following method to `Events.OnEntityCreated`.
+Define the `FixImage` method as shown below.
+Then, add the line `Events.OnEntityCreated += FixImage;` to your `Load` method and the line `Events.OnEntityCreated -= FixImage;` to your `Unload`. 
 
 ```C#
+//Remember to hook this method onto Events.OnEntityCreated in the Load/Unload (see Tutorial 1 or the full code for more details).
 private void FixImage(Entity entity)
 {
     if (entity.display is Card card && !card.hasScriptableImage) //These cards should use the static image
@@ -327,15 +329,16 @@ Inspecting Needle and Frost Muncher will show the draw flag in the top-left corn
 Inspecting the Snowdweller leader will show the Snowdweller flag instead because tribes-specific cards in two or more tribes will default to the first tribe found (in this case, Snowdwellers).
 
 ---
-<details><summary>Troubleshooting (possible errors)</summary>
-
-<u>Crashes when clicking on the flag. Null reference error.</u><br>
-Check the usual cases of null errors when creating a card. 
-If you copied a vanilla leader to make your own, it will come with a ScriptableCardImage.
-Since we overridden the `createScripts`, the leader no longer runs the script necessary for its ScriptableCardImage.
-The fix is either to set the card's `scriptableImagePrefab` to `null` or rewrite the code so that we add to `createScripts` instead of replacing them.
-
-</details>
+> [!NOTE]
+> <details><summary>Troubleshooting & Possible Errors</summary>
+>
+> <u>Crashes when clicking on the flag. Null reference error.</u><br>
+> Check the usual cases of null errors when creating a card. 
+> If you copied a vanilla leader to make your own, it will come with a ScriptableCardImage.
+> Since we overridden the `createScripts`, the leader no longer runs the script necessary for its ScriptableCardImage.
+> The fix is either to set the card's `scriptableImagePrefab` to `null` or rewrite the code so that we add to `createScripts` instead of replacing them.
+> 
+> </details>
 
 ---
 <a href="url"><img src=https://github.com/user-attachments/assets/e5217768-7bec-4e6f-8e61-d0a6e08c1a2f width="600" height="300"></a>
@@ -431,7 +434,7 @@ private RewardPool CreateRewardPool(string name, string type, DataFile[] list)
 
 ```C#
 //Place inside of the SubscribeToAfterAllEvent for you tribe.
-RewardPool unitPool = CreateRewardPool("DrawUnitPool", "Units", DataList<CardData>( //The 
+RewardPool unitPool = CreateRewardPool("DrawUnitPool", "Units", DataList<CardData>( 
     "NakedGnome", "GuardianGnome", "Havok",
     "Gearhead", "Bear", "TheBaker",
     "Pimento", "Pootie", "Tusk",
@@ -495,7 +498,7 @@ class PatchTribeHut
 
 So far, this code will make a clone of the Snowdweller flag, replace it with our tribe flag, then place it in the right spot.
 However, there is still the issue that it will open up the Snowdweller display when we click on it.
-This can be solved by disabling the listener method attached to our flag's button component, and adding our own that shows our tribe display.
+This will be solved by disabling the listener method attached to our flag's button component, and adding our own that shows our tribe display.
 
 ## Creating a Tribe Hut Display
 
@@ -509,7 +512,7 @@ Using the Unity Explorer, we can see how the GameObjects are organized.
 ---
 
 What to gather from the Unity Explorer is that
-- The `TribeDisplaySequence` holds a reference to each tribe display, which it activates them using its `Run` method.
+- The `TribeDisplaySequence` holds a reference to each tribe display, which it enables using its `Run` method.
 - A display is composed of several images, handled separately by the child objects: Flag, Left, Right, Textbox, and Title Ribbon.
 - Each object has a Unity component that we want to edit
   - SfxOneShot for the main object.
@@ -517,7 +520,7 @@ What to gather from the Unity Explorer is that
   - Image for the Textbox child object, and LocalizeStringEvent* for its Text (TMP) child.
   - Image for the Title Ribbon child object, and LocalizeStringEvent* for its Text (TMP) child.
 
-* Most of the text in wildfrost uses localized strings. 
+(*) Most of the text in wildfrost uses localized strings. 
 This allows the game to seamlessly change between languages with a few clicks in the settings.
 To help ease the process of translations, these localized strings should be made during Load and not in a patch.
 So, make the following method to hold any localized strings you may have.
