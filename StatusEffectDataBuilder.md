@@ -10,16 +10,20 @@
 The following are two examples of using the builder to make an in-game status effect. The first is a prominent status: snow. The second is an effect found on some leaders: gain attack on kill. Observe that we specify a StatusEffectData-derived class when using `Create`, unlike what the CardDataBuilder does.
 ``` C#
 //'this' refers to an instance of a WildfrostMod class
-StatusEffectDataBuilder snow = new StatusEffectDataBuilder(this)
+//'assets' is a list of DataFiles to be loaded into the game
+
+//The snow effect
+assets.Add(new StatusEffectDataBuilder(this)
     .Create<StatusEffectSnow>("Snow")
     .WithIconGroupName("counter")
     .WithIsStatus(true)
     .WithIsVisible(true)
     .WithType("snow")     //Determines the SFX/VFX for applying the status.
-    .WithKeyword("snow"); //Unclear what this line truly does. Possibly some obscure use.
+    .WithKeyword("snow")  //Unclear what this line truly does. Possibly some obscure use.
+); 
 
-
-StatusEffectDataBuilder gainAttackOnKill = new StatusEffectDataBuilder(this)
+//A "gain attack on kill" effect found on some leaders 
+assets.Add(new StatusEffectDataBuilder(this)
     .Create<StatusEffectApplyXOnKill>("On Kill Apply Attack To Self")
     .WithText("Gain {0} on kill")
     .WithTextInsert("<+{a}><keyword=attack>") //TextInsert will replace the {0} in the line above. <keyword=blah> gives a keyword pop-up on hover. {a} is the current number of stacks.
@@ -30,14 +34,16 @@ StatusEffectDataBuilder gainAttackOnKill = new StatusEffectDataBuilder(this)
         {
             data.effectToApply = Get<StatusEffectData>("Increase Attack");
             data.applyToFlags = StatusEffectApplyX.ApplyToFlags.Self;
-        });
+        })
+);
 
-//Note: making the builder is not the same as loading the StatusEffectData into the game. There is an additional step. 
-//See Tutorial 2.
+//Loading these assets is done through an overridden Load and AddAssets methods.
+//See Tutorial 2 for more details.
 ```
 
 ## Methods
-Some methods inherited from `DataFileBuilder` are not shown. They can be found in [Builders](https://github.com/rspforhp/WildfrostModdingDocumentation/wiki/Builders).
+> [!NOTE]
+> Some methods inherited from `DataFileBuilder` are not shown. They can be found in [Builders](https://github.com/rspforhp/WildfrostModdingDocumentation/wiki/Builders).
 
 ### Create (Inherited from `DataFileBuilder`)
 `Create(string name)`
@@ -46,18 +52,21 @@ OR
 - Used to create a status effect.
 - `name` is the internal name for your status effect.
 - `T` is a class that inherits from StatusEffectData (e.g. StatusEffectApplyXOnKill)
-- Note, if you want to modify properties unique to a specific StatusEffectData class, use DataFileBuilder's (from which StatusEffectDataBuilder inherits) FreeModify\<T\>()
+- If you want to modify properties unique to a specific StatusEffectData class, use DataFileBuilder's (from which StatusEffectDataBuilder inherits) FreeModify\<T\>()
 - You can find existing StatusEffectData classes by using a decompiler and looking through the source code of the game.
 - You can create your own StatusEffectData classes.
 
 ### FreeModify (Inherited from `DataFileBuilder`)
 `FreeModify<T>(Action<T> action)` where `T` is a class that inherits from StatusEffectData
-- Typically, the DataFileBuilder is wrapped around the DataFile instance you are editing. This method allows you to edit the data directly.
-- `T` ideally should match the identically named variable used in `Create<T>`.
+- The DataFileBuilder is wrapped around the DataFile instance you are trying to edit. This method allows you to edit the data directly.
+- This is useful for when you need to edit fields of a derived class of `StatusEffectData`, such as `StatusEffectApplyX`.
+- `T` ideally should match the `T` used in `Create<T>`.
 - Important variables to edit with `FreeModify`: 
     - `eventPriority`: influences the order in which effects activate. A higher `eventPriority` means the effect will activate before others. Default is 0.
     - `effectToApply` (for StatusEffectApplyX classes): determines the sub-effect your effect will apply.
     - `applyToFlags` (for StatusEffectApplyX classes): determines who the sub-effect applies to. This is a flag enum, so you can assign multiple flags by separating them with a bar "|".
+> [!WARNING]
+> If you want to reference your modded status effects or cards, DO NOT use `FreeModify<T>`. Use `SubscribeToAfterAllBuildEvent` instead.
 
 
 ### WithCanBeBoosted
@@ -91,21 +100,22 @@ OR
 - Used to set your status effect's `isReaction` property.
 - If a status effect is a reaction, the card that has it will gain the reaction icon in the counter icon group.
 - `isReaction` is false by default.
-- Note: This doesn't set the text colors. You must manually do this by setting the data's `.descColorHex = "F99C61"`. e.g.
+- This method does not set the text colors. You must manually do this by setting the data's `.descColorHex = "F99C61"`. e.g.
 ```cs
 //'this' refers to an instance of a WildfrostMod class
-
-StatusEffectDataBuilder triggerEffect = new StatusEffectDataBuilder(this)
+//'assets' is a list of DataFile objects to be loaded into the game
+assets.Add(new StatusEffectDataBuilder(this)
     .Create<StatusEffectTriggerWhenAllyAttacks>("Trigger When Ally Attacks") // internal name
     .WithText("Trigger when an ally attacks") // text shown to the player
     .SubscribeToAfterAllBuildEvent(delegate (StatusEffectData d)
     {
         StatusEffectTriggerWhenAllyAttacks data = (StatusEffectTriggerWhenAllyAttacks)d;
         data.descColorHex = "F99C61"; // the color hex of reaction effect text (brown)
-    });
+    })
+);
 
-//Note: making the builder is not the same as loading the StatusEffectData into the game. There is an additional step. 
-//See Tutorial 2.
+//Loading these assets is done through an overridden Load and AddAssets methods.
+//See Tutorial 2 for more details.
 ```
 
 ### WithIsStatus
