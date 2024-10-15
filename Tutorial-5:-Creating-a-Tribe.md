@@ -353,41 +353,42 @@ For cards, this is as easy as excluding the usual `AddPool` method.
 For charms, this requires excluding `AddPool` and `CreateCharm` methods because `CreateCharm` automatically adds the charm to the general charm pool.
 Example code is listed in the drop-down below.
 
-<details> <summary> <b> Example code for cards and charms </b> </summary>
-
-```C#
-//In the CreateModAssets method
-assets.Add(CardCopy("Wrenchy", "superMuncher")
-    .WithTitle("Super Muncher")
-    .FreeModify(
-    (data) =>
-    {
-        data.traits.Add(TStack("Draw", 2));                 //WithTraits is not being used here because it would overwrite the other traits.
-    })
-);
-
-assets.Add(new CardUpgradeDataBuilder(this)
-    .Create("CardUpgradeSuperDraw")                          //CreateCharm adds the charm to the general charm pool.
-    .WithType(CardUpgradeData.Type.Charm)                    //These two lines are used instead of CreateCharm.
-    .WithTitle("Quickdraw Charm")                            
-    .WithText($"Gain <keyword=draw> <2> and <keyword=zoomlin>") 
-    .WithImage("blueDraw.png")
-    .SetTraits(TStack("Draw",2), TStack("Consume",1))
-    .FreeModify(
-    (data) =>
-    {
-        TargetConstraintIsItem item = ScriptableObject.CreateInstance<TargetConstraintIsItem>();
-        item.name = "Is Item";
-        TargetConstraintHasTrait consume = ScriptableObject.CreateInstance<TargetConstraintHasTrait>();
-        consume.name = "Does Not Have Consume";
-        consume.trait = Get<TraitData>("Consume");
-        consume.not = true;
-        data.targetConstraints = new TargetConstraint[] {item, consume};
-    })
-);
-```
-
-</details>
+> [!NOTE]
+> <details> <summary> <b> Example code for cards and charms </b> </summary>
+>
+> ```C#
+> //In the CreateModAssets method
+> assets.Add(CardCopy("Wrenchy", "superMuncher")
+>     .WithTitle("Super Muncher")
+>     .FreeModify(
+>     (data) =>
+>     {
+>         data.traits.Add(TStack("Draw", 2));                 //WithTraits is not being used here because it would overwrite the other traits.
+>     })
+> );
+> 
+> assets.Add(new CardUpgradeDataBuilder(this)
+>     .Create("CardUpgradeSuperDraw")                          //CreateCharm adds the charm to the general charm pool.
+>     .WithType(CardUpgradeData.Type.Charm)                    //These two lines are used instead of CreateCharm.
+>     .WithTitle("Quickdraw Charm")                            
+>     .WithText($"Gain <keyword=draw> <2> and <keyword=zoomlin>") 
+>     .WithImage("blueDraw.png")
+>     .SetTraits(TStack("Draw",2), TStack("Consume",1))
+>     .FreeModify(
+>     (data) =>
+>     {
+>         TargetConstraintIsItem item = ScriptableObject.CreateInstance<TargetConstraintIsItem>();
+>         item.name = "Is Item";
+>         TargetConstraintHasTrait consume = ScriptableObject.CreateInstance<TargetConstraintHasTrait>();
+>         consume.name = "Does Not Have Consume";
+>         consume.trait = Get<TraitData>("Consume");
+>         consume.not = true;
+>         data.targetConstraints = new TargetConstraint[] {item, consume};
+>     })
+> );
+> ```
+>
+> </details>
 
 ## Starting Inventory
 
@@ -529,12 +530,12 @@ So, make the following method to hold any localized strings you may have.
 public static string TribeTitleKey => GUID + ".TribeTitle";
 public static string TribeDescKey => GUID + ".TribeDesc";
 
-//Call this method in Load()
+//Call this method in Load(). No event hooking needed.
 private void CreateLocalizedStrings()
 {
     StringTable uiText = LocalizationHelper.GetCollection("UI Text", SystemLanguage.English);
-    collection.SetString(TribeTitleKey, "The Collectors");                                       //Create the title
-    collection.SetString(TribeDescKey, "Needle and the Frost Muncher realized they both held a strong desire of consuming cards. " +
+    uiText.SetString(TribeTitleKey, "The Collectors");                                       //Create the title
+    uiText.SetString(TribeDescKey, "Needle and the Frost Muncher realized they both held a strong desire of consuming cards. " +
         "They banded together to form a new clan over this hobby. " +
         "\n\n" +
         "The tribe is an assortment of odds and ends that Needle found \"useful\". " +
@@ -555,6 +556,7 @@ Each line either tries to find an object we want to edit/clone or edits a field.
         sequence2.tribeNames = sequence2.tribeNames.Append(TribeName).ToArray();                    //Add the name to the list
         sequence2.displays = sequence2.displays.Append(gameObject2).ToArray();                      //Add the display itself to the list
 
+        //In case VS isn't recognizing Button, the class is from UnityEngine.UI.
         Button button = flagDisplay.GetComponentInChildren<Button>();                               //Find the button component on our flagDisplay
         button.onClick.SetPersistentListenerState(0, UnityEngine.Events.UnityEventCallState.Off);   //Deactivate the cloned listener (which opens the Snowdweller display)
         button.onClick.AddListener(() => { sequence2.Run(TribeName); });                            //Add our own listener that opens our display
