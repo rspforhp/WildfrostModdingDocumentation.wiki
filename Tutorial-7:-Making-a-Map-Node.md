@@ -510,7 +510,7 @@ Inserting your own node types into the `SpecialEventSystem` is not obvious from 
 
 > [!Tip]
 > If a class ends with the word System, there is a good chance it is on the "Systems" in the Campaign scene.
-> One exception is if you acquire a modifier from a boss reward. That will be attached to the "Campaign" object in the same scene.
+> One exception is if you acquire a modifier from a boss reward. That will be attached to a different object in the same scene.
 
 The code below works by hooking the method `InsertPortalViaSpecialEvent` is meant to hook onto the `Events.OnSceneLoaded` event somewhere in `Load`. As before, unhook this method during `Unload`. All it does is wrap the node type in an `Event` class and provide it reasonable conditions. More specifically, we will make it appear between 2 to 4 times, and at most twice per tier. The portal will only be available after the first boss.
 
@@ -555,9 +555,9 @@ Now that we are finally experts on map node insertion, let's return to the `Camp
    - injury: a random companion gets injured.
    - charm: the player obtain a random charm.
  - The first access will always be bling; the charm will be in the latter half of accesses.
- - If player gets the injury event with no eligible companions to injure, the portal will close.
+ - If the player gets the injury event with no eligible companions to injure, the portal will close.
 
-With this outline in mind, we need to focus on how to realize this event using the foundatio that `CampaignNodeType` provides. There are three main methods to override: `Setup`, `Run`, and `HasMissingData`. The `Setup` method grabs all the necessary data for the node to run properly. Typically, all the randomness is called here as well to avoid save-scumming. The `Run` method occurs when the player clicks on the node. Since `Run` is an `IEnumerator`, we can create an elaborate sequence of animations if we desire. Finally, the `HasMissingData` method occurs when returning to the game. It makes sure that the game (or at the very least, this particular node) can still be played properly.
+With this outline in mind, we need to focus on how to realize this event using the foundation that `CampaignNodeType` provides. There are three main methods to override: `Setup`, `Run`, and `HasMissingData`. The `Setup` method grabs all the necessary data for the node to run properly. Typically, all the randomness is called here as well to avoid save-scumming. The `Run` method occurs when the player clicks on the node. Since `Run` is an `IEnumerator`, we can create an elaborate sequence of animations if we desire. Finally, the `HasMissingData` method occurs when returning to the game. It makes sure that the game (or at the very least, that particular node) can still be played properly.
 
 As `Run` will be the longest in terms of code, we will talk about the other two first before getting to that method.
 
@@ -570,7 +570,7 @@ For out portal, we want to save
  - The ordering of the bling, injury, and charm events.
  - What the charm is.
 
-The first one can be stored as an `int`. The second one looks like a list at first glance, but lists are not serializable (arrays are though, but I like add/remove methods even if I'm not using them). Instead we will use a `SaveCollection`, which effectively acts like a list that can be saved. Whether this is a list of ints, strings, or enums is up to you. The code below will use an enum for this. Finally, the charm name is enough to recover the charm, so a string can be used for that.
+The first one can be stored as an `int`. The second one looks like a list at first glance, but lists are not serializable (arrays could work though, but I like add/remove methods even if I'm not using them). Instead we will use a `SaveCollection`, which effectively a list that can be saved. Whether this is a list of `int`s, `string`s, or `enum`s is up to you. The code below will use an `enum` for this. Finally, the charm name is enough to recover the charm, so a `string` can be used for that.
 
 ```C#
 [Serializable]
@@ -630,16 +630,16 @@ public override bool HasMissingData(CampaignNode node)
         return (Tutorial7.instance.Get<CardUpgradeData>(upgradeName) == null); //Do not use TryGet here
     }
         
-    return false;
+    return true; //If the code reaches here, it would not have the "charm" data
 }
 ```
 
 ### `Setup` and `HasMissingData` Test
 
-Update your dll and run the game. If your prior run has a portal in it, the game should say the run is missing data and you must restart (which means `HasMissingData` is working as intended. Start a new run, find the portal and use the Console command `inspect this` to look at the `MapNode`, head to its `campaignNode` and observe the data.
+Update your dll and run the game. If your prior run has a portal in it, the game should say the run is missing data and you must restart (which means `HasMissingData` is working as intended). Start a new run, find the portal, and use the Console Command `inspect this` to look at the `MapNode`, head to its `campaignNode`, and observe the data. Do not click on the portal yet; save that for after we code the `Run` method.
 
 > [!Warning]
-> If you do not use the saveable/serializable data types as your data, you will not be able to continue a run. Even worse, your run will be deleted if you click on the gate in the town. If this happens, check the data types of what you are trying to save. Do not click on the portal yet; save that for after we code the `Run` method.
+> If you do not use the saveable/serializable data types as your data, you will not be able to continue a run. Even worse, your run will be deleted if you click on the gate in the town. If this happens, check the data types of what you are trying to save. 
 >
 
 ---
@@ -665,16 +665,18 @@ Unity Explorer view of the `data` of a `caampaignNode` of the portal node.
 
 ## Run
 
+We have finally reached the `Run` method, the place where the player interacts with the node. For many nodes, this method leads to a transition to the "Event" scene for an `EventRoutine` (who has an even more complicated `Run` method). But we do not need anything fancy for our portal; curiosity will suffice. Important methods for `Run` will be `Sequences.Wait` to time animations, `node.SetCleared` to mark the end of the node's interaction, and `References.Map.Continue` to give the player control again. Sometimes `Campaign.PromptSave` is useful if you want to save the progress of the node without clearing it.
+
+The outline for our `Run` is to update `clicks`, determine which event to perform, and then perform the event. The most important thing for nodes/events is feedback for the player. The player should know what event they received without needing to open their deckpack to check. To accomplish this, we will borrow some code from the `NoTargetTextSystem` to display a text popup whose text changes depending on the event.
+
+This section is organized starting with the smallest intermediate method and moving up until we finally write `Run`.
+
 ### PopupText and Localized Strings
 
-```C#
-//Keys to turn into LocalizedStrings in the main mod class
-public static string GoldKey = "mhcdc9.wildfrost.tutorial.PortalNode.GoldKey";          
-public static string InjuryKey = "mhcdc9.wildfrost.tutorial.PortalNode.InjuryKey";
-public static string AllInjuryKey = "mhcdc9.wildfrost.tutorial.PortalNode.AllInjuryKey";
-public static string CharmKey = "mhcdc9.wildfrost.tutorial.PortalNode.CharmKey";
+In Tutorial 4, we saw that the `NoTargetTextSystem` can be manipulated in-battle. Since the class ends with `System`, it likely lives in the "Campaign" scene, so the system should be usable even on the map. We have four different outcomes: bling, injury, injury without valid targets, and charm, so we need to write four different strings for this. In order to make this easily localized, we will make four localized strings and define them in the `DefineLocalizedStrings` from our main mod class. The rest of the code involves finding the `NoTargetTextSystem`, changing its text, and then playing it.
 
-//The LocalizedString to be used
+```C#
+//The LocalizedString to be used, to be declared in the main mod class's DefineLocalizedStrings
 public static LocalizedString GoldString;
 public static LocalizedString InjuryString;
 public static LocalizedString AllInjuryString;
@@ -694,7 +696,7 @@ public IEnumerator TextPopUp(CampaignNode node, LocalizedString key, string text
     TMP_Text textElement = system.textElement;
     textElement.text = s;
     system.PopText(References.Map.FindNode(Campaign.FindCharacterNode(References.Player)).transform.position);
-    yield return new WaitForSeconds(0.5f);
+    yield return new WaitForSeconds(0.5f); //Wait until text clears
 }
 ```
 
@@ -702,68 +704,86 @@ public IEnumerator TextPopUp(CampaignNode node, LocalizedString key, string text
 //Call this method in Load()
 private void CreateLocalizedStrings()
 {
+    //Keys to turn into LocalizedStrings in the main mod class
+    string GoldKey = "mhcdc9.wildfrost.tutorial.PortalNode.GoldKey";          
+    string InjuryKey = "mhcdc9.wildfrost.tutorial.PortalNode.InjuryKey";
+    string AllInjuryKey = "mhcdc9.wildfrost.tutorial.PortalNode.AllInjuryKey";
+    string CharmKey = "mhcdc9.wildfrost.tutorial.PortalNode.CharmKey";
+
     StringTable uiText = LocalizationHelper.GetCollection("UI Text", SystemLanguage.English);
-    uiText.SetString(CampaignNodeTypePortal.GoldKey, "Found riches!");
-    CampaignNodeTypePortal.GoldString = uiText.GetString(CampaignNodeTypePortal.GoldKey);
-    uiText.SetString(CampaignNodeTypePortal.InjuryKey, "{0} injured");
-    CampaignNodeTypePortal.InjuryString = uiText.GetString(CampaignNodeTypePortal.InjuryKey);
-    uiText.SetString(CampaignNodeTypePortal.AllInjuryKey, "Too injured to continue");
-    CampaignNodeTypePortal.AllInjuryString = uiText.GetString(CampaignNodeTypePortal.AllInjuryKey);
-    uiText.SetString(CampaignNodeTypePortal.CharmKey, "Found {0}!");
-    CampaignNodeTypePortal.CharmString = uiText.GetString(CampaignNodeTypePortal.CharmKey);
+    //For each key, SetString then GetString.
+    uiText.SetString(GoldKey, "Found riches!");
+    CampaignNodeTypePortal.GoldString = uiText.GetString(GoldKey);
+    uiText.SetString(InjuryKey, "{0} injured");           //Where {0} is the injured companion
+    CampaignNodeTypePortal.InjuryString = uiText.GetString(InjuryKey);
+    uiText.SetString(AllInjuryKey, "Too injured to continue");
+    CampaignNodeTypePortal.AllInjuryString = uiText.GetString(AllInjuryKey);
+    uiText.SetString(CharmKey, "Found {0}!");             //Where {0} is the charm name (title)
+    CampaignNodeTypePortal.CharmString = uiText.GetString(CharmKey);
 }
 ```
 ### Bling Event
+
+For the bling event, the blingsnail cave essentially does what we want it to do. Namely, it visually drops bling for the player to auto-collect. We will modify it slightly by decreasing the ending delay and adding the text popup.
+
+The code itself uses the `Events.InvokeDropGold` to show the dropped gold (the true method used is hooked onto the event). All we need is to give it the character who initiated it (`References.Player`) and a place to drop it (the node's position), along with a couple safety checks.
 ```C#
 public IEnumerator ObtainGold(CampaignNode node)
 {
-    Character player = References.Player;
+    Character player = References.Player; //Found the player
     Vector3 position = Vector3.zero;
     MapNew mapNew = UnityEngine.Object.FindObjectOfType<MapNew>();
     if ((object)mapNew != null)
     {
-        MapNode mapNode = mapNew.FindNode(node);
+        MapNode mapNode = mapNew.FindNode(node); //Finds the node
         if ((object)mapNode != null)
         {
-            position = mapNode.transform.position;
+            position = mapNode.transform.position; //Gets its position
         }
     }
 
     if ((bool)player && (bool)player.data?.inventory)
     {
-        Events.InvokeDropGold(25, "GoldCave", player, position);
+        Events.InvokeDropGold(25, "Portal", player, position); //Drops the bling
     }
-    Campaign.PromptSave();
-    yield return TextPopUp(node, GoldString);
-    yield return new WaitForSeconds(0.5f);
+    Campaign.PromptSave();  //Save the game
+    yield return TextPopUp(node, GoldString); //Pop the text
+    yield return new WaitForSeconds(0.5f);    //After 0.5 from TextPopUp, we wait a total of 1 second (blingsnail sets this to 1.5)
 }
 ```
 ### Injury Event
+
+For coding the injury event, you could look at either `InjurySystem` or `EventRoutineInjuredCompanion` classes to see how to injure a companion through code. This is done by adding the `Injury` effect to their `injuries` list. Interestingly, this means that the system has implementation for both different types of injurie and multiple injuries. Its full potential is not realized due to some checks, <sub> but the potential is still there.</sub> 
+
+Unlike the injury classes listed, we need to select which companion to injure as well. If we cannot find an injured companion, we need to show a different message. The bool `flag` tracks this.
+
 ```C#
 public IEnumerator AddInjury(CampaignNode node)
 {
     bool flag = false;
-    string s = "";
-    foreach(CardData data in References.PlayerData.inventory.deck)
+    string s = ""; //s will replace {0}
+    foreach(CardData data in References.PlayerData.inventory.deck.InRandomOrder()) //Iterate through the deck in a random order
     {
-        if (data.cardType.name == "Friendly" && data.injuries.Count == 0)
+        if (data.cardType.name == "Friendly" && data.injuries.Count == 0)          //Uninjured companion
         {
-            data.injuries.Add(Tutorial7.instance.SStack("Injury",1));
-            s = data.title;
+            data.injuries.Add(Tutorial7.instance.SStack("Injury",1));              //Injury
+            s = data.title;                                                        //Save the name
             flag = true;
             break;
         }
     }
     if (!flag)
     {
-        node.data["clicks"] = 999;
+        node.data["clicks"] = 999; //999 should be out of the range of the list, so the portal will close
     }
     Campaign.PromptSave();
-    yield return TextPopUp(node, flag ? InjuryString : AllInjuryString, s);
-    yield return Sequences.Wait(0.5f);
+    yield return TextPopUp(node, flag ? InjuryString : AllInjuryString, s); //Display either injured or the everyone injured key
 }
 ```
 ### Charm Event
+
+Obtaining a charm is as easy as calling `References.PlayerData.inventory.upgrades.Add`. So we do that with a clone of the charm, and we display the unique message as before.
+
 ```C#
 public IEnumerator ObtainCharm(CampaignNode node)
 {
@@ -774,18 +794,21 @@ public IEnumerator ObtainCharm(CampaignNode node)
 }
 ```
 ### Bringing Everything Together
+
+The `Run` method itself will tick up the number of clicks, find the right method to yield to via a switch statement, and then close if there is no events left to do.
+
 ```C#
 //Called when the map node is clicked on.
 public override IEnumerator Run(CampaignNode node)
 {
     SaveCollection<Results> results = (SaveCollection<Results>)node.data["results"];
     int click = (int)node.data["clicks"];
-    click++;
-    node.data["clicks"] = click;
+    click++;                     //Count up clicks
+    node.data["clicks"] = click; //Update the data
 
-    if (click < results.Count)
+    if (click < results.Count) //Safty check
     {
-        switch (results[click])
+        switch (results[click]) //Navigate to the right method
         {
             case Results.Gold:
                 yield return ObtainGold(node);
@@ -799,15 +822,17 @@ public override IEnumerator Run(CampaignNode node)
         }
     }
 
-    if ((int)node.data["clicks"] >= results.Count-1)
+    if ((int)node.data["clicks"] >= results.Count-1) //Check if the portal closes (note the injury event could change clicks stored in data)
     {
-        node.SetCleared();
+        node.SetCleared(); //portal closes
     }
-    References.Map.Continue();
+    References.Map.Continue(); //Give control back to the player
 }
 ```
 
 ### Final Test
+
+Update the mod and run the game again. No need to start a new run; you may continue the run from the end of `HasMissingData`. Test it a few times to see if the right messages appear for the events. And with that, the map node is complete!
 
 ---
 
@@ -817,6 +842,8 @@ public override IEnumerator Run(CampaignNode node)
 
 <a href="url"><img src=https://github.com/user-attachments/assets/cd551028-164d-44b1-8dec-ac007b9288d5 width=640 height=250></a>
 
+Note: the "Too injured to continue" is not shown but should be tested.
+
 ---
 
 > [!Note]
@@ -825,3 +852,13 @@ public override IEnumerator Run(CampaignNode node)
 > </details>
 
 # Final Comments: Event Routines
+
+The next question is how much more work would it be to make this map node a full-fledged event? The answer depends on your tolerance of tedium. 
+
+Making the map node send you to the "Events" scene is easy: it involves the line `Transition.To("Event")` and all the event invokes and asset creation that is written in `CampaignNodeTypeEvent.Run`. If you have a firm grasp of the [Addressables tutorial](https://github.com/rspforhp/WildfrostModdingDocumentation/wiki/Tutorial-6:-Using-Addressables), you can have your custom node type class derive from `CampaignNodeTypeEvent` and make the prefab out-of-game. If not, you can make an alternate version of `CampaignNodeTypeEvent` that replaces mention of `prefabReference` with a copy of the `GameObject` you keep in your `PrefabHolder`.
+
+Each prefab in the main game is made specifically for that event, so there might not be a perfect candidate to clone for your event. This means your prefab will probably be made from scratch. Well, that is not entirely true. You can study how other events are organized, and what components its game objects use. In addition, you can still take parts from others that seem useful and clone them. Even still, there is the matter of placing them in a nice way. This is the tedious part.
+
+Once you get past this, the code will be similar to `Run` just with extra buttons. Button code is relatively simple, but making sure all possibilities are considered requires some planning.
+
+All of this sounds difficult, but in truth, it's just a lot of Unity Explorer and UI more than anything.
