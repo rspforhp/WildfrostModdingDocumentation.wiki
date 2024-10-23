@@ -24,7 +24,7 @@
             <li/> BossRewardDataBuilder
             <li/> BuildingPlotTypeBuilder
             <li/> BuildingTypeBuilder
-            <li/> CampaignNodeTypeBuilder
+            <li/> [CampaignNodeTypeBuilder](https://github.com/rspforhp/WildfrostModdingDocumentation/wiki/CampaignNodeTypeBuilder)
             <li/> [CardDataBuilder](https://github.com/rspforhp/WildfrostModdingDocumentation/wiki/CardDataBuilder)
             <li/> CardTypeBuilder
             <li/> [CardUpgradeDataBuilder](https://github.com/rspforhp/WildfrostModdingDocumentation/wiki/CardUpgradeDataBuilder)
@@ -32,7 +32,7 @@
         <td>
             <li/> ChallengeListenerBuilder
             <li/> [ClassDataBuilder](https://github.com/rspforhp/WildfrostModdingDocumentation/wiki/ClassDataBuilder)
-            <li/> EyeDataBuilder
+            <li/> [EyeDataBuilder](https://github.com/rspforhp/WildfrostModdingDocumentation/wiki/EyeDataBuilder)
             <li/> GameModeBuilder
             <li/> [GameModifierDataBuilder](https://github.com/rspforhp/WildfrostModdingDocumentation/wiki/GameModifierDataBuilder)
             <li/> [KeywordDataBuilder](https://github.com/rspforhp/WildfrostModdingDocumentation/wiki/KeywordDataBuilder)
@@ -54,6 +54,7 @@
             <li/> [4: Harmony Patching](https://github.com/rspforhp/WildfrostModdingDocumentation/wiki/Tutorial-4:-Patching-Methods)
             <li/> [5: Making a Tribe](https://github.com/rspforhp/WildfrostModdingDocumentation/wiki/Tutorial-5:-Creating-a-Tribe)
             <li/> [6: Using Addressables <img width="20" alt="Fury" vertical-align: bottom src="https://github.com/user-attachments/assets/3834682d-31f4-47ea-9dce-6cb0b539f54b">](https://github.com/rspforhp/WildfrostModdingDocumentation/wiki/Tutorial-6:-Using-Addressables)
+            <li/> [7: Making a Map Node](https://github.com/rspforhp/WildfrostModdingDocumentation/wiki/Tutorial-7:-Making-a-Map-Node)
             <br>
             <br>
             <b> Video Tutorials </b>
