@@ -12,9 +12,7 @@
 
 ## Example
 
-Nothing yet :/
-
-Perhaps a tutorial in the future.
+See [Tutorial 7](https://github.com/rspforhp/WildfrostModdingDocumentation/wiki/Tutorial-7:-Making-a-Map-Node).
 
 ## Methods
 > [!Note]
