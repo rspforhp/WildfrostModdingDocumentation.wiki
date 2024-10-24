@@ -29,7 +29,7 @@
 # Overview
 
 This tutorial covers how to use the `CampaignNodeTypeBuilder` to make a map node. It will showcase three different ways of adding the map node into a run, highlighting the difference use-cases for each. Then, this tutorial will delve into the code necessary to make a custom `CampaignNodeType` class. 
-Finally, some words will spoken on how to continue on to make an EventRoutine.
+Finally, some words will spoken on how to continue on to make an EventRoutine. If you want the code and images in their entirety, they can be found [here](https://github.com/mhcdc9/WildfrostModTutorials/tree/master/Tutorial7-CampaignNodes).
 
 ## Background
 This tutorial will assume the reader has read [Tutorial 0](https://github.com/rspforhp/WildfrostModdingDocumentation/wiki/Tutorial-0:-Inspecting-In-and-Out-of-the-Game) and performed assembly publicizing in [Advanced Project Setup](https://github.com/rspforhp/WildfrostModdingDocumentation/wiki/Advanced-Project-Setup). The reader is also assumed to have familiarity with the common conventions and helper methods established in some of the other tutorials (
