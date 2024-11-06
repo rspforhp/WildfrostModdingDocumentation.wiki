@@ -17,7 +17,7 @@
     <tr>
         <td>
         
-[**Builders**](https://github.com/rspforhp/WildfrostModdingDocumentation/wiki/Build)
+[**Builders**](https://github.com/rspforhp/WildfrostModdingDocumentation/wiki/Builders)
 	</td>
         <td>
             <li/> BattleDataBuilder
