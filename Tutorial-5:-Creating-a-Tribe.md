@@ -1,6 +1,30 @@
 <sub>By Michael Coopman</sub>
 
-## Tutorial Tribe : The Draw Tribe
+# Contents
+<details><summary>Click here to toggle</summary>
+
+- [Overview: The Draw Tribe](#overview-the-draw-tribe)
+- [Setup](#setup)
+  - [Helper Methods I](#helper-methods-i)
+- [Creating a Tribe](#creating-a-tribe)
+  - [Adding Tribes to Tribe Selection](#ading-tribes-to-tribe-selection)
+  - [Initial Test](#initial-test)
+  - [Character Prefab](#character-prefab)
+  - [Leaders](#leaders)
+  - [Helper Methods II](#helper-methods-ii)
+  - [Inspect Flags](#inspect-flags)
+  - [2nd Practice Test](#2nd-practice-test)
+  - [Creating Tribe-specific Cards and Charms](#creating-tribe-specific-cards-and-charms)
+  - [Starting Inventory](#starting-inventory)
+  - [Reward Pools](#reward-pools)
+- [Extras: Tribe Hut Display](#extras-tribe-hut-display)
+  - [Adding Flags to the Tribe Hut Interior](#adding-flags-to-the-tribe-hut-interior)
+  - [Creating a Tribe Hut Display](#creating-a-tribe-hut-display)
+- [Conclusion](#conclusion)
+
+</details>
+
+# Overview: The Draw Tribe
 
 Welcome welcome! This tutorial will teach you how to create a custom tribe in the game.
 Making a custom tribe is a large undertaking, typically involving ~12 companions, ~20 items/clunkers, ~6 charms.
@@ -21,7 +45,7 @@ There will be a focus on drawing cards.
 
 ---
 
-## Setup
+# Setup
 
 We will follow a setup similar to Tutorials [2](https://github.com/rspforhp/WildfrostModdingDocumentation/wiki/Tutorial-2:-Making-Cards-and-Status-Effects) and [3](https://github.com/rspforhp/WildfrostModdingDocumentation/wiki/Tutorial-3:-Making-Charms-and-Keywords).
 The `Load` method will call the `CreateModAssets` method for each unique asset type.
@@ -40,33 +64,27 @@ public override List<T> AddAssets<T, Y>()
 This version of `AddAssets` prints the card/charm/tribe name into the debug log rather than the count, providing more detailed information than the prior one.
 
 
-### Helper Methods I
+## Helper Methods I
 The helper methods from [Tutorial 2](https://github.com/rspforhp/WildfrostModdingDocumentation/wiki/Tutorial-2:-Making-Cards-and-Status-Effects) will be used again (`TryGet`, `TStack`, `SStack` and `StatusCopy`).
 To keep this tutorial from taking *ages* to make, we will define a copy method for cards and tribes, shown below.
 `TribeCopy` is used to quickly get to a workable tribe, but by the end of this tutorial, we will replace almost all of the assets from our copied tribe.
 
 ```C#
-private CardDataBuilder CardCopy(string oldName, string newName)
-{
-    CardData data = TryGet<CardData>(oldName).InstantiateKeepName();
-    data.name = GUID + "." + newName;
-    CardDataBuilder builder = data.Edit<CardData, CardDataBuilder>();
-    builder.Mod = this;
-    return builder;
-}
+private CardDataBuilder CardCopy(string oldName, string newName) => DataCopy<CardData, CardDataBuilder>(oldName, newName);
+private ClassDataBuilder TribeCopy(string oldName, string newName) => DataCopy<ClassData,ClassDataBuilder>(oldName, newName);
 
-private ClassDataBuilder TribeCopy(string oldName, string newName)
+private T DataCopy<Y, T>(string oldName, string newName) where Y : DataFile where T : DataFileBuilder<Y, T>, new()
 {
-    ClassData data = TryGet<ClassData>(oldName).InstantiateKeepName();
+    Y data = Get<Y>(oldName).InstantiateKeepName();
     data.name = GUID + "." + newName;
-    ClassDataBuilder builder = data.Edit<ClassData, ClassDataBuilder>();
+    T builder = data.Edit<Y, T>();
     builder.Mod = this;
     return builder;
 }
 ```
 
-Since there are a lot of overlapping lines in these copy methods, you may be wondering why not just make a generic `DataCopy<T,Y>` method.
-The answer is that `Edit` is also a generic method, and that will make the compiler confused (at least in my version).
+The method `DataCopy<T,Y>` is a generic method to make a copy of all `DataFile`-derived classes: status effects, cards, tribes, charms, etc.
+Even still, writing `DataCopy<CardData, CardDataBuilder>` for a single copy job is still somewhat tedious, so we will make the methods `CardCopy` and `TribeCopy` to further reduce the amount of mindless typing.
 Since we are making only one tribe, the method `TribeCopy` is a bit overkill, but it is not harmful.
 
 The next method is one used for unloading.
@@ -92,7 +110,7 @@ So, `DataList` is made to make the code look as clean and readable as possible.
 private T[] DataList<T>(params string[] names) where T : DataFile => names.Select((s) => TryGet<T>(s)).ToArray();
 ```
 
-## Minimal Tribe Test
+# Creating a Tribe
 
 Since we have `TribeCopy`, we can make a barebones tribe very quickly.
 Something like this will give us a clunkmaster tribe with a unique flag.
@@ -159,13 +177,14 @@ The class currently acts like clunkmaster, so there is no point trying a run yet
 
 ---
 
-## CharacterPrefabs
+## Character Prefab
 
 Now that we managed to get the tribe displayed in the game, the next order of business is distinguishing it from the other tribes.
 The first way is to change its character name.
-The CharacterPrefab is a template that holds all of the non-inventory data for the tribe.
+~~The CharacterPrefab is a template that holds all of the non-inventory data for the tribe.
 This ends up being `References.Player` when the game begins.
-There are things that could be changed here, such as hand size and companion limit, but we will settle on just changing the name.
+There are things that could be changed here, such as hand size and companion limit, but we will settle on just changing the name.~~ 
+The `characterPrefab` also holds many fields that look important but are never read, so we will ignore them.
 
 ```C#
 assets.Add(TribeCopy("Clunk", "Draw")
@@ -178,6 +197,7 @@ assets.Add(TribeCopy("Clunk", "Draw")
         UnityEngine.Object.DontDestroyOnLoad(gameObject);                                //GameObject may be destroyed if their scene is unloaded. This ensures that will never happen to our gameObject
         gameObject.name = "Player (Tutorial.Draw)";                                      //For comparison, the clunkmaster character is named "Player (Clunk)"
         data.characterPrefab = gameObject.GetComponent<Character>();                     //Set the characterPrefab to our new prefab
+        data.id = "Tutorial.Draw";                                                       //Used to track win/loss statistics for the tribe. Not displayed anywhere though :/
     })
 );
 ```
@@ -199,9 +219,9 @@ All leaders have a script that gives a crown, a script to determine their appear
 This tutorial will not delve into randomized appearances and presets, so we want the four other scripts.
 As these will be placed on every leader we make, we will save  lines by making them helper methods.
 
-### Helper Methods II
+## Helper Methods II
 ```C#
-private CardScript GiveUpgrade(string name = "Crown") //Give a crown
+internal CardScript GiveUpgrade(string name = "Crown") //Give a crown
 {
     CardScriptGiveUpgrade script = ScriptableObject.CreateInstance<CardScriptGiveUpgrade>(); //This is the standard way of creating a ScriptableObject
     script.name = $"Give {name}";                               //Name only appears in the Unity Inspector. It has no other relevance beyond that.
@@ -209,7 +229,7 @@ private CardScript GiveUpgrade(string name = "Crown") //Give a crown
     return script;
 }
 
-private CardScript AddRandomHealth(int min, int max) //Boost health by a random amount
+internal CardScript AddRandomHealth(int min, int max) //Boost health by a random amount
 {
     CardScriptAddRandomHealth health = ScriptableObject.CreateInstance<CardScriptAddRandomHealth>();
     health.name = "Random Health";
@@ -217,7 +237,7 @@ private CardScript AddRandomHealth(int min, int max) //Boost health by a random 
     return health;
 }
 
-private CardScript AddRandomDamage(int min, int max) //Boost damage by a ranom amount
+internal CardScript AddRandomDamage(int min, int max) //Boost damage by a ranom amount
 {
     CardScriptAddRandomDamage damage = ScriptableObject.CreateInstance<CardScriptAddRandomDamage>();
     damage.name = "Give Damage";
@@ -225,7 +245,7 @@ private CardScript AddRandomDamage(int min, int max) //Boost damage by a ranom a
     return damage;
 }
 
-private CardScript AddRandomCounter(int min, int max) //Increase counter by a random amount
+internal CardScript AddRandomCounter(int min, int max) //Increase counter by a random amount
 {
     CardScriptAddRandomCounter counter = ScriptableObject.CreateInstance<CardScriptAddRandomCounter>();
     counter.name = "Give Counter";
@@ -468,9 +488,12 @@ data.rewardPools = new RewardPool[]
 };
 ```
 
+> [!NOTE]
+> Forgetting the "GeneralModifierPool" will usually cause a crash at the creation of a new run due to a lack of sun bells to place at boss sites (unless you have your own custom modifier reward pool.
+
 # Extras: Tribe Hut Display
 
-## Adding Your Flag to the Tribe Hut Interior
+## Adding Flags to the Tribe Hut Interior
 
 The tribe hut is not a place that people frequent too much, but it does have the functionality to hold other class flags and descriptions.
 Looking through the object browser suggests that the `TribeHutSequence` class is the function we want to modify.
