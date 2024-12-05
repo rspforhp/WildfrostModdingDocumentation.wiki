@@ -5,6 +5,7 @@ Table of Contents:
   * [New Project/Solution](#new-projectsolution)
   * [Add & Use References](#add--use-references)
   * [Overriding the WildfrostMod](#overriding-the-wildfrostmod)
+  * [Debug with Line Numbers](#debug-with-line-numbers)
 - [Advanced Setup - Assembly Stripping](#advanced-setup---assembly-stripping)
 
 <!--<small><i><a href='http://ecotrust-canada.github.io/markdown-toc/'>Table of contents generated with markdown-toc</a></i></small>-->
@@ -121,6 +122,18 @@ The `Depends` variable is used to list the other mods (by GUID) that your mod de
 
 Now we have a basic mod project all set up!
 Look at other pages for more tutorials.
+
+***
+
+## Debug with Line Numbers
+
+By default, errors thrown during Wildfrost will indicate what class/method the error occurs in but not the line number.
+To fix this for *your mod code*, head to the settings of your project. In Visual Studios, this can be done by double-clicking `Properties` in the solution explorer (see the first picture in the [Add & Use References](#add--use-references) section).
+In the settings, go to `Build > Output > Advanced > Debugging Information` and change "Full" to "Embedded" as shown below.
+Now your code will be easier to debug! 
+
+***
+![image](https://github.com/user-attachments/assets/29b9253a-b1aa-4a82-8880-753cd56bd168)
 
 ***
 
