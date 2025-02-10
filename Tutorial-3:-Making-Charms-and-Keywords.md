@@ -168,7 +168,7 @@ assets.Add(
     .WithCanBeBoosted(false)                                                        //Lumin Vase will not double this.
     .WithText($"<keyword={Extensions.PrefixGUID("glacial",this)}>")                 //Shows glacial in the description.
     .WithType("")                                                                   //Sets its type to one with no SFX/VFX. 
-    .FreeModify<StatusEffectMeldXandY>(delegate(StatusEffectMeldXandY data)         //To edit variables from StatusEffectMeldXandY, FreeModify is used.
+    .FreeModify<StatusEffectMeldXandY>(data =>         //To edit variables from StatusEffectMeldXandY, FreeModify is used.
     {
         data.statusType1 = "snow";                                                     //Must be lowercase
         data.statusType2 = "frost";                                                    //Must be lowercase
@@ -183,7 +183,7 @@ There are two important things here. The first is that we clone the snow and fro
 
 ```C#
 //These lines replace all the "Not in final version" lines of our CardUpgradeDataBuilder.
-.SubscribeToAfterAllBuildEvent(delegate (CardUpgradeData data) //Once all of the mod assets are loaded into the game, then the delegate will be called.
+.SubscribeToAfterAllBuildEvent(data => //Once all of the mod assets are loaded into the game, then the delegate will be called.
 {
     data.effects = new CardData.StatusEffectStacks[1] { SStack("Apply Equal Snow And Frost", 1) };
 })
@@ -221,7 +221,7 @@ public class CardScriptChangeBackground : CardScript
 }
 ```
 ```C#
-.SubscribeToAfterAllBuildEvent(delegate (CardUpgradeData data)
+.SubscribeToAfterAllBuildEvent(data =>
 {
     data.effects = new CardData.StatusEffectStacks[1] { SStack("Apply Equal Snow And Frost", 1) };
     CardScriptChangeBackground script = ScriptableObject.CreateInstance<CardScriptChangeBackground>(); //New line: creates the card script
