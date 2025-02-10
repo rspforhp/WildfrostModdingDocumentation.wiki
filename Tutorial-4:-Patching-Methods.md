@@ -38,7 +38,7 @@ The solution: simply stop the `CheckAchievement` class from running `Check()`.
 Surprisingly, the solution is just a two-liner (credits to Hopeful/Hopeless). 
 
 ``` C#
-[HarmonyPatch(typeof(CheckAchievements), "Start")]
+[HarmonyPatch(typeof(CheckAchievements), nameof(CheckAchievements.Start))]
 class PatchAchievements { static bool Prefix() => false; }
 ```
 
@@ -103,7 +103,7 @@ Knowing this, the plan of attack will be to change the `shakeDurationRange` and 
 
 ---
 ```C#
-[HarmonyPatch(typeof(NoTargetTextSystem), "_Run", new Type[]
+[HarmonyPatch(typeof(NoTargetTextSystem), nameof(NoTargetTextSystem._Run), new Type[]
 {
     typeof(Entity),
     typeof(NoTargetType),
@@ -292,7 +292,7 @@ If I wanted to read the output of every call to `Dead.Random.Range(int, int)`, I
 
 ---
 ```C#
-[HarmonyPatch(typeof(Dead.Random), "Range", new Type[]
+[HarmonyPatch(typeof(Dead.Random), nameof(Dead.Random.Range), new Type[]
 {
     typeof(int), 
     typeof(int)
@@ -325,7 +325,7 @@ Now that we know what to patch, here's how we can patch it.
 
 ---
 ```C#
-[HarmonyPatch(typeof(StatusEffectData), "GetAmount")]
+[HarmonyPatch(typeof(StatusEffectData), nameof(StatusEffectData.GetAmount))]
 class PatchAmountVariance
 {
     static int Postfix(int __result)
@@ -335,7 +335,7 @@ class PatchAmountVariance
     }
 }
 
-[HarmonyPatch(typeof(Hit), "CalculateAttackEffectAmount")]
+[HarmonyPatch(typeof(Hit), nameof(Hit.CalculateAttackEffectAmount))]
 class PatchAttackAmountVariance
 {
     static int Postfix(int __result)
@@ -423,7 +423,7 @@ This is how it would look.
 
 ---
 ```C#
-    [HarmonyPatch(typeof(ChooseNewCardSequence),"Run")]
+    [HarmonyPatch(typeof(ChooseNewCardSequence), nameof(ChooseNewCardSequence.Run))]
     class PatchPickMe
     {
         static IEnumerator Postfix(IEnumerator __result, ChooseNewCardSequence __instance, GameObject ___cardGroupLayout, CardContainer ___cardContainer)
