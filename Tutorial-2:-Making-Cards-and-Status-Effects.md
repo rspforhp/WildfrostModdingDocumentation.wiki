@@ -232,9 +232,9 @@ Starting with "Summon Fallow", we create "Summon Shade Snake":
 //Status 0: Summon Shade Snake
 assets.Add(
     StatusCopy("Summon Fallow", "Summon Shade Snake")                        //Makes a copy of the Summon Fallow effect
-    .SubscribeToAfterAllBuildEvent(delegate (StatusEffectData data)          //Changes the summoned card to Shade Snake, but not immediately. Once Shade Snake is properly loaded, the delegate is called.
+    .SubscribeToAfterAllBuildEvent<StatusEffectSummon>(data =>          //Changes the summoned card to Shade Snake, but not immediately. Once Shade Snake is properly loaded, the delegate is called.
     {
-        ((StatusEffectSummon)data).summonCard = TryGet<CardData>("shadeSnake"); //Alternatively, I could've put TryGet<CardData>("mhcdc9.wildfrost.tutorial.shadeSnake") or TryGet<CardData>(Extensions.PrefixGUID("shadeSnake",this)) or the Get variants too
+        data.summonCard = TryGet<CardData>("shadeSnake"); //Alternatively, I could've put TryGet<CardData>("mhcdc9.wildfrost.tutorial.shadeSnake") or TryGet<CardData>(Extensions.PrefixGUID("shadeSnake",this)) or the Get variants too
                                                                              //This is because TryGet will try to prefix the name with your GUID. 
                                                                              //If that fails, then it uses no GUID-prefixing.
     })
@@ -262,11 +262,11 @@ Interestingly, the two cards and four effects each reference each other, which m
 >     .WithTextInsert("<+{a}><keyword=attack>") //TextInsert will replace the {0} in the line above. <keyword=blah> gives a keyword pop-up on hover. {a} is the current number of stacks.
 >     .WithCanBeBoosted(true)
 >     .WithType("")
->     .SubscribeToAfterAllBuildEvent(
->         delegate(StatusEffectData data)
+>     .SubscribeToAfterAllBuildEvent<StatusEffectApplyXOnKill>(
+>         data =>
 >         {
->             ((StatusEffectApplyX)data).effectToApply = TryGet<StatusEffectData>("Increase Attack");
->             ((StatusEffectApplyX)data).applyToFlags = StatusEffectApplyX.ApplyToFlags.Self;
+>             data.effectToApply = TryGet<StatusEffectData>("Increase Attack");
+>             data.applyToFlags = StatusEffectApplyX.ApplyToFlags.Self;
 >         })
 >     );
 > ```
@@ -282,9 +282,9 @@ Interestingly, the two cards and four effects each reference each other, which m
 //This status effect is an instant effect (inherits from StatusEffectInstant). These effects are placed then immediately removed.
 assets.Add(
     StatusCopy("Instant Summon Fallow", "Instant Summon Shade Snake") //Copying Instant Summon Fallow and changing the name.
-    .SubscribeToAfterAllBuildEvent(delegate (StatusEffectData data)   //Replacing the targetSummon with our StatusEffectSummon, once the time is right. 
+    .SubscribeToAfterAllBuildEvent<StatusEffectInstantSummon>(data =>   //Replacing the targetSummon with our StatusEffectSummon, once the time is right. 
     {
-        ((StatusEffectInstantSummon)data).targetSummon = TryGet<StatusEffectSummon>("Summon Shade Snake");
+        data.targetSummon = TryGet<StatusEffectSummon>("Summon Shade Snake");
     })
     );
 Debug.Log("[Tutorial] Instant Summon Shade Snake Added."); //Debug
@@ -296,9 +296,9 @@ assets.Add(
     StatusCopy("When Deployed Summon Wowee", "When Deployed Summon Shade Snake") //Another copy
     .WithText("When deployed, summon {0}")                                       //Since this effect is on Shade Serpent, we modify the description shown.
     .WithTextInsert("<card=mhcdc9.wildfrost.tutorial.shadeSnake>")               //Any {0} in the line above is replaced with the text insert. The html tag must be of the form <card=[GUID name].[card name]>. No spaces around the equal sign. This creates the card pop-up.
-    .SubscribeToAfterAllBuildEvent(delegate (StatusEffectData data)              //Another eventual replacement
+    .SubscribeToAfterAllBuildEvent<StatusEffectApplyXWhenDeployed>(data =>              //Another eventual replacement
     {
-        ((StatusEffectApplyXWhenDeployed)data).effectToApply = TryGet<StatusEffectData>("Instant Summon Shade Snake");
+        data.effectToApply = TryGet<StatusEffectData>("Instant Summon Shade Snake");
     })
     );
 Debug.Log("[Tutorial] Summon Shade Snake When Deployed Added."); //Debug
@@ -315,7 +315,7 @@ new CardDataBuilder(this).CreateUnit("shadeSerpent", "Shade Serpent")
 .SetStats(8,1,3)
 .WithCardType("Friendly")
 .AddPool("MagicUnitPool")
-.SubscribeToAfterAllBuildEvent(delegate (CardData data)        //New lines (replaces flavor text)
+.SubscribeToAfterAllBuildEvent(data =>        //New lines (replaces flavor text)
 {
     data.startWithEffects = new CardData.StatusEffectStacks[] //Manually set Shade Serpent's effects to the desired effect... when the time is right.
     {
@@ -385,13 +385,13 @@ assets.Add(
     .WithTextInsert("<card=mhcdc9.wildfrost.tutorial.shadeSerpent>") //You must put the GUID in some way here. $"<card={Extensions.PrefixGUID("shadeSerpent",this)}>" works as well here.
     .WithType("")                                                    //Type is typically used for SFX/VFX when applying the status effect. Not necessary as we are not applying this effect during battle, unless you use the "add effect" command.
     .FreeModify(                                                     //FreeModify allows you to edit variables that the builder does not know about (from classes that extend StatusEffectData).
-        delegate(StatusEffectData data)
+        data =>
         {
             data.isReaction = true;                                  //Both of these variables have their own method in StatusEffectData, I just did not see them until now :/
             data.stackable = false;                                  //isReaction gives the reaction symbol at the bottom of the card. stackable allows the effect to stack with others of similar kind.
         })
-    .SubscribeToAfterAllBuildEvent(                                  //Finally, declare the ally to be Shade Serpent.
-        delegate(StatusEffectData data)
+    .SubscribeToAfterAllBuildEvent<StatusEffectTriggerWhenCertainAllyAttacks>(                                  //Finally, declare the ally to be Shade Serpent.
+        data =>
         {
             ((StatusEffectTriggerWhenCertainAllyAttacks)data).ally = TryGet<CardData>("shadeSerpent");
         })
@@ -407,7 +407,7 @@ assets.Add(
     .SetStats(4, 3, 0)
     .WithCardType("Summoned")
     .WithFlavour("Hissssssssss") //Should not show up anymore.
-    .SubscribeToAfterAllBuildEvent(delegate (CardData data)          //New Line start here (replace the Mimic effect)
+    .SubscribeToAfterAllBuildEvent(data =>          //New Line start here (replace the Mimic effect)
     {
         data.startWithEffects = new CardData.StatusEffectStacks[]
         {
