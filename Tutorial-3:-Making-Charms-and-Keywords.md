@@ -1,5 +1,20 @@
 <sup>By Michael Coopman</sup>
 
+# Contents
+<details><summary>Click here to toggle</summary>
+
+- [Overview](#overview)
+- [Setup](#setup)
+  - [Helper Methods](#helper-methods)
+- [Keywords](#keywords)
+- [CardUpgrades (Charms)](#card-upgrades-charms)
+  - [Status Effects](#status-effects)
+- [Extras: Card Scripts](#extras-card-scripts)
+- [Unloading](#unloading)
+- [Final Remarks](#final-remarks)
+
+</details>
+
 # Overview
 
 Welcome back modders! The goal of this tutorial is to create a charm and keyword using their respective builders. Like with the previous tutorial, this boils down to debugging a new status effect. We will make the glacial charm: any time the charmbearer applies snow/frost, they also apply equal amounts of frost/snow. This charm is not my original idea; I remember discussion of such a charm happening months ago, but forgot by whom (contact to gain credit). As before, the complete code for this tutorial can be found [here](https://github.com/mhcdc9/WildfrostModTutorials/tree/master/Tutorial3). With that out of the way, let's get started.
@@ -74,8 +89,9 @@ The `CardUpgradeData` contains information on changing simple attributes (hp, da
 ```C#
 assets.Add(
     new CardUpgradeDataBuilder(this)                                     
-    .CreateCharm("CardUpgradeGlacial")                    //Internally named as CardUpgradeGlacial, sets its type to charm, and adds it to the general pool
-    .WithType(CardUpgradeData.Type.Charm)                 //Not needed since we used CreateCharm (why did I put this here :/). If we do not want the charm in the general pool, you would have to use this method to make the upgrade a charm.
+    .Create("CardUpgradeGlacial")                         //Internally named as CardUpgradeGlacial
+    .AddPool("GeneralCharmPool")                          //Adds the upgrade to the general pool
+    .WithType(CardUpgradeData.Type.Charm)                 //Sets the upgrade to a charm (other choices are crowns and tokens)
     .WithImage("GlacialCharm.png")                        //Sets the image file path to "GlacialCharm.png". See below.
     .WithTitle("Glacial Charm")                           //Sets in-game name as Glacial Charm
     .WithText($"Gain <keyword={Extensions.PrefixGUID("glacial",this)}>") //Get allows me to skip the GUID. The Text class does not.
