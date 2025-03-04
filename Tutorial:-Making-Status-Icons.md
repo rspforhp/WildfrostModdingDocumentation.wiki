@@ -11,7 +11,10 @@ Hello reader! I've made a straightforward way to make status icons using a custo
 You can test a simple mod that does this on the workshop: [[Link]](https://steamcommunity.com/sharedfiles/filedetails/?id=3426288330), or see [[the example code]](https://github.com/Hopeless403/Hopefuls-Wildfrost-Mods/blob/master/StatusIcons/Main%20StatusIcons%20Mod.cs)
 
 <details>
-<summary><h1>1. Prior Setup</h1></summary>
+<summary>
+<h1>1. Prior Setup</h1> (Click to expand)
+<br>Steps to follow if you haven't used VFX Tools or made icons before
+</summary>
 
 ## 1.1 Subscribe to VFX Tools [[Link]](https://steamcommunity.com/workshop/filedetails/?id=3157544232)
 If you haven't yet, make sure you are subscribed to the VFX Tools mod [[Link]](https://steamcommunity.com/workshop/filedetails/?id=3157544232)
@@ -58,7 +61,57 @@ When you've uploaded your mod to the workshop, your mod's workshop page will hav
 
 <img width=700 src="https://github.com/user-attachments/assets/f4243f85-38de-4fbe-969e-b8ed03472a42">
 
-This concludes the initial setup!
+## 1.4 Update `using`s
+Before going further, we have to add some `using`s. At the top of your project file, you should have at least these:
+```cs
+using Deadpan.Enums.Engine.Components.Modding;
+using System.Collections.Generic;
+using System.Linq;
+using UnityEngine;
+using TMPro;                  // Declares TMP_SpriteAsset
+using WildfrostHopeMod.Utils; // Creates TMP_SpriteAsset
+using WildfrostHopeMod.VFX;   // Declares StatusIconBuilder
+```
+
+## 1.5 The SpriteAsset
+SpriteAssets will be required for icons to show up in text and effect descriptions. Assuming you've done the [[Initial setup in Tutorial 2 | Tutorial-2:-Making-Cards-and-Status-Effects#initial-setup]], you need to declare some new variables:
+```cs
+// Already declared in Tutorial2
+public static List<object> assets = new List<object>();
+private bool preLoaded = false;
+
+// TODO: This allows for icons in descriptions
+public override TMP_SpriteAsset SpriteAsset => spriteAsset;
+internal static TMP_SpriteAsset spriteAsset;
+```
+
+Next create a basic sprite asset in `Load()`, then register it.
+```cs
+public override void Load()
+{
+    if (!preLoaded)
+    {
+        // TODO: the spriteAsset has to be defined before any icons are made!
+        spriteAsset = HopeUtils.CreateSpriteAsset(Title);
+        
+        CreateModAssets(); // <- where icons are made
+        preLoaded = true;
+    }
+    // TODO: Let our sprites automatically show up for icon descriptions
+    SpriteAsset.RegisterSpriteAsset();
+    base.Load();
+    }
+```
+... and unregister in `Unload()`
+```cs
+public override void Unload()
+{
+    // TODO: Prevent our icons from accidentally showing up in descriptions when not loaded
+    SpriteAsset.UnRegisterSpriteAsset();
+    base.Unload();
+}
+```
+***
 </details>
 
 
@@ -70,7 +123,7 @@ This concludes the initial setup!
 
 <details>
 <summary>
-<h1>2. Designing the icon</h1>
+<h1>2. Designing the icon</h1> (Click to expand)
 
 TLDR: Make sure there's at least **10%** transparent padding around your icon! Template PSDs provided.
 </summary>
@@ -97,103 +150,136 @@ These are some useful templates when making icons:
 * Icon template PSD: [[Link]](https://github.com/Hopeless403/WildfrostModdingDocumentation/blob/d3ea580ae9229dff2596f7c9fd6cb4d2379d8913/Assets/Wildfrost%20icon%20template.psd) (Manually press "Download raw file")
 * Card with icon template PSD: [[Link]](https://github.com/Hopeless403/WildfrostModdingDocumentation/blob/d3ea580ae9229dff2596f7c9fd6cb4d2379d8913/Assets/Wildfrost%20Card%20Template%20PSD%20(with%20icons).psd) (Manually press "Download raw file")
 
+***
 </details>
+
+
+
+
+
+
+
+
 
 <details open>
 <summary>
-<h1>3. Using StatusIconBuilders (WIP)</h1>
+<h1>3. Using StatusIconBuilders</h1>
+<br> Steps to repeat for each new icon
 </summary>
 
-## 3.1 SpriteAsset
-declare asset
-```cs
-public override TMP_SpriteAsset SpriteAsset => spriteAsset;
-internal static TMP_SpriteAsset spriteAsset;
-```
 
-create and register asset in Load
+
+## 3.1 Create Mod Assets
+Status Icons generally involve 3 new mod assets: a keyword, a status effect, and the actual icon. When multiple assets are involved for one thing, it's good practice to organise each group of assets in their own code. 
+
+Suppose we're making a new icon called "Amber". We could make a `CreateAmberIcon()` method to call in `CreateModAssets()` like this:
 ```cs
-public override void Load()
+public void CreateModAssets()
 {
-    if (!preLoaded)
-    {
-        // IMPORTANT: SpriteAsset has to be defined before all icons are made
-        // Allow our icons in card descriptions
-        spriteAsset = HopeUtils.CreateSpriteAsset(Title, directoryWithPNGs: ImagePath("Icons"));
-        
-        CreateModAssets();
-
-        preLoaded = true;
-    }
-    
-    SpriteAsset.RegisterSpriteAsset();
-
-    //...
-    base.Load();
-    //...
-    }
-```
-
-unregister asset in Unload
-```cs
-public override void Unload()
+    CreateAmberIcon();
+    // anything else
+}
+public void CreateAmberIcon()
 {
-    base.Unload();
-
-    // Prevent our icons from accidentally showing up in descriptions when not loaded
-    SpriteAsset.UnRegisterSpriteAsset();
+    // everything Amber-related can go in here now
 }
 ```
 
-## 3.2 Keyword Builder
-```cs
-new KeywordDataBuilder(this)    // Nothing different is necessary for Keywords
-.Create("amber")                // Make them as you usually would, without icons
-.WithTitle("Amber")
-.WithDescription("""
-     |Fossilised tree sap, which we call amber, waited for millions of years with the mosquito inside.
-    """)
-,
-```
+![Amber](https://github.com/user-attachments/assets/1a43b5e9-bd4d-4be4-8520-33dd83881a75)
 
-## 3.3 Icon Builder
+I'll also be putting this Amber icon (<sub><sub>
+<img width="20" alt="Amber" vertical-align: bottom src="https://github.com/user-attachments/assets/1a43b5e9-bd4d-4be4-8520-33dd83881a75">
+</sub></sub>) into a subfolder "Icons" of "Images" in the mod directory. This way I can access it later via `ImagePath("Icons/amber.png")`.
+
+<img height=200 src="https://github.com/user-attachments/assets/406dd0d2-2ca6-4213-b7d9-1cc73fb6d127">
+
+
+
+
+
+
+
+
+## 3.2 Create the Keyword and StatusEffect
+Nothing special is really needed for these, so you should just make them as usual. These two examples will be barebones compared to what you can really do!
+
 ```cs
+public void CreateAmberIcon()
+{
+    assets.Add(
+    new KeywordDataBuilder(this)
+    .Create("amber")    // This has to be one word (without spaces) all lowercase !!
+    .WithTitle("Amber") // The name that shows up when hovering the icon
+    .WithDescription("""
+        Freeze!
+        |Fossilised tree sap, which we call amber, waited for millions of years...
+        """)
+    );
+
+    assets.Add(
+    new StatusEffectDataBuilder(this)
+    .Create<StatusEffectSnow>("amber effect") // Can be any StatusEffect class
+    // other code to make the effect
+    .Subscribe_WithStatusIcon("amber icon") // TODO: Put whatever you want to name the icon builder
+    );
+}
+```
+Note the addition of `Subscribe_WithStatusIcon("amber icon")` here. Replace `amber icon` with whatever you want to name the icon's _builder_.
+
+
+## 3.3 The Status Icon Builder
+As mentioned in the previous section, the example icon builder will have the name "amber icon". If you use a different name here, make sure to change it in the effect builder's `Subscribe_WithStatusIcon` too!
+
+Now you'll have to choose a `statusType` that others won't accidentally use -- This can be part of your mod's GUID. Since my mod GUIDs start with `hope`, I choose to use `hope.amber` but you're not me. Use something else! >:O
+
+In `CreateAmberIcon()`,
+```cs
+assets.Add(
 new StatusIconBuilder(this)
 .Create(name: "amber icon",     // Used in StatusEffectDataBuilder.Subscribe_WithStatusIcon()
-        statusType: "hope.amber",   // Ideally your statusType should be more than one word to avoid mod conflict
-        ImagePath("Icons/hope.amber.png"))  // Ideally the filename == status type, but VFX mod will try to adjust it
-                                            // Avoid manually using .ToSprite() if possible,
-                                            // ...or use .ToSpriteFull()
+    statusType: "hope.amber",   // Use the [creator name].[icon name]
+    ImagePath("Icons/hope.amber.png"))  // I put the image I want to use in [my mod directory]/Images/Icons
+                                        // Ideally the filename == status type, but VFX mod will try to adjust it
 .WithIconGroupName(StatusIconBuilder.IconGroups.counter) // To show up under health icons
 
 // Icons without text can skip these two altogether
-.WithTextColour(new Color(0.2f, 0f, 0f, 0.8f), 
-textColourAboveMax:new Color(0, 1f, 0f, 0.8f), 
-textColourBelowMax:new Color(0f, 0f, 1f, 0.8f))          // 80% opacity, very dark red
-.WithTextShadow(new Color(1f, 1f, 0f, 1f), offsetY:-1f) // Opaque yellow shadow, moved further down (default y offset: -0.75f)
+.WithTextColour(new Color(0.1f, 0f, 0f))   // Reddish-black      
+.WithTextShadow(new Color(1f, 1f, 0f))     // Opaque yellow shadow
 
 .WithTextboxSprite()                                    // This version reuses the main sprite for the textbox
 //.WithTextboxSprite(ImagePath("Icons/amber.png"))      // This version is slightly slower, but lets you use other (lower-res) textbox sprites
 
-.WithApplyVFX(ImagePath("../icon.gif"))         // Replace with your own GIF or APNG filepath
-.WithApplySFX(ImagePath("42 - Eyecatch 2.mp3")) // Replace with your own MP3/WAV/OGG etc filepath
 .WithKeywords(iconKeywordOrNull:"amber") // the "icon keyword" will be adjusted to show the icon's textbox sprite
-,
+);
 ```
 
-## 3.3 Status Effect Builder
+Note that VFX Tools mod lets you import gifs and audio files. This lets you choose what visual effect/sound to play when this effect is applied, by adding
 ```cs
-new StatusEffectDataBuilder(this)
-.Create<StatusEffectSnow>("amber effect")
-// Make your effect as usual, except...
-.Subscribe_WithStatusIcon("amber icon") // All-in-one handler for setting up a status.
-                                 // ONLY ONE ICON PER STATUS!
-.WithType("hope.amber")
+.WithApplyVFX(ImagePath("your gif.gif"))   // Replace with your own GIF or APNG filepath, in the Images folder
+.WithApplySFX(ImagePath("your sound.mp3")) // Replace with your own MP3/WAV/OGG etc filepath, in the Images folder
 ```
-withType is not necessary but someone had a problem related to it
+
 
 </details>
 
+
+
+
+
+
+
+<details open>
+<summary>
+<h1>4. Testing</h1>
+</summary>
+
+Using the Another Console mod [[Link]](https://steamcommunity.com/sharedfiles/filedetails/?id=3154932293), you should test that you can do the following commands:
+1. `add status <statusEffect name>` to add the status to a card. If you specified any WithApplyVFX or WithApplySFX, it should also play.
+2. `add attackeffect <statusEffect name>` to add "Apply **1**<sub><sub><img width="20" alt="Amber" vertical-align: bottom src="https://github.com/user-attachments/assets/1a43b5e9-bd4d-4be4-8520-33dd83881a75"></sub></sub>" to the card. This card should then be able to apply the status to the target it triggered against -- if you specified any WithApplyVFX or WithApplySFX, it should also play on this target.
+
+![image](https://github.com/user-attachments/assets/6eebdc2f-2385-4b13-a16b-e3ff626c9ce8)
+
+</details>
 
 ***
 
