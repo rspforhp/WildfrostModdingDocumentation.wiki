@@ -161,13 +161,9 @@ These are some useful templates when making icons:
 
 
 
-<details open>
-<summary>
+
+
 <h1>3. Using StatusIconBuilders</h1>
-<br> Steps to repeat for each new icon
-</summary>
-
-
 
 ## 3.1 Create Mod Assets
 Status Icons generally involve 3 new mod assets: a keyword, a status effect, and the actual icon. When multiple assets are involved for one thing, it's good practice to organise each group of assets in their own code. 
@@ -224,7 +220,9 @@ public void CreateAmberIcon()
     );
 }
 ```
-Note the addition of `Subscribe_WithStatusIcon("amber icon")` here. Replace `amber icon` with whatever you want to name the icon's _builder_.
+
+> [!Note] 
+> Note the addition of `Subscribe_WithStatusIcon("amber icon")` here. Replace `amber icon` with whatever you want to name the icon's _builder_.
 
 
 ## 3.3 The Status Icon Builder
@@ -240,7 +238,7 @@ new StatusIconBuilder(this)
     statusType: "hope.amber",   // Use the [creator name].[icon name]
     ImagePath("Icons/hope.amber.png"))  // I put the image I want to use in [my mod directory]/Images/Icons
                                         // Ideally the filename == status type, but VFX mod will try to adjust it
-.WithIconGroupName(StatusIconBuilder.IconGroups.counter) // To show up under health icons
+.WithIconGroupName(StatusIconBuilder.IconGroups.counter) // To show up under counter icons
 
 // Icons without text can skip these two altogether
 .WithTextColour(new Color(0.1f, 0f, 0f))   // Reddish-black      
@@ -253,6 +251,15 @@ new StatusIconBuilder(this)
 );
 ```
 
+Note that most icons would use the same textbox sprite as the actual sprite, so only `.WithTextboxSprite()` is needed. For certain icons, it makes more sense to use two different sprites. Take this modded status Cat for example:
+
+<img height=300 src=https://github.com/user-attachments/assets/8d06f052-4be3-4e7e-8fcc-e13aff6496ae>
+
+Pictured: Salvo Kitty from Absent Avalanche (https://steamcommunity.com/sharedfiles/filedetails/?id=3347694881)
+
+
+## 3.4 Visual/Sound effects
+
 Note that VFX Tools mod lets you import gifs and audio files. This lets you choose what visual effect/sound to play when this effect is applied, by adding
 ```cs
 .WithApplyVFX(ImagePath("your gif.gif"))   // Replace with your own GIF or APNG filepath, in the Images folder
@@ -260,7 +267,7 @@ Note that VFX Tools mod lets you import gifs and audio files. This lets you choo
 ```
 
 
-</details>
+
 
 
 
