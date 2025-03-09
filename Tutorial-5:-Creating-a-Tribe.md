@@ -113,12 +113,14 @@ private T[] DataList<T>(params string[] names) where T : DataFile => names.Selec
 # Creating a Tribe
 
 Since we have `TribeCopy`, we can make a barebones tribe very quickly.
-Something like this will give us a clunkmaster tribe with a unique flag.
+Something like this will give us a snowdweller tribe with a unique flag.
+> [!Warning]
+> Use `TribeCopy` on the tribes you want the player to unlock **before** being able to play your tribe! If your tribe should always be playable, you should copy Snowdwellers <sub><sub><img width="20" alt="Fury" vertical-align: bottom src="https://github.com/user-attachments/assets/3834682d-31f4-47ea-9dce-6cb0b539f54b"></sub></sub>
 
 ```C#
 private void CreateModAssets()
 {
-    assets.Add(TribeCopy("Clunk", "Draw")                   //Snowdweller = "Basic", Shadmancer = "Magic"
+    assets.Add(TribeCopy("Basic", "Draw")                   //Snowdweller = "Basic", Shademancer = "Magic", Clunkmaster = "Clunk"
         .WithFlag("Images/DrawFlag.png")                    //Loads your DrawFlag.png in your Images subfolder of your mod folder
         .WithSelectSfxEvent(FMODUnity.RuntimeManager.PathToEventReference("event:/sfx/card/draw_multi"))    //Shuffling sound
                                                             //The above line may need one of the FMOD references
@@ -170,7 +172,7 @@ public override void Unload()
 ## Initial Test
 Build your solution and run the game.
 You should be able to see a 4th flag on the tribe selection scene.
-The class currently acts like clunkmaster, so there is no point trying a run yet.
+The class currently acts like snowdwellers, so there is no point trying a run yet.
 
 ---
 <a href="url"><img src=https://github.com/user-attachments/assets/d17154c3-168f-43cc-bad0-fa974078c3ee width = "600" height = "300"></a>
@@ -187,7 +189,7 @@ There are things that could be changed here, such as hand size and companion lim
 The `characterPrefab` also holds many fields that look important but are never read, so we will ignore them.
 
 ```C#
-assets.Add(TribeCopy("Clunk", "Draw")
+assets.Add(TribeCopy("Basic", "Draw")
     .WithFlag("Images/DrawFlag.png")
     .WithSelectSfxEvent(FMODUnity.RuntimeManager.PathToEventReference("event:/sfx/card/draw_multi"))
     .SubscribeToAfterAllBuildEvent(   //New lines start here
@@ -195,7 +197,7 @@ assets.Add(TribeCopy("Clunk", "Draw")
     {
         GameObject gameObject = data.characterPrefab.gameObject.InstantiateKeepName();   //Copy the previous prefab
         UnityEngine.Object.DontDestroyOnLoad(gameObject);                                //GameObject may be destroyed if their scene is unloaded. This ensures that will never happen to our gameObject
-        gameObject.name = "Player (Tutorial.Draw)";                                      //For comparison, the clunkmaster character is named "Player (Clunk)"
+        gameObject.name = "Player (Tutorial.Draw)";                                      //For comparison, the snowdweller character is named "Player (Basic)"
         data.characterPrefab = gameObject.GetComponent<Character>();                     //Set the characterPrefab to our new prefab
         data.id = "Tutorial.Draw";                                                       //Used to track win/loss statistics for the tribe. Not displayed anywhere though :/
     })
@@ -214,7 +216,7 @@ They do come with slight nuances:
 - leaders are assumed to have randomized appearances (ScriptableCardImages)
 
 The first is just a matter of figuring out what are the usual scripts found on leader and mimicking them.
-Inspecting their data with Another Console Mod / Unity Explorer Mod (use the command `inspect ClassData Clunk`), we can get an idea of what is required.
+Inspecting their data with Another Console Mod / Unity Explorer Mod (use the command `inspect ClassData Basic`), we can get an idea of what is required.
 All leaders have a script that gives a crown, a script to determine their appearance, and three other scripts affecting stat randomization.
 This tutorial will not delve into randomized appearances and presets, so we want the four other scripts.
 As these will be placed on every leader we make, we will save  lines by making them helper methods.
