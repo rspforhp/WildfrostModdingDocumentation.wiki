@@ -4,7 +4,34 @@ By
 <img width="20" alt="Fury" vertical-align: bottom src="https://github.com/user-attachments/assets/3834682d-31f4-47ea-9dce-6cb0b539f54b">
 </sub></sub>
 )
+
+<details>
+<summary>
+<h1>Contents</h1> (Click to expand)
+</summary>
+
+- [1. Prior Setup](#1-prior-setup)
+  * 1.1 Subscribe to VFX Tools <!-- (#11-subscribe-to-vfx-tools-link) -->
+  * 1.2 Add VFX Tools as a Project Reference <!-- (#12-add-vfx-tools-as-a-project-reference) -->
+  * 1.3 IMPORTANT! Set VFX Tools as a Dependency <!-- (#13-important-set-vfx-tools-as-a-dependency) -->
+  * 1.4 Update `using`s <!-- (#14-update-usings) -->
+  * 1.5 The SpriteAsset <!-- (#15-the-spriteasset) -->
+- [2. Designing the icon](#2-designing-the-icon-click-to-expand-)
+  * 2.1 General visual guidelines <!-- (#21-general-visual-guidelines) -->
+  * 2.2 Templates <!-- (#22-templates) -->
+- [3. Using StatusIconBuilders](#3-using-statusiconbuilders)
+  * [3.1 Create Mod Assets](#31-create-mod-assets)
+  * [3.2 Create the Keyword and StatusEffect](#32-create-the-keyword-and-statuseffect)
+  * [3.3 The Status Icon Builder](#33-the-status-icon-builder)
+  * [3.4 Visual/Sound effects](#34-visualsound-effects)
+- [4. Testing](#4-testing)
+
+</details>
+
+[toc]: # (<small><i><a href='http://ecotrust-canada.github.io/markdown-toc/'>Table of contents generated with markdown-toc</a></i></small>)
+
 ***
+
 
 Hello reader! I've made a straightforward way to make status icons using a custom databuilder, relying on the VFX Tools mod [[Link]](https://steamcommunity.com/workshop/filedetails/?id=3157544232). 
 
@@ -199,12 +226,15 @@ I'll also be putting this Amber icon (<sub><sub>
 ## 3.2 Create the Keyword and StatusEffect
 Nothing special is really needed for these, so you should just make them as usual. These two examples will be barebones compared to what you can really do!
 
+> [!Warning]
+> It's worth checking here that your mod's GUID should be **all lowercase!** If not, the game may not display the keyword popup for your icon.
+
 ```cs
 public void CreateAmberIcon()
 {
     assets.Add(
     new KeywordDataBuilder(this)
-    .Create("amber")    // This has to be one word (without spaces) all lowercase !!
+    .Create("amber")    // This cannot have spaces, all lowercase !!
     .WithTitle("Amber") // The name that shows up when hovering the icon
     .WithDescription("""
         Freeze!
@@ -275,18 +305,38 @@ Note that VFX Tools mod lets you import gifs and audio files. This lets you choo
 
 
 
-<details open>
-<summary>
-<h1>4. Testing</h1>
-</summary>
+# 4. Testing
 
-Using the Another Console mod [[Link]](https://steamcommunity.com/sharedfiles/filedetails/?id=3154932293), you should test that you can do the following commands:
+Using the Another Console mod [[Link]](https://steamcommunity.com/sharedfiles/filedetails/?id=3154932293), you should quickly test that you can do the following commands:
 1. `add status <statusEffect name>` to add the status to a card. If you specified any WithApplyVFX or WithApplySFX, it should also play.
 2. `add attackeffect <statusEffect name>` to add "Apply **1**<sub><sub><img width="20" alt="Amber" vertical-align: bottom src="https://github.com/user-attachments/assets/1a43b5e9-bd4d-4be4-8520-33dd83881a75"></sub></sub>" to the card. This card should then be able to apply the status to the target it triggered against -- if you specified any WithApplyVFX or WithApplySFX, it should also play on this target.
 
 ![image](https://github.com/user-attachments/assets/6eebdc2f-2385-4b13-a16b-e3ff626c9ce8)
 
-</details>
+> [!Note]
+> Modded effects **cannot** be used with `.SetAttackEffect()` or `.SetStartWithEffect` as normal; this code runs before any of our effects exist... This is why we have to directly set `data.attackEffects` and `data.startWithEffects`.
+
+Once you confirm they exist, move on to putting them in a card's databuilder. This can look like:
+```cs
+new CardDataBuilder(this)
+	.CreateUnit(name:"BerryPet", englishTitle:"Booshu")
+	.SetStats(4, 3, 4)
+	.WithValue(25) // Drop (25/36) = 0 gold as an enemy
+	.SubscribeToAfterAllBuildEvent(data =>
+	{
+		data.attackEffects = new CardData.StatusEffectStacks[]
+		{
+			SStack("amber effect", 1), // "Apply 1 Amber"
+		};
+		data.startWithEffects = new CardData.StatusEffectStacks[]
+		{
+			SStack("On Turn Heal Allies", 3),
+			SStack("amber effect", 1),
+		};
+	})
+```
+
+> [!Note]
+> Try hovering over the icon (or card, if you set the attack effect) to see whether your keyword pops up. If not, check that your mod GUID is lowercase!
 
 ***
-
