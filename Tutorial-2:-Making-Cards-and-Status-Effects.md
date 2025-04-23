@@ -1,6 +1,39 @@
 <sup>By Michael Coopman</sup>
+<!--Edited by Hope 🐸-->
+
+# Contents
+<details><summary>Click here to toggle</summary>
+
+- [Overview](#overview)
+- [Initial Setup](#initial-setup)
+- [CardData and CardDataBuilder](#carddata-and-carddatabuilder)
+  * [Sprite Stuff](#sprite-stuff)
+  * [Card Test](#card-test)
+- [StatusEffectData and StatusEffectDataBuilder](#statuseffectdata-and-statuseffectdatabuilder)
+  * [StatusEffectApplyX](#statuseffectapplyx)
+  * [StatusEffectInstant](#statuseffectinstant)
+  * [StatusEffectData](#statuseffectdata)
+  * [Helper Methods](#helper-methods)
+  * [Existing Status Effects](#existing-status-effects)
+  * [Status Effect Similar to an Existing One](#status-effect-similar-to-an-existing-one)
+    + [Addendum 1: effectToApply and applyToFlags](#addendum-1-effecttoapply-and-applytoflags)
+  * [New StatusEffect: New Class](#new-statuseffect-new-class)
+- [Unloading](#unloading)
+    + [Addendum 2: Debugging](#addendum-2-debugging)
+
+</details>
+
 # Overview
-Hello modders! In this tutorial, we will finally make a card. Actually, we will make two (shown below). The first card is a Companion that summons a card on deploy, and the second card that triggers whenever its summoner attacks. Note that the two status effects do not exist in the game, so we will have to improvise. Don't worry, we will build up to it first. Like last time, the complete code can be found [here](https://github.com/mhcdc9/WildfrostModTutorials/tree/master). So, let's get started.
+Hello modders! In this tutorial, we will finally make a card with effects. Actually, we will make two (shown below). The first card is a Companion that summons a card on deploy, and the second card that triggers whenever its summoner attacks. Note that the two status effects do not exist in the game, so we will have to improvise. Don't worry, we will build up to it<!--  first by:
+.
+WIP WIP WIP WIP WIP WIP WIP WIP WIP WIP WIP WIP WIP WIP WIP WIP WIP WIP WIP WIP WIP WIP WIP WIP WIP WIP WIP WIP WIP 
+.
+1.Creating our first card that can summon a basegame card.
+2.Creating the second card to be summoned, with basegame effects.
+3.Creating a custom status effect class to detect when its summoner attacks-->.
+
+
+Like last time, the complete code can be found [here](https://github.com/mhcdc9/WildfrostModTutorials/tree/master). So, let's get started.
 
 ***
 ![image](https://github.com/rspforhp/WildfrostModdingDocumentation/assets/160648273/a6aab89e-a499-42f0-93d1-31f6a4ba4350)
@@ -8,11 +41,20 @@ Hello modders! In this tutorial, we will finally make a card. Actually, we will 
 ***
 
 # Initial Setup
+_See also: [[Basic Project Setup]]_
 
-Instead of continuing from the previous tutorial, I will start with a project similar to the end of the [basic project setup](https://github.com/rspforhp/WildfrostModdingDocumentation/wiki/Basic-project-setup). Then, add the following lines:
+In this tutorial, I start with a clean project similar to the end of the [[basic project setup]], instead of continuing from the [[previous tutorial|Tutorial 1: Making a Basic Mod (Gameplay Modifier)]]. In addition, modify your constructor to this:
+```C#
+public Tutorial2(string modDirectory) : base(modDirectory) //Instead of Tutorial2, you should write the name of your class instead.
+{
+    Instance = this;
+}
+```
+
+then add the following lines:
 
 ```C#
-public static Tutorial2 Instance; //Instead of Tutorial2, you should write the name of your class instead.
+public static Tutorial2 Instance; //Again, replace Tutorial2 with the name of your class.
 
 public static List<object> assets = new List<object>();    //The list of builders that will build your CardData/StatusEffectData
 
@@ -26,43 +68,64 @@ private void CreateModAssets()
 
     preLoaded = true;
 }
-protected override void Load()
+protected override void Load() //If you already publicized the assembly, replace "protected" with "public"
 {
     if(!preLoaded) { CreateModAssets(); } //preLoaded makes sure that the builders are not made again on the 2nd load.
-    base.Load();                          //Actual loading
+    base.Load();                          //Actual loading and adding assets.
 }
 
-protected override void Unload()
+protected override void Unload() //If you already publicized the assembly, replace "protected" with "public"
 {
     base.Unload();
 }
 
 //Credits to Hopeful for this AddAssets code.
-public override List<T> AddAssets<T, Y>()   //AddAssets is called somewhere inside base.Load(). It is called multiple times, and each time T and Y are different DataFile and DataFileBuilders
+public override List<T> AddAssets<T, Y>()   //AddAssets is called somewhere inside base.Load(). It is called multiple times for each DataFile type, with T being the DataFileBuilder of Y
 {
-    if (assets.OfType<T>().Any())           //Checks if assets has any builders of the corresponding type. 
-        Debug.LogWarning($"[{Title}] adding {typeof(Y).Name}s: {assets.OfType<T>().Count()}"); //Debug statement
-    return assets.OfType<T>().ToList();     //Return the correct builders.
+    var tAssets = assets.OfType<T>(); 	//Find asset builders of the corresponding type.
+    if (tAssets.Any())           //Checks if assets has any builders of the corresponding type. 
+        Debug.LogWarning($"[{Title}] adding {typeof(Y).Name}s: {tAssets.Count()}"); //Debug statement
+    return tAssets.ToList();     //Return the correct builders.
 }
 ```
 
-In addition, modify your constructor to this:
-```C#
-public Tutorial2(string modDirectory) : base(modDirectory) //Again, replace Tutorial2 with the name of your class.
-{
-    Instance = this;
-}
-```
+These lines will not change from mod to mod, so it's a good template. 
 
-These lines will not change from mod to mod, so it's a good template. You may ask why I am using this `preLoaded` nonsense when I could just put all of the code of `CreateModAssets()` into the constructor. Well, an instance of the class is created when the game boots up, regardless of whether the mod is turned on or not. For a large mod, it would be rather rude to initialize a large amount of data that goes unused for the current session. (Also, errors in the constructor turn off all other mods).
+We will only have one line in the constructor: `Instance = this`. It won't do anything in this tutorial, but it will be important when we need to use our mod's methods in other classes, like in some of the helper methods we'll define (and the `WriteLine` method).
 
-We will keep one line in the constructor `Instance = this`. It will not do anything in this tutorial, but it will be useful when using some of the helper methods we define in other classes (and the `WriteLine` method).
+> [!Tip] 
+> **Only important code in the constructor!**
+>
+> You may ask why I <!--am using this `preLoaded` nonsense when I could 
+(Editor note: you went on a random tangent instead of answering why you have this `preLoaded` nonsense.)
+--> don't put any of the code of `CreateModAssets()` into the constructor. Well, an instance of the class is **constructed** when the game boots up, regardless of whether the mod is turned on or not. It would be rather rude to initialize a large amount of data that goes unused for the current session. So only code that must always run should be in the constructor, such as telling our mod an instance of itself exists.
 
 Anyway, we will use the CardDataBuilder and the StatusEffectBuilder in this tutorial. The [Builder](https://github.com/rspforhp/WildfrostModdingDocumentation/wiki/Builders) page contains info on them if you want to familiarize yourself with their methods.
 
-# CardData and CardDataBuilder
 
-We will ignore the fact that these two cards have status effects. For now, we want to just input everything but that. It should look like this:
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+***
+
+# CardData and CardDataBuilder
+_See also: [[CardDataBuilder]]_
+
+For now, we want to add some cards into the game without worrying about status effects. The code for this will look like:
 
 ```C#
 //Code for cards
@@ -73,14 +136,16 @@ assets.Add(
     .SetStats(8,1,3)                                                      //Shade Serpent will have 8 health, 1 attack, and a 3-counter.
     .WithCardType("Friendly")                                             //All companions are "Friendly". Also, this line is not necessary since CreateUnit already sets the cardType to "Friendly".
     .WithFlavour("I don't have an ability yet :/")
+    .WithValue(50)                                                        //Fix future bling issues
     .AddPool("MagicUnitPool")                                             //This puts Shade Serpent in the Shademancer pools. Other choices were "GeneralUnitPool", "SnowUnitPool", "BasicUnitPool", and "ClunkUnitPool".
     );
 
 assets.Add(
     new CardDataBuilder(this).CreateUnit("shadeSnake", "Shade Snake")
     .SetSprites("ShadeSnake.png", "ShadeSnake BG.png")
-    .SetStats(4, 3, 0)                                                   //Shade Snake has 4 health, 3 attack, and no timer.
-    .WithCardType("Summoned")                                            //All summons are "Summoned". This line is necessary.
+    .SetStats(4, 3, 0)                                                    //Shade Snake has 4 health, 3 attack, and no timer.
+    .WithCardType("Summoned")                                             //All summons are "Summoned". This line is necessary.
+    .WithValue(50)                                                        //Fix future bling issues
     .WithFlavour("Hissssssssss")
     );
 ```
@@ -101,7 +166,7 @@ Let's see if both cards work as is. Build your project, place the .dll and the i
 ***
 
 > [!NOTE]
-> <details><summary>Troubleshooting & Possible Errors (Click Here)</summary>
+> <details><summary>Troubleshooting & Possible Errors (Click Here)<br>&nbsp;</summary>
 >
 > <u>The game crashes on load or whenever I load the mod. It is a null reference error</u><br>
 > If the error message mentions `CreateModAssets()`, check your spelling for the arguments in `WithCardType(string cardType)` and `AddPool(string poolName)`. 
@@ -126,7 +191,15 @@ Notice that the `GUID` has been prefixed on both names. So, internally Shade Ser
 
 Once you had your fun, close the game and return to Visual Studio. It's time to make status effects.
 
+
+
+
+***
+
+***
+
 # StatusEffectData and StatusEffectDataBuilder
+_See also: [[StatusEffectDataBuilder]]_
 
 Status effects can be placed on cards in two ways: 
 * `attackEffects`: the status effect will be applied onto the card's target; OR 
@@ -158,6 +231,23 @@ Example 2: [Lil' Berry](https://docs.google.com/spreadsheets/d/1YGf_4x-XcwxzF31f
 > Even though Flamewater (and most items) has no attack, the act of _playing them against a card (target)_ is enough to apply their `attackEffect` on the target.
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 ## StatusEffectData
 When these effects are applied on a card, it will change the card's behaviour in some way as long as it stays on the card. This the parent class of statuses like Snow, Spice, Shroom, or non-statuses like Noomlin's `StatusEffectFreeAction`. If your effect can read like "Apply X", then use this as an `attackEffect`. But usually if you want these to do something on your card, you'd set them as a `startWithEffect`.
 
@@ -168,14 +258,23 @@ For units, the overwhelming majority of unit effects are `startWithEffects`, eve
 
 ## Helper Methods
 Before we make the effects, we should make useful helper methods. The following lines are useful for shortening the code and making it look nice. 
-`TryGet<T>` is a modified version of `Get<T>`, a method from the modding API that lets you pull cards, status effect, etc. 
-There are two major distinction from `Get<T>`.
-The first is that any StatusEffectData class can used as `T` and it will work and automatically cast the status effect to that class.
-This is a nice quality of life imporvement.
-The second distinction is that if you misspell the name in `TryGet<T>`, the game would throw an error that blocks the screen.
-This is great for debugging, and in almost all cases, better than simply returning null (there will not be a case in these tutorials where `Get` would be better).
-For `Get<T>`, you will run into problems if you place , but for `TryGet<T>` 
-The other two methods are easier to explain. `SStack` makes a `StatusEffectStack` using significantly less characters (You should do the same with `TStack` and `TraitData` eventually). The `StatusCopy` method does all the set-up for copying an existing effect and making the `StatusEffectBuilder` of an existing class.
+
+1. `TryGet<T>` is a modified version of `Get<T>`, a method from the modding API that lets you pull cards, status effect, etc. 
+
+> [!Note]
+> There are two major distinctions from `Get<T>`: <br>
+> * Any StatusEffectData class can used as `T` and it will automatically cast the status effect to that class. <br>
+> * If you misspelt the name in `TryGet<T>`, the game would throw an error that blocks the screen. <br>
+> This is great for debugging, and in almost all cases, better than simply returning null (there will not be a case in these tutorials where `Get` would be better).
+
+The other two methods are easier to explain. 
+
+2. `SStack` makes a `StatusEffectStack` using significantly less characters (You should do the same with `TStack` and `TraitData` eventually). 
+3. The `StatusCopy` method does all the set-up for copying an existing effect and making the `StatusEffectBuilder` of an existing class. This comes at the cost of accidentally copying properties that don't apply to your status anymore, possibly causing bugs.
+
+> [!Warning]
+> Even though we introduce the StatusCopy method here, you should try avoid using it. Instead...
+> 
 
 ```C#
 public T TryGet<T>(string name) where T : DataFile
@@ -347,6 +446,23 @@ Check the spelling. `<card=[GUID name].[card name]>` with no spaces around the e
 
 ***
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 ## New StatusEffect: New Class
 
 Sometimes, it is necessary to make a new `StatusEffect` class. Even in this case, it is useful to know what came before. No doubt you have seen the similarity between Mimik's effect and Shade Snake's. The only differences is that we want our card to ignore the row condition but require a specific ally instead. We should look at what makes Mimik's effect work then.
@@ -393,7 +509,7 @@ assets.Add(
     .SubscribeToAfterAllBuildEvent<StatusEffectTriggerWhenCertainAllyAttacks>(                                  //Finally, declare the ally to be Shade Serpent.
         data =>
         {
-            ((StatusEffectTriggerWhenCertainAllyAttacks)data).ally = TryGet<CardData>("shadeSerpent");
+            data.ally = TryGet<CardData>("shadeSerpent");
         })
     );
 Debug.Log("[Tutorial] Trigger When Shade Serpent In Row Added."); //Debug
@@ -479,3 +595,4 @@ To ensure it worked, build the solution, open the game. Then use the command `In
 ### Addendum 2: Debugging 
 
 This tutorial misses a key aspect of modding and coding in general: the joy ~~torture~~ of debugging code. When working on your own mod, you will inevitably encounter errors. They will usually be null reference errors, and they will be as mysterious as possible. Don't fret, look closely at your code, and use the unity explorer if applicable. In a lot of cases, the errors are caused by the dumbest of slip-ups. That's ok, it happens to everyone (for this tutorial, most errors were caused by spelling mistakes or forgetting to define a variable. rather than a logical error).
+***
