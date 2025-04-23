@@ -57,6 +57,7 @@ private void BigBooshu(CardData cardData) //cardData is the CardData that was cr
     {
         cardData.hp = 99;                //Setting hp
         cardData.damage = 99;            //Setting damage
+        cardData.value = 99 * 36;        //Setting gold dropped when killing enemy BigBooshu to 99
         Debug.Log("[Tutorial1] Booshu!");
         //Alternatively, WriteLine("Booshu!"); works too. See below.
     }
@@ -118,7 +119,7 @@ If you try to start a new run, you can see the result:
 
 ### Give All Enemies "Apply Haze"
 
-Well, you can choose BigBooshu and win a run, but maybe we should make the enemeies harder first. Let's make them act like Bursters! Back to Visual Studio, we will hook on a `ScaryEnemies` method to `OnCardDataCreated` just like we did with `BigBooshu`. It will look something like this:
+Well, you can choose BigBooshu and win a run, but maybe we should make the enemies harder first. Let's make them act like Bursters! Back to Visual Studio, we will hook on a `ScaryEnemies` method to `OnCardDataCreated` just like we did with `BigBooshu`. It will look something like this:
 
 ```C#
 //Don't forget to hook this method onto OnCardDataCreated in the Load and Unload methods. 
@@ -132,10 +133,12 @@ private void ScaryEnemies(CardData cardData)
         case "BossSmall":
         case "Enemy":
             //Since enemies already have their own set of attack effects, we are simply just adding haze to that list.
-            cardData.attackEffects = CardData.StatusEffectStacks.Stack(cardData.attackEffects, new CardData.StatusEffectStacks[1]
+            cardData.attackEffects = CardData.StatusEffectStacks.Stack(cardData.attackEffects, new CardData.StatusEffectStacks[]
             {
                 new CardData.StatusEffectStacks( Get<StatusEffectData>("Haze"), 1) //This is 1 stack of the haze effect.
             });
+            //Reward the player by dropping twice as much gold
+            cardData.value *= 2;
         break;
     }
 }
