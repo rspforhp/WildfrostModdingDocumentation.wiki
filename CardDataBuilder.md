@@ -10,33 +10,45 @@ Below is how Wort could be coded using `CardDataBuilder`
 //'this' refers to an instance of a WildfrostMod class
 
 CardDataBuilder wort = new CardDataBuilder(this)
-    .CreateUnit(name: "Wort", englishTitle: "Wort", bloodProfile: "Blood Profile Fungus") //Only the first two parameters are necessary
-    .SetStats(6, 0, 3)
-    .SetSprites("wort.png", "wortBG.png")                                                 //images must be placed in an images subfolder as part of the mod
-    .SetAttackEffect(new CardData.StatusEffectStacks(Get<StatusEffectData>("Shroom"), 2))
-    .SetStartWithEffects(new CardData.StatusEffectStacks(Get<StatusEffectData>("MultiHit"),1))		
-    .SetTraits(new CardData.TraitStacks(Get<TraitData>("Aimless"), 1))
-    .AddPool("BasicUnitPool");                                                           //The "Basic" pools are actually the Snowdweller class pools
+  .CreateUnit(name: "Wort", englishTitle: "Wort", bloodProfile: "Blood Profile Fungus") // Only the first two parameters are necessary
+  .SetStats(6, 0, 3)
+  .SetSprites("Wort_mainSprite.png", "Wort_BG.png") 	// Images must be placed in a subfolder of the mod folder called "Images"
+  .WithPools("BasicUnitPool") 	// The "Basic" pools are actually the Snowdwellers' pools
+  .WithValue(45) 	// Gold dropped as an enemy is 1/36th of this, so `(int)(45/36) = 1` gold
+  .SubscribeToAfterAllBuildEvent(data =>
+  {
+    data.attackEffects = new CardData.StatusEffectStacks[]
+    {
+      new CardData.StatusEffectStacks(Get<StatusEffectData>("Shroom"), 2), 	// Applies 2 stacks of Shroom
+    };
+
+    data.startWithEffects = new CardData.StatusEffectStacks[]
+    {
+      new CardData.StatusEffectStacks(Get<StatusEffectData>("MultiHit"), 1), 	// Starts with 1 (additional) stack of Frenzy
+    };
+
+    data.traits = new CardData.TraitStacks[]
+    {
+      new CardData.TraitStacks(Get<TraitData>("Aimless"), 1), 	// Starts with Aimless. (Aimless doesn't stack so "1" can be any number)
+    };
+  });
 
 //Note: making the builder is not the same as loading the CardData into the game. There is an additional step. 
 //See Tutorial 2.
 ```
-Sometimes, the effects may not be loaded into the game. If that is the case, an `SubscribeToAllAfterBuildEvent` may need to be used. The following code assumes the effects Shroom and MultiHit (Frenzy) are not loaded into the game yet.
+Typically, modded effects don't start loaded into the game -- `SubscribeToAllAfterBuildEvent` needs to be used when that is the case. The following code assumes the only effects on this card are base-game / were already forcefully loaded. **You should rarely use these.**
 ``` C#
 //'this' refers to an instance of a WildfrostMod class
 
 CardDataBuilder wort = new CardDataBuilder(this)
-    .CreateUnit(name: "Wort", englishTitle: "Wort", bloodProfile: "Blood Profile Fungus") //Only the first two parameters are necessary
+    .CreateUnit(name: "Wort", englishTitle: "Wort", bloodProfile: "Blood Profile Fungus") // Only the first two parameters are necessary
     .SetStats(6, 0, 3)
-    .SetSprites("wort.png", "wortBG.png")                                                 //images must be placed in an images subfolder as part of the mod	
+    .SetSprites("wort.png", "wortBG.png")    // Images must be placed in a subfolder of the mod folder called "Images"
+    .WithValue(45)                           // Gold dropped as an enemy is 1/36th of this, so `(int)(45/36) = 1` gold
+    .SetAttackEffect(new CardData.StatusEffectStacks(Get<StatusEffectData>("Shroom"), 2))
+    .SetStartWithEffects(new CardData.StatusEffectStacks(Get<StatusEffectData>("MultiHit"),1))		
     .SetTraits(new CardData.TraitStacks(Get<TraitData>("Aimless"), 1))
-    .AddPool("BasicUnitPool")                                                           //The "Basic" pools are actually the Snowdweller class pools
-    .SubscribeToAfterAllBuildEvent(
-        (card) =>
-        {
-            card.attackEffects = new CardData.StatusEffectStacks[]{ new CardData.StatusEffectStacks(Get<StatusEffectData>("Shroom"), 2) };
-            card.startWithEffects = new CardData.StatusEffectStacks[]{ new CardData.StatusEffectStacks(Get<StatusEffectData>("MultiHit"), 1) };
-        });
+    .AddPool("BasicUnitPool");               // The "Basic" pools are actually the Snowdwellers' pools
 
 //Note: making the builder is not the same as loading the CardData into the game. There is an additional step. 
 //See Tutorial 2.
@@ -153,8 +165,9 @@ Some methods inherited from `DataFileBuilder` are not shown. They can be found o
 - Setting the `value` to true will make the card a pet.
 - Setting the `challenge` to null will automatically unlock the pet (a cast may be necessary to avoid ambiguity).
 
-### SetAttackEffects and SetStartWithEffect
+### SetAttackEffects and SetStartWithEffect [Don't use]
 `SetAttackEffect(params CardData.StatusEffectStacks[] stacks)` or `SetStartWithEffect(params CardData.StatusEffectStacks[] stacks)`
+- **Warning: This cannot be used for or in conjunction with modded effects.**
 - Used to set the status effects your card applies (`SetAttackEffect`) or the status effects currently applied to your card (`SetStartWithEffect`).
 - You can access a StatusEffectData by using `Get<StatusEffectData>(string name)`, from which you can get stacks by doing `Get<StatusEffectData>(string name).StatusEffectStacks(int stacks)`.
 - You can assign several StatusEffectStacks by separating them with a comma (",").
@@ -180,8 +193,9 @@ Some methods inherited from `DataFileBuilder` are not shown. They can be found o
 - `counter` is the Counter stat of your card. It is set to 0 by default. 0 Counter means the card will not trigger on a turn timer (Useful for adding event triggers).
 - The methods `SetHealth`, `SetAttack`, and `SetCounter` are used as intermediate methods (not listed).
 
-### SetTraits
+### SetTraits [Don't use]
 `SetTraits(params CardData.TraitStacks[] stacks)`
+- **Warning: This cannot be used for or in conjunction with modded traits.**
 - Used to set your card's traits.
 - You can access a TraitData by using `Get<TraitData>(string name)`, from which you can get stacks by doing `new TraitStacks(Get<TraitData>(string name), int stacks`.
 - You can assign several TraitStacks by separating them with a comma (",").
@@ -212,14 +226,14 @@ bloodProfileExample.splatterParticlePrefab = GetAsset<BloodProfile>("Blood Profi
 - `type` is the card type. It is set to "Friendly" by default.
 - A list of card types can be found in [References](https://docs.google.com/spreadsheets/d/1YGf_4x-XcwxzF31fXmWUjwjb-sCV7G5s_ues02ruWo0/edit?gid=510594628#gid=510594628).
 
-### WithDescription
+### WithDescription [Unused]
 `WithDescription(string desc)`
-- Used to set your card's description?
-- Unclear what this does since `WithTitle` and `WithText` also exist.
+- Used to set your card's internal description.
+- _This will not be displayed anywhere. Use [WithText](#WithText) instead._
 
 ### WithFlavour
 `WithFlavour(string flavour, SystemLanguage lang)`
-- Used to set your card's flavour text. Flavour text only appears if the card has no effects with descriptions.
+- Used to set your card's flavour text. Flavour text only appears if the card has no text or effects with descriptions.
 - `lang` is the language in which your flavour text will show up, and is equal to SystemLanguage.English by default.
 
 ### WithIdleAnimationProfile
@@ -241,12 +255,12 @@ bloodProfileExample.splatterParticlePrefab = GetAsset<BloodProfile>("Blood Profi
 - You can input more than one pool, separated by a comma ",".
 - There is a variant that uses RewardPool[] as its parameter.
 
-### WithTargetMode [Do not use]
+### WithTargetMode
 `WithTargetMode(string mode)`
-- Used to set your card's target mode.
+- Used to set your card's default target mode, unaffected by ink.
 - `mode` is set to "TargetModeBasic" by default.
-- There is a variant that uses TargetMode as it's parameter.
-- You should not be using this, apply the corresponding trait instead.
+- There is a variant that uses TargetMode as its parameter.
+- The base game never uses this and only applies the corresponding trait instead.
 
 ### WithTitle
 `WithTitle(string title, SystemLanguage lang)`
@@ -262,4 +276,4 @@ bloodProfileExample.splatterParticlePrefab = GetAsset<BloodProfile>("Blood Profi
 ### WithValue
 `WithValue(int price)`
 - Used to set your item's average price in the shop.
-- On enemies, this determines the amount of bling they leave behind.
+- On enemies, determines the amount of bling they drop when killed, calculated as 1/36th of their price rounded down.
