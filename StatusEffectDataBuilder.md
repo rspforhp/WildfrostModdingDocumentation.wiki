@@ -12,14 +12,19 @@ The following are two examples of using the builder to make an in-game status ef
 //'this' refers to an instance of a WildfrostMod class
 //'assets' is a list of DataFiles to be loaded into the game
 
-//The snow effect
+//The snow effect. See Tutorial 2 (Making Status Icons) for the visual icon.
 assets.Add(new StatusEffectDataBuilder(this)
     .Create<StatusEffectSnow>("Snow")
+    .WithVisible(true)             //Creates an icon of its `type` when applied
     .WithIconGroupName("counter")
-    .WithIsStatus(true)
-    .WithIsVisible(true)
     .WithType("snow")     //Determines the SFX/VFX for applying the status.
-    .WithKeyword("snow")  //Unclear what this line truly does. Possibly some obscure use.
+    .WithKeyword("snow")  //Used only in apply formats, ie "Apply X" descriptions
+    .WithIsStatus(true)   //Surprisingly affects very little
+    .SubscribeToAfterAllBuildEvent<StatusEffectSnow>(data =>
+    {
+        data.applyFormatKey = Extensions.GetLocalizedString("Card Text", "Apply X"); // Requires `WithKeyword`, and displays the specific keyword
+        data.removeOnDiscard = true;
+    })
 ); 
 
 //A "gain attack on kill" effect found on some leaders 
@@ -28,13 +33,11 @@ assets.Add(new StatusEffectDataBuilder(this)
     .WithText("Gain {0} on kill")
     .WithTextInsert("<+{a}><keyword=attack>") //TextInsert will replace the {0} in the line above. <keyword=blah> gives a keyword pop-up on hover. {a} is the current number of stacks.
     .WithCanBeBoosted(true)
-    .WithType("")
-    .FreeModify<StatusEffectApplyXOnKill>(
-        delegate(StatusEffectApplyXOnKill data)
-        {
-            data.effectToApply = Get<StatusEffectData>("Increase Attack");
-            data.applyToFlags = StatusEffectApplyX.ApplyToFlags.Self;
-        })
+    .SubscribeToAfterAllBuildEvent<StatusEffectApplyXOnKill>(data =>
+    {
+        data.effectToApply = Get<StatusEffectData>("Increase Attack");
+        data.applyToFlags = StatusEffectApplyX.ApplyToFlags.Self;
+    })
 );
 
 //Loading these assets is done through an overridden Load and AddAssets methods.
@@ -91,8 +94,13 @@ OR
 `WithIsKeyword(bool value)`
 - Used to set your status effect's `isKeyword` property
 - Among the vanilla status effects, `isKeyword` is set to false for all except "Temporary [Trait]".
-- Makes the status effect display even with no description. (no idea how this works yet - KDev)
-- Overrides text and gives the effect no description. (don't bother using this method - Michael)
+- Tells the game that this status effect **indirectly** adds (keyword) descriptions.
+- Its only purpose is to allow effects to be copied from/onto another card (they check if the effect has description)
+- ...this lets effects be copied by Instant Summon Copy and CardScriptCopyEffectsFromOtherCardInDeck (Mime Charm) 
+<!--
+-Makes the status effect display even with no description. (no idea how this works yet - KDev)
+-Overrides text and gives the effect no description. (don't bother using this method - Michael)
+    -- Both of these confusions are presumably because HasDescOrIsKeyword is a thing and checks .isKeyword first, but its literally only uses are those two. Besides that .isKeyword is used nowhere else. - Hopeful -->
 - `isKeyword` is false by default.
 
 ### WithIsReaction
@@ -129,7 +137,8 @@ assets.Add(new StatusEffectDataBuilder(this)
 `WithKeyword(string type)`
 - Used to set your status effect's `keyword` property.
 - The only vanilla status effects that use this are statuses (snow, frost, shell) or effectively statuses (instant apply scrap).
-- (Unclear what this actually does. Probably something obscure. - Michael)
+- Used only with apply formats of attackEffects, eg "Apply X" descriptions, to show "Apply <keyword=...>".
+- Prevents text from showing for startWithEffects.
 
 ### WithMakesOffensive
 `WithMakesOffensive(bool value)`
