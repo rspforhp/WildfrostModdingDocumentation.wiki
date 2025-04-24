@@ -30,7 +30,18 @@ WIP WIP WIP WIP WIP WIP WIP WIP WIP WIP WIP WIP WIP WIP WIP WIP WIP WIP WIP WIP 
 .
 1.Creating our first card that can summon a basegame card.
 2.Creating the second card to be summoned, with basegame effects.
-3.Creating a custom status effect class to detect when its summoner attacks-->.
+3.Creating a custom status effect class to detect when its summoner attacks
+.
+.
+. Okay actually I'm gonna change how the tutorial reads. Instead, it will go like:
+. 1. Create a basic card that with an instant attack effect (dimona-ish) - distinguish attack effect and ApplyXOnCardPlayed
+. 2. Create another card to test ApplyX's, like WhenHitDoSomething; these are the most important
+. 2a. Point out the fact that NoTargetText is a thing
+. 2b. Tangent: Highlight the databuilder command as a learning tool and avoid using StatusCopy. it arises hidden issues >:(
+. 3. Split creating custom effect classes into its own thing
+. 3b. Possible Events tangent
+. 4. Save the summon stuff for a bit more advanced reading
+-->.
 
 
 Like last time, the complete code can be found [here](https://github.com/mhcdc9/WildfrostModTutorials/tree/master). So, let's get started.
@@ -256,7 +267,7 @@ When these effects are applied on a card, it will change the card's behaviour in
 For units, the overwhelming majority of unit effects are `startWithEffects`, even ones that clearly apply status effects to targets (e.g. Snobble uses a `startWithEffect`). `attackEffects` are commonly used for item cards or for applying simple statuses like snow, shroom, increase attack, etc. For our purposes, both of our cards clearly have a `startWithEffect`, so that's what we will be focusing on. The act of creating status effects changes based on what is available in the vanilla game. 
 
 
-## Helper Methods
+# Helper Methods
 Before we make the effects, we should make useful helper methods. The following lines are useful for shortening the code and making it look nice. 
 
 1. `TryGet<T>` is a modified version of `Get<T>`, a method from the modding API that lets you pull cards, status effect, etc. 
@@ -273,8 +284,7 @@ The other two methods are easier to explain.
 3. The `StatusCopy` method does all the set-up for copying an existing effect and making the `StatusEffectBuilder` of an existing class. This comes at the cost of accidentally copying properties that don't apply to your status anymore, possibly causing bugs.
 
 > [!Warning]
-> Even though we introduce the StatusCopy method here, you should try avoid using it. Instead...
-> 
+> Even though we introduce the StatusCopy method here, you should avoid using it in favour of copying (a functionally accurate recreation of) its databuilder [[the databuilder command|Tutorial 0: Inspecting In and Out of the Game#The Databuilder Command]]. This way, you see all the properties that can be changed. Otherwise in most cases you're very likely to blindly copy properties from the old status that can cause visual or game-breaking errors.
 
 ```C#
 public T TryGet<T>(string name) where T : DataFile
@@ -283,7 +293,8 @@ public T TryGet<T>(string name) where T : DataFile
     if (typeof(StatusEffectData).IsAssignableFrom(typeof(T)))
         data = base.Get<StatusEffectData>(name) as T;
     else if (typeof(KeywordData).IsAssignableFrom(typeof(T)))
-        data = base.Get<KeywordData>(name.ToLower()) as T;
+        data = (AddressableLoader.Get<KeywordData>("KeywordData", Extensions.PrefixGUID(name, this).ToLower()) 
+        ?? base.Get<KeywordData>(name.ToLower())) as T;
     else
         data = base.Get<T>(name);
 
@@ -308,29 +319,45 @@ public StatusEffectDataBuilder StatusCopy(string oldName, string newName)
 }
 ```
 
-## Existing Status Effects
 
-Use `SStack` directly. As an example, let's temporarily add Mimik's effect to Shade Snake:
 
+
+
+# Adding and Creating Status Effects
+
+For now let's temporarily add Mimik's effect to Shade Snake. Looking at the Unity explorer/[references](http://wildfrost.jakobt.dev/#gid=974113426&range=E39), we see that the effect is named "Trigger When Ally In Row Attacks":
 ```C#
 new CardDataBuilder(this).CreateUnit("shadeSnake", "Shade Snake")
 .SetSprites("ShadeSnake.png", "ShadeSnake BG.png")
 .SetStats(4, 3, 0)
 .WithCardType("Summoned")
-.WithFlavour("Hissssssssss")                                      //Should not show up anymore.
-.SetStartWithEffect(SStack("Trigger When Ally In Row Attacks",1)) //The only new line
+.WithValue(50)
+.WithFlavour("Hissssssssss")                                  //The new effect adds text, so this won't show up anymore... (unless durian'd)
+.SubscribeToAfterAllBuildEvent(data =>                        //New lines
+{
+    data.startWithEffects = new CardData.StatusEffectStacks[]
+    {
+        SStack("Trigger When Ally In Row Attacks", 1)         //Mimik's effect (temporary)
+    };
+})
 ```
+
+You may be tempted to use `.SetStartWithEffect` to avoid the lengthier `SubscribeToAfterAllBuildEvent`. However `SetStartWithEffect` won't work once we've made our modded effect, so this saves us the possible future headache.
 
 ## Status Effect Similar to an Existing One
 
-Don't reinvent the wheel. If there is a similar enough effect, we can copy and modify it. Our Shade Serpent's effect is very similar to a Shademancer leader's: "When deployed, summon Fallow". Looking at the Unity explorer/[references](https://wildfrost.jakobt.dev/#effects), we see that the effect is named "When Deployed Summon Fallow", and it has the internal effect "Instant Summon Fallow". This internal effect then has an internal effect called "Summon Fallow". Sigh. So, we are actually modifying three status effects here. The good news is we only have to change one variable for each of these effects.
+Don't reinvent the wheel. If there is a similar enough effect, we can copy and modify it. Our Shade Serpent's effect is very similar to a Shademancer leader's: "When deployed, summon Fallow". Looking at the Unity explorer/[references](https://wildfrost.jakobt.dev/#effects) again (you will be doing this a lot), we see that the effect is named "When Deployed Summon Fallow", and it has the internal effect "Instant Summon Fallow". This internal effect then has an internal effect called "Summon Fallow". Sigh. So, we are actually modifying three status effects here. The good news is we only have to change one variable for each of these effects.
+
+> [!Note]
+> When revisiting this tutorial, you might want to summon items to hand. In that case, copy the effect used by the Trash trait: "On Card Played Add Junk To Hand". The process will be similar, but copying the wrong one will lead to bugs 🪲🪲
+
 Starting with "Summon Fallow", we create "Summon Shade Snake":
 
 ```C#
 //Code for status effects
 //Status 0: Summon Shade Snake
 assets.Add(
-    StatusCopy("Summon Fallow", "Summon Shade Snake")                        //Makes a copy of the Summon Fallow effect
+    StatusCopy("Summon Fallow", "Summon Shade Snake")                   //Makes a blind copy of the Summon Fallow effect. Copy this directly from the databuilder command if possible
     .SubscribeToAfterAllBuildEvent<StatusEffectSummon>(data =>          //Changes the summoned card to Shade Snake, but not immediately. Once Shade Snake is properly loaded, the delegate is called.
     {
         data.summonCard = TryGet<CardData>("shadeSnake"); //Alternatively, I could've put TryGet<CardData>("mhcdc9.wildfrost.tutorial.shadeSnake") or TryGet<CardData>(Extensions.PrefixGUID("shadeSnake",this)) or the Get variants too
@@ -413,6 +440,7 @@ new CardDataBuilder(this).CreateUnit("shadeSerpent", "Shade Serpent")
 .SetSprites("ShadeSerpent.png", "ShadeSerpent BG.png")
 .SetStats(8,1,3)
 .WithCardType("Friendly")
+.WithValue(50)
 .AddPool("MagicUnitPool")
 .SubscribeToAfterAllBuildEvent(data =>        //New lines (replaces flavor text)
 {
@@ -496,15 +524,16 @@ The `Hit` class is used to describe most interactions between units (e.g. healin
 assets.Add(
     new StatusEffectDataBuilder(this)
     .Create<StatusEffectTriggerWhenCertainAllyAttacks>("Trigger When Shade Serpent In Row Attacks")
-    .WithCanBeBoosted(false)                                         //Not a Lumin Vase target
+    .WithCanBeBoosted(false)                                         //Not a Lumin Ring/Vase target
+    .WithStackable(false)                                            //Allow multiples of this effect with different stacks on a single card
     .WithText("Trigger when {0} in row attacks")                     //Changing the text description.
     .WithTextInsert("<card=mhcdc9.wildfrost.tutorial.shadeSerpent>") //You must put the GUID in some way here. $"<card={Extensions.PrefixGUID("shadeSerpent",this)}>" works as well here.
     .WithType("")                                                    //Type is typically used for SFX/VFX when applying the status effect. Not necessary as we are not applying this effect during battle, unless you use the "add effect" command.
-    .FreeModify(                                                     //FreeModify allows you to edit variables that the builder does not know about (from classes that extend StatusEffectData).
-        data =>
+    .FreeModify(data =>                                              //FreeModify edits the variables immediately. These variables correspond to any Trigger effect
         {
-            data.isReaction = true;                                  //Both of these variables have their own method in StatusEffectData, I just did not see them until now :/
-            data.stackable = false;                                  //isReaction gives the reaction symbol at the bottom of the card. stackable allows the effect to stack with others of similar kind.
+           data.isReaction = true;                                   // Gives the reaction symbol at the bottom of the card, and lets Ooba Charm (card starts snowed) work
+           data.descColorHex = "F99C61";                             // Colors the entire text brown
+           data.affectedBySnow = true;                               // "Trigger" effects should be snow-able
         })
     .SubscribeToAfterAllBuildEvent<StatusEffectTriggerWhenCertainAllyAttacks>(                                  //Finally, declare the ally to be Shade Serpent.
         data =>
@@ -522,6 +551,7 @@ assets.Add(
     .SetSprites("ShadeSnake.png", "ShadeSnake BG.png")
     .SetStats(4, 3, 0)
     .WithCardType("Summoned")
+    .WithValue(50)
     .WithFlavour("Hissssssssss") //Should not show up anymore.
     .SubscribeToAfterAllBuildEvent(data =>          //New Line start here (replace the Mimic effect)
     {
