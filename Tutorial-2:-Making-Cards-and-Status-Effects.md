@@ -47,8 +47,10 @@ WIP WIP WIP WIP WIP WIP WIP WIP WIP WIP WIP WIP WIP WIP WIP WIP WIP WIP WIP WIP 
 Like last time, the complete code can be found [here](https://github.com/mhcdc9/WildfrostModTutorials/tree/master). So, let's get started.
 
 ***
-![image](https://github.com/rspforhp/WildfrostModdingDocumentation/assets/160648273/a6aab89e-a499-42f0-93d1-31f6a4ba4350)
-![image](https://github.com/rspforhp/WildfrostModdingDocumentation/assets/160648273/239117eb-cf58-4831-8777-5b99ce4fffca)
+<img width="33%" alt="Shade Serpent" src="https://github.com/rspforhp/WildfrostModdingDocumentation/assets/160648273/a6aab89e-a499-42f0-93d1-31f6a4ba4350">
+<img width="27%" alt="Shade Snake" src="https://github.com/rspforhp/WildfrostModdingDocumentation/assets/160648273/239117eb-cf58-4831-8777-5b99ce4fffca">
+<img width="30%" alt="Companion template" src="https://github.com/user-attachments/assets/48528116-70dc-40fc-9f4c-2498af578efe">
+
 ***
 
 # Initial Setup
@@ -161,11 +163,13 @@ assets.Add(
     );
 ```
 
-## Sprite Stuff
+## Sprite Stuff <sub><sub><img width="20" alt="Mini card" vertical-align: bottom src="https://github.com/user-attachments/assets/48528116-70dc-40fc-9f4c-2498af578efe"></sub></sub>
 
-Every card has a background image and a main sprite in front of that. The card frame is determined by the `CardType`, so do not worry about that. As far as I am aware, both sprites will scale by width to the correct size. For best results, the main sprite dimensions should be a similar ratio as 641x1072 (this is the dimensions of the card frame). This will usually mean you need to pad the image on the bottom. Background images have dimensions 579x987 pixels or a similar ratio. Include all images in an "Images" folder located in the same folder as your .dll file, like so (config.cfg appears if you ran your mod once before).
+Every card has a background image and a main sprite in front of that. For quick results, the dimension used is 740x1100 for both sprites. All other sprites on the card (eg frames) is determined by the `CardType`, so do not worry about that. (Worrying about it _will_ cause you many headaches).
 
-***
+The game's artist Gaziter (@Gaziter on Twitter and Bluesky) provided us with a card template (CSP and PSD files) on the Discord server (<sub><sub><img width="20" src="https://github.com/user-attachments/assets/f9a0891a-6eed-4be5-a7b7-4206f440dc04"></sub></sub>). Here's a modified version of the PSD used in another tutorial: [Link](https://github.com/Hopeless403/WildfrostModdingDocumentation/blob/d3ea580ae9229dff2596f7c9fd6cb4d2379d8913/Assets/Wildfrost%20Card%20Template%20PSD%20(with%20icons).psd) (Manually press "Download raw file"). You can use Photopea (https://www.photopea.com) to open this for free in a web browser, or alternatively save [the guide PNG](https://github.com/user-attachments/assets/48528116-70dc-40fc-9f4c-2498af578efe) at the top of this page in the Overview <sub><sub><img width="20" alt="Hope" vertical-align: bottom src="https://github.com/user-attachments/assets/3834682d-31f4-47ea-9dce-6cb0b539f54b"></sub></sub>.
+
+After positioning your sprites in the template, export all images into an "Images" subfolder located in the same folder as your .dll file, like so:
 
 ![Tutorial2-2](https://github.com/rspforhp/WildfrostModdingDocumentation/assets/160648273/51a68750-ce3b-4c9e-954d-e0222511d542)
 
