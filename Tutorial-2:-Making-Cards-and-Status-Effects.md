@@ -4,17 +4,18 @@
 # Contents
 <details><summary>Click here to toggle</summary>
 
+- [Contents](#contents)
 - [Overview](#overview)
 - [Initial Setup](#initial-setup)
 - [CardData and CardDataBuilder](#carddata-and-carddatabuilder)
-  * [Sprite Stuff](#sprite-stuff)
+  * [Sprite Stuff <sub><sub><img width="20" alt="Mini card" vertical-align: bottom src="https://github.com/user-attachments/assets/48528116-70dc-40fc-9f4c-2498af578efe"></sub></sub>](#sprite-stuff-)
   * [Card Test](#card-test)
 - [StatusEffectData and StatusEffectDataBuilder](#statuseffectdata-and-statuseffectdatabuilder)
   * [StatusEffectApplyX](#statuseffectapplyx)
   * [StatusEffectInstant](#statuseffectinstant)
   * [StatusEffectData](#statuseffectdata)
-  * [Helper Methods](#helper-methods)
-  * [Existing Status Effects](#existing-status-effects)
+- [Helper Methods](#helper-methods)
+- [Adding and Creating Status Effects](#adding-and-creating-status-effects)
   * [Status Effect Similar to an Existing One](#status-effect-similar-to-an-existing-one)
     + [Addendum 1: effectToApply and applyToFlags](#addendum-1-effecttoapply-and-applytoflags)
   * [New StatusEffect: New Class](#new-statuseffect-new-class)
