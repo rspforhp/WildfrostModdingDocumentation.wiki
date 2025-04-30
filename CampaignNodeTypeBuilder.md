@@ -105,15 +105,14 @@ See [Tutorial 7](https://github.com/rspforhp/WildfrostModdingDocumentation/wiki/
  - Charms, Shops, and Companion nodes store their sprites in the arrays `spriteOptions` and `clearedSpriteOptions`. Their sprites are randomly chosen based on these options.
  - Treasures and Battles use a SpriteSetter component to determine what sprites to use. It is possible to make your own SpriteSetter class.
 
-### WithMapNodeSprite [Depreciated?]
+### WithMapNodeSprite
 `WithMapNodeSprite(string mapNodeSprite)` or `WithMapNodeSprite(Sprite mapNodeSprite)`
-- It ideally *should* determine the sprite of the map node, but that does not seem to be the case.
-- Maybe it is used if `spriteOptions` is empty?
+- Only used in the Icebreaker Hut, as the sprite shown if this "node" is unlocked here.
+- This doesn't determine the sprite of the node on the map.
 
-### WithModifierRewards [Depreciated?]
-`WithModifierRewards(bool modifierRewards)`
-- A battle with `modifierRewards` set to true may have given a choice of 1 of 3 sun bells.
-- This variable is likely depreciated, and the `hasRewards` variable in the CampaignNodeTypeBattle class serves a similar purpose now.
+### WithModifierReward [Depreciated]
+`WithModifierReward(bool modifierRewards)`
+- This variable is depreciated, and the `hasRewards` variable in the CampaignNodeTypeBattle class serves a similar purpose now.
 - Default is false.
 
 ### WithMustClear
