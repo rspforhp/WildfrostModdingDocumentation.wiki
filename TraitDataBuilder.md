@@ -9,6 +9,8 @@
 ---
 ## Example
 Below is how the barrage trait could be coded using `TraitDataBuilder`. 
+
+<!-- This will only cause confusion.
 ``` C#
 //'this' refers to an instance of a WildfrostMod class
  
@@ -20,7 +22,8 @@ TraitDataBuilder barrage = new TraitDataBuilder(this)
 
 //Note: making the builder is not the same as loading the TraitData into the game. There is an additional step. 
 //See Tutorial 2.
-```
+```-->
+
 Remember that the `Get` method can only fetch data that is already loaded. Using custom keywords and effects may require using the `SubscribeToAfterAllBuildEvent` method. Whether this is necessary depends on the structure of your code (`TraitData` is one of the last to be loaded). Assuming the keyword and effect was not in the base game, the code may look like this instead.
 ``` C#
 //'this' refers to an instance of a WildfrostMod class
@@ -42,8 +45,12 @@ TraitDataBuilder barrage = new TraitDataBuilder(this)
 ## Methods
 ### WithKeyword
 `WithKeyword(KeywordData data)`
-- Used to assign a keyword to the trait. When a card with this trait is hovered over, the keyword reminder text will pop-up.
+
+_See also: [[KeywordDataBuilder]], [WithIsReaction](#WithIsReaction)_
+- Used to assign a keyword to the trait.
 - `data` is the keyword that is assigned.
+- When a card with this trait is hovered over, and this keyword uses `.WithShow(true)`, the keyword's description text will pop-up.
+- When a card's reaction icon is hovered over, and this trait uses `.WithIsReaction(true)`, the keyword's description will appear in the reaction's text popup, eg "This card will <keyword text>".
 
 ### WithEffects
 `WithEffects(params StatusEffectData[] effects)`
@@ -61,6 +68,8 @@ TraitDataBuilder barrage = new TraitDataBuilder(this)
 
 ### WithIsReaction
 `WithIsReaction(bool isReaction)`
-- Possibly adds a reaction icon to the card (although the effects typically do this?)
-- Possibly disables all associated effects if the card is snowed down?
-- Not using this method results in no reaction icon.
+
+_See also: [[StatusEffectDataBuilder.WithIsReaction|StatusEffectDataBuilder#WithIsReaction]]_
+- Only adds the keyword's description text to a card's reaction popup, if its reaction icon exists.
+- If the reaction icon doesn't exist (eg the card has no effect with `.WithIsReaction(true)`), then nothing happens.
+- This will not add a reaction icon to the card. Only the effects can do this.
