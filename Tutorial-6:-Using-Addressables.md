@@ -311,16 +311,16 @@ Now for the assets:
 ```cs
 // ...
 public static SpriteAtlas Cards;
-public static SpriteAtlas UI;
 
 public override void Load()
 {
     if (!Addressables.ResourceLocators.Any(r => r is ResourceLocationMap map && map.LocatorId == CatalogPath))
     Addressables.LoadContentCatalogAsync(CatalogPath).WaitForCompletion();
     
-    // You can use UnityEngine.Object as the type as a catch-all
-    Cards = (SpriteAtlas)Addressables.LoadAssetAsync<UnityEngine.Object>($"Assets/{GUID}/Cards.spriteatlas").WaitForCompletion();
-    UI = Addressables.LoadAssetAsync<SpriteAtlas>($"Assets/hope.wildfrost.mymod/UI.spriteatlas").WaitForCompletion();
+    Cards = GetAsset<SpriteAtlas>($"Assets/{GUID}/Cards.spriteatlas"); // GetAsset is an existing method in your mod class.
+
+    // As with content catalog, if running this asynchronously use something like the lower code
+    // await SpriteAtlas UI = Addressables.LoadAssetAsync<SpriteAtlas>($"Assets/hope.wildfrost.mymod/UI.spriteatlas");
     
     // ...
 }
