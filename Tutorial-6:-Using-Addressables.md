@@ -49,7 +49,7 @@ In this tutorial, we won't be exploring ways to use Addressables asynchronously.
 The first thing you need is Unity. The version that Wildfrost uses is [Unity 2021.3.16f1](https://unity.com/releases/editor/whats-new/2021.3.16).
 
 > [!WARNING] 
-> <u>Wrong Unity Version:</u>
+> <u>Wrong Unity Version:</u><br>
 > Using the wrong version of Unity will result in possible issues in your exported AssetBundles, if it works at all.
 
 Run the installer and you will be asked which components to include. Be sure **Windows, Linux and Mac** are all checked. Take note of the installation directory as you will need it for the next step.
@@ -135,7 +135,7 @@ Once the Addressables package is installed, first go through **Window > Asset Ma
 
 
 > [!Note] 
-> <u>Addressables Window:</u>
+> <u>Addressables Window:</u><br>
 > Since you'll be going back to this tab often, drag the label **Addressables Groups** into the row with **Scene** and **Game** to dock the window
 > 
 > <img width="400" alt="Pasted image 20240905221652" src="https://github.com/user-attachments/assets/506f4aa9-ced2-471b-9f88-ed61dc0076e7">
@@ -198,12 +198,11 @@ Create a new **Variable** with whatever name is easy to type, and set its value 
 
 
 > [!Note] 
-> <u>Fully Qualified Name</u>
+> <u>Fully Qualified Name</u><br>
 > The fully qualified name is usually in the form of 
 > `<namespace>.<className>.<propertyName>`
 > 
-> Your namespace is usually specified in the mod code after all `using`-s and before the `class`-es. If you don't have one, then just use
-> `<className>.<propertyName>`
+> Your namespace is usually specified in the mod code after all `using`-s and before the `class`-es. If you don't have one, you'll need to add it to your mod. Refer to the basic project setup for how this looks like. (No need to make a new project!)
 
 Change the **Bundle Locations** from **Built-in** to **Custom**. 
 
@@ -225,7 +224,7 @@ That should conclude all the necessary setup before we can play with addressable
 
 
 # 3. Addressables for real <a name=3></a>
-Before anything, you should make a new folder with a name that won't be used by anyone else. Just be smart about it, or use the mod's GUID to be absolutely safe. I'll refer to this as **the main folder**.
+Before anything, you should make a new folder with a name that won't be used by anyone else. Just be smart about it, or use the mod's GUID to be absolutely safe. I'll refer to this as **the main folder**. Note that this folder is **directly under the Assets folder**, and not AddressableAssetsData. Anything in the latter is treated as junk and shouldn't contain your addressable assets!
 
 <img width="350" alt="Pasted image 20240908222019" src="https://github.com/user-attachments/assets/0223f8a7-f0d8-4e99-a845-b3bfc6ca9096">
 
@@ -265,7 +264,7 @@ Preview it with **Pack Preview** to make sure it's good. If so, select the **Add
 
 > [!Warning]
 > <u>Don't include the original image/sprites with sprite atlases</u>:
-> Once you've set a sprite atlas addressable, remember to remove the original sprites/textures from the addressable group. Forgetting this can cause the bundle size to grow from 8MB up to 100MB!
+> Once you've set a sprite atlas addressable, remember to remove the original sprites/textures from the addressable group (in the Addressable Groups menu). Forgetting this can cause the bundle size to grow from 8MB up to 100MB!
 
 
 <div style='page-break-after: always;'></div>
@@ -276,6 +275,9 @@ Once you've made all your sprite atlases, prefabs, and whatever you wanted addre
 
 <img width="613" alt="Pasted image 20240908235349" src="https://github.com/user-attachments/assets/89d0af79-fba5-469e-a229-323e12421394">
 
+> [!Warning]
+> <u>Addressable content build failure...</u>:<br>
+> If you encounter an error, the above message shows up. Click it to see the full error: If it says `BuildPath for group ... is set to the dynamic-lookup version of StreamingAssets`, make sure you finished the `BuildPath` step of [Section 2.4](#2.4)
 
 Once that's done, the built bundles will appear in the Build Path you saw earlier (inspect the addressable group again for a reminder). 
 
@@ -327,17 +329,17 @@ public override void Load()
 ```
 
 > [!Warning] 
-> <u>"Failed to read data for the AssetBundle ...":</u>
+> <u>"Failed to read data for the AssetBundle ...":</u><br>
 > If you get this error, what most likely happened is it couldn't find the bundle file. This happens if its path in the catalog points to the wrong place.
 > 
-> Check that you set it right from Unity Explorer. Search for the **Addressables** class and find the `ResourceLocationMap` that corresponds to yours. Check the value of one of its bundle's Locations - if it's wrong, fix the `Load Path` as in [Section 2.4](https://github.com/rspforhp/WildfrostModdingDocumentation/wiki/Tutorial-6:-Using-Addressables#24-create-addressables-profile-for-your-mod)
+> Check that you set it right from Unity Explorer. Search for the **Addressables** class and find the `ResourceLocationMap` that corresponds to yours. Check the value of one of its bundle's Locations - if it's wrong, fix the `Load Path` as in [Section 2.4](#2.4)
 
 <img width="888" alt="Pasted image 20240909005552" src="https://github.com/user-attachments/assets/8e6a68cf-4ce3-409d-8f9a-cbc9e10d58a9">
 
 
 
 > [!CAUTION] 
-> <u>Don't change `Addressables.BuildPath`</u>
+> <u>Don't change `Addressables.BuildPath`</u><br>
 > You may get inspired to directly build the catalog directly in your mod folder. While it's easy to do this, a small mistake can recursively delete many files, as witnessed first-hand by the author. <sub>sigh</sub>
 
 
