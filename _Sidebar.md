@@ -46,6 +46,8 @@
 
 - ### [7: Making a Map Node](https://github.com/rspforhp/WildfrostModdingDocumentation/wiki/Tutorial-7:-Making-a-Map-Node)
 
+- ### [8: TargetConstraints and ScriptableAmounts](https://github.com/rspforhp/WildfrostModdingDocumentation/wiki/Tutorial-8:-TargetConstraints-and-ScriptableAmounts)
+
 ---
 
 ### Video Tutorials
